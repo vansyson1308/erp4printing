@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Prentiq — Giới thiệu 10 phút</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --ink: #16233b;        /* dark navy */
+    --muted: #5b6779;
+    --teal: #0f9d9d;
+    --teal-dark: #0b7d7d;
+    --bg: #ffffff;
+    --panel: #f4f7f9;
+  }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  .slide { width: 13.333in; height: 7.5in; page-break-after: always;
+           position: relative; overflow: hidden;
+           padding: 0.55in 0.7in 0.85in;
+           display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 0.09in;
+         background: var(--teal); }
+  .brand { position: absolute; bottom: 0.28in; left: 0.7in;
+           font-size: 13px; font-weight: 700; color: var(--teal-dark);
+           letter-spacing: 0.5px; }
+  .pageno { position: absolute; bottom: 0.28in; right: 0.7in;
+            font-size: 12px; color: #9aa5b1; }
+  h1 { font-size: 64px; font-weight: 800; letter-spacing: -1px; }
+  h2 { font-size: 34px; font-weight: 750; margin-bottom: 0.18in; }
+  .kicker { color: var(--teal-dark); font-weight: 700; font-size: 15px;
+            text-transform: uppercase; letter-spacing: 2px;
+            margin-bottom: 0.08in; }
+  .lead { font-size: 21px; color: var(--muted); line-height: 1.45; }
+  .keymsg { margin-top: auto; border-left: 5px solid var(--teal);
+            background: var(--panel); padding: 0.14in 0.22in;
+            font-size: 18px; line-height: 1.4; border-radius: 0 8px 8px 0; }
+  .keymsg b { color: var(--teal-dark); }
+  .shot { border: 1px solid #dde3ea; border-radius: 10px;
+          box-shadow: 0 6px 22px rgba(22,35,59,.10); width: 100%; }
+  .cols { display: flex; gap: 0.4in; align-items: flex-start; flex: 1; }
+  .col-shot { flex: 2.4; } .col-text { flex: 1; }
+  ul.points { list-style: none; font-size: 17px; line-height: 1.45; }
+  ul.points li { margin-bottom: 0.12in; padding-left: 0.24in;
+                 position: relative; }
+  ul.points li::before { content: ""; position: absolute; left: 0;
+      top: 0.09in; width: 0.1in; height: 0.1in; border-radius: 50%;
+      background: var(--teal); }
+  .flow { display: flex; flex-wrap: wrap; gap: 0.14in; align-items: center;
+          justify-content: center; margin: 0.5in 0; }
+  .chip { background: var(--panel); border: 1.5px solid #d4dde4;
+          padding: 0.16in 0.26in; border-radius: 12px; font-size: 20px;
+          font-weight: 650; white-space: nowrap; }
+  .chip.hot { background: var(--teal); border-color: var(--teal);
+              color: #fff; }
+  .arrow { color: var(--teal); font-size: 24px; font-weight: 800; }
+  .metric-row { display: flex; gap: 0.28in; margin: 0.25in 0; }
+  .metric { flex: 1; background: var(--panel); border-radius: 12px;
+            padding: 0.18in; text-align: center; }
+  .metric .v { font-size: 30px; font-weight: 800; color: var(--ink); }
+  .metric .v.good { color: var(--teal-dark); }
+  .metric .l { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.22in;
+           flex: 1; align-content: center; }
+  .card { background: var(--panel); border-radius: 12px;
+          padding: 0.2in 0.24in; }
+  .card h3 { font-size: 20px; margin-bottom: 6px; color: var(--teal-dark); }
+  .card p { font-size: 15.5px; color: var(--muted); line-height: 1.4; }
+  .steps { display: flex; gap: 0.24in; flex: 1; align-items: center; }
+  .step { flex: 1; background: var(--panel); border-radius: 14px;
+          padding: 0.26in 0.22in; min-height: 2.6in; position: relative; }
+  .step .n { width: 0.42in; height: 0.42in; border-radius: 50%;
+             background: var(--teal); color: #fff; font-weight: 800;
+             font-size: 20px; display: flex; align-items: center;
+             justify-content: center; margin-bottom: 0.12in; }
+  .step h3 { font-size: 19px; margin-bottom: 6px; }
+  .step p { font-size: 14.5px; color: var(--muted); line-height: 1.4; }
+  .disclaimer { font-size: 11.5px; color: #9aa5b1; line-height: 1.4;
+                margin-top: 0.18in; }
+  .titlewrap { flex: 1; display: flex; flex-direction: column;
+               justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 — Title -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="titlewrap">
+    <div style="font-size:26px;font-weight:800;color:var(--teal-dark);letter-spacing:3px;margin-bottom:0.25in;">PRENTIQ</div>
+    <h1>ERP/MIS cho doanh nghiệp in —<br>từ báo giá đến lợi nhuận thực tế</h1>
+    <p class="lead" style="margin-top:0.3in;max-width:10.5in;">
+      Nền tảng vận hành có thể cấu hình theo máy móc, quy trình
+      và cách tính giá của từng doanh nghiệp.
+    </p>
+  </div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">1 / 10</div>
+</section>
+
+<!-- SLIDE 2 — Lifecycle -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Một hệ thống, trọn vòng đời đơn in</div>
+  <h2>Từ yêu cầu khách hàng đến toàn bộ vòng đời đơn in</h2>
+  <div class="flow" style="flex:1;align-content:center;">
+    <span class="chip">Yêu cầu (RFQ)</span><span class="arrow">→</span>
+    <span class="chip">Đặc tả sản phẩm</span><span class="arrow">→</span>
+    <span class="chip hot">Tính giá (Estimate)</span><span class="arrow">→</span>
+    <span class="chip">Báo giá</span><span class="arrow">→</span>
+    <span class="chip hot">Print Job</span><span class="arrow">→</span>
+    <span class="chip">Sản xuất</span><span class="arrow">→</span>
+    <span class="chip">Giao hàng · Hóa đơn</span><span class="arrow">→</span>
+    <span class="chip hot">Lãi/lỗ thực tế</span>
+  </div>
+  <div class="keymsg"><b>Một nguồn dữ liệu xuyên suốt</b> từ sales tới xưởng
+    và tài chính quản trị — không còn ghép Excel từ nhiều bộ phận.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">2 / 10</div>
+</section>
+
+<!-- SLIDE 3 — Overview -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Điều hành</div>
+  <h2>Toàn bộ hoạt động trên một màn hình</h2>
+  <div class="cols">
+    <div class="col-shot"><img class="shot" src="../../docs/screenshots/overview.png" alt="Prentiq Operations Overview"></div>
+    <div class="col-text">
+      <ul class="points">
+        <li>Báo giá đang mở &amp; giá trị</li>
+        <li>Job đang sản xuất, job trễ</li>
+        <li>Margin kế hoạch vs thực tế</li>
+        <li>Chi phí hao hụt</li>
+        <li>Danh sách việc cần chú ý</li>
+      </ul>
+    </div>
+  </div>
+  <div class="keymsg">Người quản lý biết ngay hôm nay nhà máy đang ở trạng
+    thái nào — <b>số liệu thật, cập nhật trực tiếp</b>.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">3 / 10</div>
+</section>
+
+<!-- SLIDE 4 — WOW 1 -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Điểm khác biệt 1</div>
+  <h2>Báo giá có thể giải thích được</h2>
+  <div class="cols">
+    <div class="col-shot"><img class="shot" src="../../docs/screenshots/estimate-options.png" alt="Estimate options"></div>
+    <div class="col-text">
+      <ul class="points">
+        <li>Mỗi số lượng là một <b>phương án</b>: route sản xuất, chi phí kế hoạch, đơn giá, margin</li>
+        <li>Mở từng phương án: <b>cost buildup</b> chi tiết — giấy gồm hao hụt, kẽm, setup, chạy máy</li>
+        <li>Mỗi dòng chi phí lưu đơn giá <b>và nguồn đơn giá</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="keymsg">Prentiq không chỉ lưu một con số báo giá — hệ thống giữ
+    <b>logic sản xuất và chi phí đứng sau từng phương án</b>.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">4 / 10</div>
+</section>
+
+<!-- SLIDE 5 — WOW 2 -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Điểm khác biệt 2</div>
+  <h2>Hệ thống biết vì sao một phương án sản xuất không khả thi</h2>
+  <div class="cols">
+    <div class="col-shot"><img class="shot" src="../../docs/screenshots/excluded-routes.png" alt="Excluded routes"></div>
+    <div class="col-text">
+      <ul class="points">
+        <li>Máy in kỹ thuật số được đánh giá nhưng <b>bị loại</b>: khổ giấy 650×920&nbsp;mm vượt giới hạn cấu hình của máy</li>
+        <li>Lý do viết bằng ngôn ngữ nghiệp vụ, kèm giới hạn thật của máy</li>
+      </ul>
+    </div>
+  </div>
+  <div class="keymsg">Máy móc và giới hạn kỹ thuật là <b>dữ liệu cấu hình</b> —
+    không phải logic viết cứng trong phần mềm.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">5 / 10</div>
+</section>
+
+<!-- SLIDE 6 — Print Job -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Sản xuất</div>
+  <h2>Từ báo giá sang xưởng sản xuất — tự động</h2>
+  <div class="cols">
+    <div class="col-shot"><img class="shot" src="../../docs/screenshots/print-job.png" alt="Print Job"></div>
+    <div class="col-text">
+      <ul class="points">
+        <li>JOB/26/0001 — Mekong Foods Spring Catalogue — <b>Completed</b></li>
+        <li>Vật tư (gồm hao hụt) &amp; công đoạn có ràng buộc thứ tự</li>
+        <li>Hạn giao, người phụ trách, duyệt artwork</li>
+        <li>Hao hụt, gia công ngoài, giao hàng, hóa đơn — cùng một hồ sơ job</li>
+      </ul>
+    </div>
+  </div>
+  <div class="keymsg">Xác nhận báo giá là hệ thống <b>tự sinh toàn bộ job
+    sản xuất</b> — không nhập lại dữ liệu.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">6 / 10</div>
+</section>
+
+<!-- SLIDE 7 — WOW 3 -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Điểm khác biệt 3</div>
+  <h2>Biết một job thực sự lời/lỗ ở đâu</h2>
+  <div class="metric-row">
+    <div class="metric"><div class="v">60,0 tr ₫</div><div class="l">Doanh thu</div></div>
+    <div class="metric"><div class="v">46,16 tr ₫</div><div class="l">Chi phí kế hoạch</div></div>
+    <div class="metric"><div class="v">39,64 tr ₫</div><div class="l">Chi phí thực tế</div></div>
+    <div class="metric"><div class="v good">33,9%</div><div class="l">Margin thực tế</div></div>
+    <div class="metric"><div class="v good">−14,1%</div><div class="l">Thấp hơn kế hoạch</div></div>
+  </div>
+  <img class="shot" src="job-cost-result.png" alt="Job Cost — planned vs actual"
+       style="max-height:3.5in;width:auto;align-self:center;">
+  <div class="keymsg" style="margin-top:0.18in;">Sau sản xuất, Prentiq chỉ ra
+    <b>chênh lệch giữa kế hoạch và thực tế theo từng nhóm chi phí</b> —
+    vật tư, chạy máy, gia công, hao hụt.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">7 / 10</div>
+</section>
+
+<!-- SLIDE 8 — Configurability -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Khả năng thích ứng</div>
+  <h2>Không đóng khung theo một nhà in</h2>
+  <div class="grid2">
+    <div class="card"><h3>Nhóm sản phẩm &amp; đặc tả</h3><p>Catalogue, tờ rơi, name card, bao bì… — trường thông tin theo từng nhóm.</p></div>
+    <div class="card"><h3>Máy móc &amp; giới hạn</h3><p>Khổ giấy, số màu, tốc độ — ràng buộc thật của từng máy.</p></div>
+    <div class="card"><h3>Vật liệu &amp; khổ giấy</h3><p>Danh mục giấy/vật tư với định lượng và khổ chuẩn của xưởng.</p></div>
+    <div class="card"><h3>Công đoạn &amp; năng lực</h3><p>In, cắt, cán, ép kim, đóng cuốn… — chạy trên máy nào hoặc vendor nào.</p></div>
+    <div class="card"><h3>Rate card &amp; hao hụt</h3><p>Đơn giá setup/chạy máy, tỷ lệ hao hụt, phí tối thiểu — theo chính sách của doanh nghiệp.</p></div>
+    <div class="card"><h3>Vendor &amp; chính sách margin</h3><p>Gia công ngoài, đơn giá vendor, margin mục tiêu theo nhóm sản phẩm.</p></div>
+  </div>
+  <div class="keymsg">Mỗi doanh nghiệp in vận hành khác nhau — Prentiq giữ
+    <b>engine chung</b> và đưa khác biệt vào <b>cấu hình &amp; chính sách</b>
+    ở mức phù hợp.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">8 / 10</div>
+</section>
+
+<!-- SLIDE 9 — Deployment -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="kicker">Triển khai</div>
+  <h2>Cách đưa vào doanh nghiệp thực tế</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Discovery</h3>
+      <p>Khảo sát quy trình hiện tại, file Excel tính giá, báo giá lịch sử kèm cách tính.</p></div>
+    <div class="step"><div class="n">2</div><h3>Calibration</h3>
+      <p>Nhập máy móc, đơn giá, danh mục giấy, tỷ lệ hao hụt, chính sách margin — đối chiếu với báo giá thật.</p></div>
+    <div class="step"><div class="n">3</div><h3>Adaptation</h3>
+      <p>Điều chỉnh workflow, tích hợp, yêu cầu kế toán/hóa đơn theo đặc thù doanh nghiệp.</p></div>
+    <div class="step"><div class="n">4</div><h3>Parallel Run → Cutover</h3>
+      <p>Chạy song song với cách làm hiện tại trên đơn hàng thật, xác nhận số liệu rồi mới chuyển hẳn.</p></div>
+  </div>
+  <div class="keymsg"><b>Không bắt đầu từ màn hình trắng</b> — nền tảng đã
+    vận hành trọn vòng đời; phần việc là hiệu chỉnh theo doanh nghiệp của bạn.</div>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">9 / 10</div>
+</section>
+
+<!-- SLIDE 10 — Close -->
+<section class="slide">
+  <div class="bar"></div>
+  <div class="titlewrap">
+    <h2 style="font-size:44px;max-width:11in;">Nền tảng đã có. Phần tiếp theo là
+      mô hình vận hành của doanh nghiệp bạn.</h2>
+    <div class="flow" style="justify-content:flex-start;margin:0.45in 0;">
+      <span class="chip hot">Demo Prentiq</span><span class="arrow">→</span>
+      <span class="chip">Mapping quy trình</span><span class="arrow">→</span>
+      <span class="chip">Calibration</span><span class="arrow">→</span>
+      <span class="chip">Pilot</span>
+    </div>
+    <p class="lead">Buổi demo trực tiếp 30 phút: đi trọn một đơn hàng từ
+      báo giá đến lãi/lỗ thực tế trên hệ thống đang chạy.</p>
+  </div>
+  <p class="disclaimer">Dữ liệu, đơn giá và doanh nghiệp trong bản minh họa
+    là giả lập. Quy tắc giá, kế toán và quy trình sẽ được hiệu chỉnh theo
+    dữ liệu thực tế của đơn vị triển khai.</p>
+  <div class="brand">PRENTIQ</div>
+  <div class="pageno">10 / 10</div>
+</section>
+
+</body>
+</html>

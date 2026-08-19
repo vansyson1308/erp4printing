@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Prentiq — Executive Brief</title>
+<style>
+  @page { size: 8.27in 11.69in; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --ink:#16233b; --muted:#5b6779; --teal:#0f9d9d;
+          --teal-dark:#0b7d7d; --panel:#f4f7f9; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+         color: var(--ink); width: 8.27in; height: 11.69in;
+         padding: 0.55in 0.6in; position: relative; }
+  .bar { position: absolute; top:0; left:0; right:0; height:0.08in;
+         background: var(--teal); }
+  .brand { font-size: 15px; font-weight: 800; color: var(--teal-dark);
+           letter-spacing: 3px; margin-bottom: 0.12in; }
+  h1 { font-size: 27px; font-weight: 800; line-height: 1.25;
+       margin-bottom: 0.1in; }
+  .lead { font-size: 13.5px; color: var(--muted); line-height: 1.5;
+          margin-bottom: 0.2in; }
+  .shot { width: 100%; border: 1px solid #dde3ea; border-radius: 8px;
+          box-shadow: 0 4px 14px rgba(22,35,59,.10);
+          margin-bottom: 0.22in; }
+  h2 { font-size: 15px; font-weight: 750; color: var(--teal-dark);
+       margin-bottom: 0.08in; text-transform: uppercase;
+       letter-spacing: 1px; }
+  ul { list-style: none; margin-bottom: 0.2in; }
+  li { font-size: 12.5px; line-height: 1.45; margin-bottom: 5px;
+       padding-left: 0.2in; position: relative; }
+  li::before { content:""; position:absolute; left:0; top:0.075in;
+       width:0.09in; height:0.09in; border-radius:50%;
+       background: var(--teal); }
+  .thesis { border-left: 4px solid var(--teal); background: var(--panel);
+            padding: 0.12in 0.18in; font-size: 12.5px; line-height: 1.5;
+            border-radius: 0 6px 6px 0; margin-bottom: 0.2in; }
+  .cta { background: var(--teal); color: #fff; border-radius: 8px;
+         padding: 0.14in 0.2in; font-size: 13.5px; font-weight: 650; }
+  .foot { position: absolute; bottom: 0.35in; left: 0.6in; right: 0.6in;
+          font-size: 9px; color: #9aa5b1; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="brand">PRENTIQ</div>
+  <h1>ERP/MIS cho doanh nghiệp in —<br>từ báo giá đến lợi nhuận thực tế</h1>
+  <p class="lead">Prentiq là nền tảng vận hành trọn vòng đời đơn in:
+    yêu cầu khách hàng → đặc tả → tính giá → báo giá → job sản xuất →
+    giao hàng, hóa đơn → lãi/lỗ thực tế của từng job. Máy móc, vật liệu,
+    công đoạn, đơn giá và chính sách margin là dữ liệu cấu hình theo
+    từng doanh nghiệp.</p>
+  <img class="shot" src="../../docs/screenshots/overview.png"
+       alt="Prentiq Operations Overview">
+  <h2>5 năng lực chính</h2>
+  <ul>
+    <li><b>Báo giá giải thích được</b> — mỗi số lượng là một phương án
+        với route, chi phí, margin; từng dòng chi phí lưu đơn giá và
+        nguồn đơn giá.</li>
+    <li><b>Loại phương án có lý do</b> — máy không phù hợp được nêu rõ
+        vì sao, kèm giới hạn cấu hình thật của máy.</li>
+    <li><b>Tự sinh job sản xuất</b> — xác nhận báo giá tạo trọn job:
+        vật tư gồm hao hụt, công đoạn, gia công ngoài, duyệt artwork.</li>
+    <li><b>Theo dõi sản xuất</b> — work order, hao hụt có lý do,
+        outsource, giao hàng, hóa đơn trên cùng một hồ sơ job.</li>
+    <li><b>Giá thành thực tế</b> — kế hoạch vs thực tế vs chênh lệch
+        theo từng nhóm chi phí sau khi job hoàn thành.</li>
+  </ul>
+  <div class="thesis"><b>Triển khai không bắt đầu từ số 0:</b>
+    Discovery (khảo sát quy trình + báo giá lịch sử) → Calibration
+    (máy móc, đơn giá, hao hụt, margin) → Adaptation (workflow, tích
+    hợp, kế toán) → chạy song song trước khi chuyển hẳn.</div>
+  <div class="cta">Bước tiếp theo: buổi demo trực tiếp 30 phút — đi trọn
+    một đơn hàng từ báo giá đến lãi/lỗ thực tế trên hệ thống đang chạy.</div>
+  <p class="foot">Dữ liệu, đơn giá và doanh nghiệp trong bản minh họa là
+    giả lập. Quy tắc giá, kế toán và quy trình sẽ được hiệu chỉnh theo dữ
+    liệu thực tế của đơn vị triển khai.</p>
+</body>
+</html>
