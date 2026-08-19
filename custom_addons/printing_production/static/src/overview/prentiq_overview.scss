@@ -1,0 +1,46 @@
+// Prentiq restrained brand layer — one primary, one accent, semantic tones
+// come from standard Bootstrap classes.
+$prentiq-ink: #182138;
+$prentiq-teal: #00b3a4;
+
+.prentiq_overview {
+    background: var(--o-webclient-background-color, #f9f9fb);
+
+    .prentiq_brand {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: $prentiq-ink;
+        border-bottom: 3px solid $prentiq-teal;
+        line-height: 1.1;
+    }
+
+    .prentiq_section {
+        color: $prentiq-ink;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+
+    .prentiq_kpi {
+        border-top: 3px solid $prentiq-teal;
+        .prentiq_kpi_value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+    }
+
+    .prentiq_stage {
+        min-width: 6.5rem;
+        text-align: center;
+    }
+
+    .prentiq_job:hover,
+    .prentiq_kpi.cursor-pointer:hover {
+        box-shadow: 0 0 0 2px rgba($prentiq-teal, 0.4);
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+}

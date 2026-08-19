@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_printing" model="ir.ui.view">
+        <field name="name">res.config.settings.form.printing</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <form position="inside">
+                <app data-string="Printing" string="Printing" name="printing_estimation">
+                    <block title="Estimating Policies (demo/reference defaults)">
+                        <setting string="Default Margin (%)"
+                                 help="Applied to new estimates; adjustable per estimate.">
+                            <field name="printing_default_margin_pct"/>
+                        </setting>
+                        <setting string="Default Overhead (%)"
+                                 help="Managerial overhead allocation used by estimates and job costing.">
+                            <field name="printing_default_overhead_pct"/>
+                        </setting>
+                    </block>
+                </app>
+            </form>
+        </field>
+    </record>
+</odoo>

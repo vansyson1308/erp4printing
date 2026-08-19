@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — synthetic capability/rate cards. These numbers
+     exist to demonstrate the engine and are NOT industry or client rates. -->
+<odoo>
+    <record id="res_plate_ctp" model="printing.process.resource">
+        <field name="process_id" ref="process_prepress_plates"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_prepress"/>
+        <field name="run_rate_basis">per_unit</field>
+        <field name="run_rate_value">140000</field>
+        <field name="run_speed_per_hour">12</field>
+        <field name="setup_time_min">10</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_offset_press" model="printing.process.resource">
+        <field name="process_id" ref="process_offset_print"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_offset_press"/>
+        <field name="run_rate_basis">per_1000_impressions</field>
+        <field name="run_rate_value">180000</field>
+        <field name="run_speed_per_hour">8000</field>
+        <field name="setup_time_min">45</field>
+        <field name="setup_cost">350000</field>
+        <field name="min_charge">500000</field>
+        <field name="min_sheet_width_mm">360</field>
+        <field name="min_sheet_height_mm">520</field>
+        <field name="max_sheet_width_mm">720</field>
+        <field name="max_sheet_height_mm">1020</field>
+        <field name="max_colours">4</field>
+        <field name="requires_plates">True</field>
+        <field name="waste_setup_sheets">150</field>
+        <field name="waste_run_pct">2.0</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_digital_press" model="printing.process.resource">
+        <field name="process_id" ref="process_digital_print"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_digital_press"/>
+        <field name="run_rate_basis">per_click</field>
+        <field name="run_rate_value">1800</field>
+        <field name="run_speed_per_hour">1500</field>
+        <field name="setup_time_min">10</field>
+        <field name="setup_cost">80000</field>
+        <field name="min_charge">150000</field>
+        <field name="max_sheet_width_mm">330</field>
+        <field name="max_sheet_height_mm">488</field>
+        <field name="max_colours">4</field>
+        <field name="waste_setup_sheets">10</field>
+        <field name="waste_run_pct">0.5</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_cut_guillotine" model="printing.process.resource">
+        <field name="process_id" ref="process_cut"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_guillotine"/>
+        <field name="run_rate_basis">per_sheet</field>
+        <field name="run_rate_value">30</field>
+        <field name="run_speed_per_hour">5000</field>
+        <field name="setup_time_min">10</field>
+        <field name="setup_cost">50000</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_fold_machine" model="printing.process.resource">
+        <field name="process_id" ref="process_fold"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_folder"/>
+        <field name="run_rate_basis">per_sheet</field>
+        <field name="run_rate_value">45</field>
+        <field name="run_speed_per_hour">4000</field>
+        <field name="setup_time_min">15</field>
+        <field name="setup_cost">70000</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_laminate_machine" model="printing.process.resource">
+        <field name="process_id" ref="process_laminate"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_laminator"/>
+        <field name="run_rate_basis">per_sheet</field>
+        <field name="run_rate_value">550</field>
+        <field name="run_speed_per_hour">2000</field>
+        <field name="setup_time_min">15</field>
+        <field name="setup_cost">100000</field>
+        <field name="min_charge">200000</field>
+        <field name="waste_run_pct">1.0</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_saddle_stitcher" model="printing.process.resource">
+        <field name="process_id" ref="process_saddle_stitch"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_binder"/>
+        <field name="run_rate_basis">per_unit</field>
+        <field name="run_rate_value">380</field>
+        <field name="run_speed_per_hour">1800</field>
+        <field name="setup_time_min">25</field>
+        <field name="setup_cost">120000</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_foil_vendor" model="printing.process.resource">
+        <field name="process_id" ref="process_foil"/>
+        <field name="resource_type">vendor</field>
+        <field name="vendor_id" ref="demo_vendor_foil_finishing"/>
+        <field name="service_product_id" ref="demo_service_foil"/>
+        <field name="run_rate_basis">per_unit</field>
+        <field name="run_rate_value">900</field>
+        <field name="setup_cost">400000</field>
+        <field name="min_charge">600000</field>
+        <field name="is_preferred">True</field>
+    </record>
+
+    <record id="res_packing" model="printing.process.resource">
+        <field name="process_id" ref="process_pack"/>
+        <field name="resource_type">workcenter</field>
+        <field name="workcenter_id" ref="demo_wc_packing"/>
+        <field name="run_rate_basis">per_unit</field>
+        <field name="run_rate_value">60</field>
+        <field name="run_speed_per_hour">3000</field>
+        <field name="is_preferred">True</field>
+    </record>
+</odoo>

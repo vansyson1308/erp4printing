@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="printing_estimate_view_list" model="ir.ui.view">
+        <field name="name">printing.estimate.list</field>
+        <field name="model">printing.estimate</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="spec_id"/>
+                <field name="partner_id"/>
+                <field name="family_id" optional="show"/>
+                <field name="version"/>
+                <field name="option_count" string="Options"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'computed')"
+                       decoration-success="state == 'approved'"
+                       decoration-muted="state in ('superseded', 'cancelled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="printing_estimate_view_form" model="ir.ui.view">
+        <field name="name">printing.estimate.form</field>
+        <field name="model">printing.estimate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="Compute Options"
+                            class="oe_highlight" invisible="state not in ('draft', 'computed')"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="oe_highlight" invisible="state != 'computed'"/>
+                    <button name="action_generate_quotation" type="object"
+                            string="Generate Quotation" class="oe_highlight"
+                            invisible="state != 'approved'"/>
+                    <button name="action_new_version" type="object" string="New Version"
+                            invisible="state not in ('approved', 'superseded')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'superseded')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,computed,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Quotation</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Specification">
+                            <field name="spec_id" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                            <field name="family_id"/>
+                            <field name="version"/>
+                            <field name="previous_estimate_id"
+                                   invisible="not previous_estimate_id"/>
+                            <field name="sale_order_id" invisible="not sale_order_id"/>
+                        </group>
+                        <group string="Policies">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cost_basis"/>
+                            <field name="margin_pct" string="Margin (%)"/>
+                            <field name="overhead_pct" string="Overhead (%)"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Options" name="options">
+                            <field name="option_ids">
+                                <list decoration-success="selection_state == 'committed'"
+                                      decoration-bf="selection_state != 'alternative'">
+                                    <field name="quantity"/>
+                                    <field name="route_name" string="Route"/>
+                                    <field name="planned_cost"/>
+                                    <field name="unit_cost" optional="hide"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_total"/>
+                                    <field name="margin_pct" string="Margin (%)"
+                                           optional="show"/>
+                                    <field name="margin_amount" optional="hide"/>
+                                    <field name="selection_state" widget="badge"
+                                           decoration-success="selection_state == 'committed'"
+                                           decoration-info="selection_state == 'selected'"/>
+                                    <field name="is_selected" column_invisible="1"/>
+                                    <field name="is_committed" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_select" type="object"
+                                            string="Select This Option" icon="fa-check"
+                                            invisible="is_selected or is_committed"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small mt-1">
+                                Open any option row for the full cost
+                                breakdown (materials, prepress, printing,
+                                finishing, outsourcing, overhead).
+                            </div>
+                        </page>
+                        <page string="Excluded Routes" name="skipped"
+                              invisible="not has_skipped_routes">
+                            <field name="has_skipped_routes" invisible="1"/>
+                            <div class="text-muted mb-2">
+                                Prentiq evaluated these machines/vendors as
+                                well and explains why each cannot run this
+                                specification.
+                            </div>
+                            <field name="skipped_routes_html" readonly="1"
+                                   nolabel="1"/>
+                            <field name="skipped_routes" readonly="1"
+                                   groups="base.group_no_one"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="printing_estimate_option_view_form" model="ir.ui.view">
+        <field name="name">printing.estimate.option.form</field>
+        <field name="model">printing.estimate.option</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="estimate_id"/>
+                            <field name="quantity"/>
+                            <field name="route_name"/>
+                            <field name="printing_resource_id"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="planned_cost"/>
+                            <field name="unit_cost"/>
+                            <field name="price_unit"/>
+                            <field name="price_total"/>
+                            <field name="margin_pct"/>
+                            <field name="margin_amount"/>
+                            <field name="is_selected"/>
+                            <field name="is_committed"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cost Buildup" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="section"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_label"/>
+                                    <field name="rate"/>
+                                    <field name="rate_source" optional="show"/>
+                                    <field name="duration_min" optional="hide"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="printing_estimate_view_search" model="ir.ui.view">
+        <field name="name">printing.estimate.search</field>
+        <field name="model">printing.estimate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="spec_id"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_computed" string="Computed" domain="[('state', '=', 'computed')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_family" string="Family" context="{'group_by': 'family_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_printing_estimate" model="ir.actions.act_window">
+        <field name="name">Estimates</field>
+        <field name="res_model">printing.estimate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create an estimate</p>
+            <p>Compute quantity and route options from a specification, then
+               approve and turn the selected option into a quotation.</p>
+        </field>
+    </record>
+</odoo>

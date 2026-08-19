@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Whole-team RFQ pipeline: a small print shop sees every enquiry,
+         not only "My Pipeline". -->
+    <record id="action_printing_rfqs" model="ir.actions.act_window">
+        <field name="name">RFQs / Opportunities</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Log a customer enquiry</p>
+            <p>Capture the request, then create a Print Specification from
+               the enquiry to start estimating.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_printing_rfqs" name="RFQs / Opportunities"
+              parent="printing_core.menu_printing_sales" sequence="10"
+              action="action_printing_rfqs"
+              groups="printing_core.group_printing_estimator"/>
+
+    <menuitem id="menu_printing_estimates" name="Estimates"
+              parent="printing_core.menu_printing_sales" sequence="30"
+              action="action_printing_estimate"
+              groups="printing_core.group_printing_user"/>
+
+    <menuitem id="menu_printing_quotations" name="Quotations"
+              parent="printing_core.menu_printing_sales" sequence="40"
+              action="sale.action_quotations"
+              groups="printing_core.group_printing_estimator"/>
+</odoo>

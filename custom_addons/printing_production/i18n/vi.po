@@ -1,0 +1,1144 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* printing_production
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-19 08:11+0000\n"
+"PO-Revision-Date: 2026-08-19 08:11+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_bom.py:0
+msgid ""
+"%(bom)s is a committed production snapshot and cannot be modified. Re-"
+"estimate and create a new job for changed requirements."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_bom.py:0
+msgid ""
+"%(bom)s is a committed production snapshot; its components and operations "
+"cannot be modified."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "%(job)s closed with a cost variance of %(amount)s vs estimate."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "%(job)s for %(customer)s is past its deadline."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "%(job)s is due within 48 hours."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "%s due this week"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.actions.report,print_report_name:printing_production.action_report_job_cost
+msgid "'Job Cost - %s' % (object.job_code or object.name)"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.actions.report,print_report_name:printing_production.action_report_job_ticket
+msgid "'Job Ticket - %s' % (object.job_code or object.name)"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid ""
+"<br/>\n"
+"                                <strong>Artwork:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid ""
+"<br/>\n"
+"                                <strong>Deadline:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid ""
+"<br/>\n"
+"                                <strong>Quantity:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid ""
+"<br/>\n"
+"                                <strong>Sales Order:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid ""
+"<br/>\n"
+"                                <strong>Status:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "<span class=\"o_stat_text\">Order</span>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "<span class=\"o_stat_text\">Waste</span>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "<strong>Customer:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "<strong>Specification:</strong>"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Actual"
+msgstr "Thực tế"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_finishing_cost
+msgid "Actual Finishing Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_machine_cost
+msgid "Actual Machine Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_margin
+msgid "Actual Margin"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_margin_pct
+msgid "Actual Margin %"
+msgstr "Biên LN thực tế %"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Actual Margin (completed jobs)"
+msgstr "Lợi nhuận thực tế (lệnh hoàn thành)"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_material_cost
+msgid "Actual Material Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_outsource_cost
+msgid "Actual Outsource Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_overhead_cost
+msgid "Actual Overhead Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_total_cost
+msgid "Actual Total Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_waste_cost
+msgid "Actual Waste Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_production__cost_variance
+msgid ""
+"Actual total cost minus planned total cost. Negative means the job cost LESS"
+" than planned (favorable)."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid ""
+"Actuals come from raw material moves, work-order time,\n"
+"                        scrap, job-linked vendor bills and posted customer\n"
+"                        invoices. Overhead is a managerial policy allocation,\n"
+"                        not an accounting entry."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "All clear — no exceptions need attention."
+msgstr "Ổn định — không có ngoại lệ cần chú ý."
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Approvals"
+msgstr "Phê duyệt"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Approve Artwork"
+msgstr "Duyệt mẫu thiết kế"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Approved ("
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__artwork_approved
+msgid "Artwork Approved"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__artwork_approved_at
+msgid "Artwork Approved At"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__artwork_approved_by
+msgid "Artwork Approved By"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__artwork_required
+msgid "Artwork Required"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Artwork approved by %(user)s"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Attention Needed"
+msgstr "Cần chú ý"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_mrp_bom
+msgid "Bill of Material"
+msgstr "Danh mục vật tư"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_mrp_bom_line
+msgid "Bill of Material Line"
+msgstr "Dòng danh mục vật tư"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Category"
+msgstr "Hạng mục"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Colours"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_production__job_title
+msgid "Commercial title of the printed product, e.g. 'Spring Catalogue 2026'."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Complete Production"
+msgstr "Hoàn tất sản xuất"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Completed"
+msgstr "Hoàn thành"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Components"
+msgstr "Thành phần"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Cost Category"
+msgstr "Hạng mục chi phí"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_cost_table_html
+msgid "Cost Comparison"
+msgstr "So sánh chi phí"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__cost_variance
+msgid "Cost Variance (Actual − Plan)"
+msgstr "Chênh lệch chi phí (Thực tế − Kế hoạch)"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_partner_id
+msgid "Customer"
+msgstr "Khách hàng"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Deliveries"
+msgstr "Phiếu giao hàng"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Delivery"
+msgstr "Giao hàng"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Description"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom__display_name
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom_line__display_name
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:printing_production.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:printing_production.field_mrp_workorder__display_name
+#: model:ir.model.fields,field_description:printing_production.field_printing_estimate_option__display_name
+#: model:ir.model.fields,field_description:printing_production.field_printing_snapshot_line_guard__display_name
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:printing_production.field_sale_order__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Due Date"
+msgstr "Hạn giao"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__printing_estimate_id
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Estimate"
+msgstr "Dự toán"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Estimate %(name)s for %(customer)s is computed and awaiting approval."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Estimates To Approve"
+msgstr "Dự toán chờ duyệt"
+
+#. module: printing_production
+#: model_terms:ir.actions.act_window,help:printing_production.action_printing_job_cost
+msgid ""
+"Every confirmed print job appears here with its committed\n"
+"               estimate, actual cost from job documents and margin."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Expected (min)"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Favorable — %(pct).1f%% under plan"
+msgstr "Thuận lợi — thấp hơn kế hoạch %(pct).1f%%"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Finishing / Packing"
+msgstr "Hoàn thiện / Đóng gói"
+
+#. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_bom__is_printing_snapshot
+msgid ""
+"Generated production snapshot of a committed estimate option. Represents the"
+" assumptions committed at job release time and must not silently change "
+"afterwards."
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom__id
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom_line__id
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__id
+#: model:ir.model.fields,field_description:printing_production.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:printing_production.field_mrp_workorder__id
+#: model:ir.model.fields,field_description:printing_production.field_printing_estimate_option__id
+#: model:ir.model.fields,field_description:printing_production.field_printing_snapshot_line_guard__id
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order__id
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:printing_production.field_sale_order__id
+msgid "ID"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "In Production"
+msgstr "Đang sản xuất"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Invoices"
+msgstr "Hóa đơn"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__is_printing_job
+msgid "Is Printing Job"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom__is_printing_snapshot
+msgid "Is Printing Snapshot"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Job"
+msgstr "Lệnh in"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid ""
+"Job %(job)s cannot start production: the artwork has not been approved yet."
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_code
+msgid "Job Code"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.actions.act_window,name:printing_production.action_printing_job_cost
+#: model:ir.ui.menu,name:printing_production.menu_printing_job_cost
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Job Cost"
+msgstr "Chi phí lệnh in"
+
+#. module: printing_production
+#: model:ir.actions.report,name:printing_production.action_report_job_cost
+msgid "Job Cost Summary"
+msgstr "Tổng hợp chi phí lệnh in"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Job Cost Summary —"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_delivery_ids
+msgid "Job Delivery"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_delivery_count
+msgid "Job Delivery Count"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_invoice_ids
+msgid "Job Invoice"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_invoice_count
+msgid "Job Invoice Count"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_status_label
+msgid "Job Status"
+msgstr "Trạng thái lệnh in"
+
+#. module: printing_production
+#: model:ir.actions.report,name:printing_production.action_report_job_ticket
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Job Ticket"
+msgstr "Phiếu sản xuất"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_title
+msgid "Job Title"
+msgstr "Tên lệnh in"
+
+#. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_purchase_order_line__printing_job_id
+msgid ""
+"Job this external cost belongs to — the relational link used by the Job Cost"
+" Summary."
+msgstr ""
+
+#. module: printing_production
+#: model:ir.ui.menu,name:printing_production.menu_printing_jobs
+msgid "Jobs"
+msgstr "Lệnh sản xuất in"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Jobs In Production"
+msgstr "Lệnh đang sản xuất"
+
+#. module: printing_production
+#: model_terms:ir.actions.act_window,help:printing_production.action_printing_jobs
+msgid ""
+"Jobs are created automatically when a quotation with a\n"
+"               committed estimate option is confirmed."
+msgstr ""
+
+#. module: printing_production
+#: model:ir.actions.act_window,name:printing_production.action_printing_overview
+msgid "Jobs by Status"
+msgstr "Tổng quan"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__variance_driver
+msgid "Largest Variance Driver"
+msgstr "Nguồn chênh lệch lớn nhất"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Late Jobs"
+msgstr "Lệnh trễ hạn"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Lệnh sản xuất"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Manufacturing Ref"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Margin"
+msgstr "Lợi nhuận"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Material"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Materials"
+msgstr "Vật tư"
+
+#. module: printing_production
+#: model_terms:ir.actions.act_window,help:printing_production.action_printing_job_cost
+msgid "No job costs yet"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.actions.act_window,help:printing_production.action_printing_jobs
+msgid "No print jobs yet"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid ""
+"No print jobs yet. Confirm a quotation with a committed estimate option to "
+"create the first job."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Notes"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "On plan"
+msgstr "Đúng kế hoạch"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid "Only a committed option can generate a production job."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Only production users can approve artwork for production."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Only production users can change the artwork approval gate."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Open Quotes"
+msgstr "Báo giá đang mở"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Operation"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Operations"
+msgstr "Công đoạn"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Order"
+msgstr "Đơn hàng"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Outsource"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__outsource_po_count
+msgid "Outsource Po Count"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__outsource_po_line_ids
+msgid "Outsource Po Line"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Outsourced"
+msgstr "Gia công ngoài"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Outsourced Work"
+msgstr "Công việc gia công ngoài"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid ""
+"Outsourced capability %(resource)s needs a service product to generate "
+"purchase orders."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Overhead (policy)"
+msgstr "Chi phí chung (chính sách)"
+
+#. module: printing_production
+#: model:ir.actions.client,name:printing_production.action_prentiq_overview
+#: model:ir.ui.menu,name:printing_production.menu_printing_overview
+msgid "Overview"
+msgstr "Tổng quan"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "PENDING APPROVAL"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Planned"
+msgstr "Kế hoạch"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_finishing_cost
+msgid "Planned Finishing Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_machine_cost
+msgid "Planned Machine Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_margin
+msgid "Planned Margin"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_margin_pct
+msgid "Planned Margin %"
+msgstr "Biên LN kế hoạch %"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Planned Margin (committed jobs)"
+msgstr "Lợi nhuận kế hoạch (lệnh đã chốt)"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_material_cost
+msgid "Planned Material Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_outsource_cost
+msgid "Planned Outsource Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_overhead_cost
+msgid "Planned Overhead Cost"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_revenue
+msgid "Planned Revenue (committed price)"
+msgstr "Doanh thu kế hoạch (giá đã chốt)"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__planned_total_cost
+msgid "Planned Total Cost"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid ""
+"Planned figures are the committed estimate option\n"
+"                            snapshot. Actuals come from job documents: material\n"
+"                            moves, work-order time, scrap, job-linked vendor\n"
+"                            bills (confirmed unbilled POs shown at order value)\n"
+"                            and posted customer invoices. Overhead is a\n"
+"                            managerial policy allocation. Accounting inventory\n"
+"                            valuation is tracked separately by standard Odoo."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid ""
+"Planned spoilage is already included in the planned material and process "
+"quantities; the Waste row shows additional recorded scrap only (no double "
+"counting)."
+msgstr ""
+
+#. module: printing_production
+#. odoo-javascript
+#: code:addons/printing_production/static/src/overview/prentiq_overview.xml:0
+msgid "Prentiq"
+msgstr "Prentiq"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order_line__printing_job_id
+msgid "Print Job"
+msgstr "Lệnh sản xuất in"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/sale_order.py:0
+#: model:ir.actions.act_window,name:printing_production.action_printing_jobs
+msgid "Print Jobs"
+msgstr "Lệnh sản xuất in"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Printing / Machine"
+msgstr "In / Máy"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_printing_estimate_option
+#: model:ir.model.fields,field_description:printing_production.field_mrp_bom__printing_estimate_option_id
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__printing_estimate_option_id
+msgid "Printing Estimate Option"
+msgstr "Phương án dự toán"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_purchase_order__printing_job_ids
+#: model:ir.model.fields,field_description:printing_production.field_sale_order__printing_job_ids
+msgid "Printing Job"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_sale_order__printing_job_count
+msgid "Printing Job Count"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Printing Operations Overview"
+msgstr "Tổng quan vận hành in ấn"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_routing_workcenter__printing_process_id
+msgid "Printing Process"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_printing_snapshot_line_guard
+msgid "Printing Snapshot Line Guard"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__printing_spec_id
+msgid "Printing Spec"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Product"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Production Pipeline"
+msgstr "Tiến độ sản xuất"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Production Plan"
+msgstr "Kế hoạch sản xuất"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid "Production job %(code)s created from confirmed quotation %(order)s."
+msgstr "Lệnh sản xuất %(code)s được tạo từ báo giá đã xác nhận %(order)s."
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_purchase_order
+msgid "Purchase Order"
+msgstr "Đơn mua hàng"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "Dòng đơn mua hàng"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Quote %(order)s is with %(customer)s awaiting a decision."
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Quoted Value"
+msgstr "Giá trị báo giá"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Recent Jobs"
+msgstr "Lệnh gần đây"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "References"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Result"
+msgstr "Kết quả"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Revenue"
+msgstr "Doanh thu"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__actual_revenue
+msgid "Revenue (posted invoices)"
+msgstr "Doanh thu (hóa đơn đã ghi sổ)"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Role"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_sale_order
+msgid "Sales Order"
+msgstr "Đơn bán hàng"
+
+#. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_routing_workcenter__printing_process_id
+msgid ""
+"Semantic process snapshot — lets job costing split machine vs finishing time"
+" without name matching."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid "Specification"
+msgstr "Thông số kỹ thuật"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Technical"
+msgstr "Kỹ thuật"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid ""
+"This Print Job runs on standard manufacturing:\n"
+"                                the Production Plan snapshot was generated from\n"
+"                                the committed estimate option and is locked."
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_list_job_cost
+msgid "Total"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Total Cost"
+msgstr "Tổng chi phí"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Unfavorable — %(pct).1f%% over plan"
+msgstr "Bất lợi — vượt kế hoạch %(pct).1f%%"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid "Variance"
+msgstr "Chênh lệch"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__cost_variance_label
+msgid "Variance Assessment"
+msgstr "Đánh giá chênh lệch"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Vendor"
+msgstr "Nhà cung cấp"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+msgid "Waste / Scrap"
+msgstr "Hao hụt / Phế phẩm"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "Waste Cost"
+msgstr "Chi phí hao hụt"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "Work Center"
+msgstr ""
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr "Sử dụng khu vực sản xuất"
+
+#. module: printing_production
+#: model:ir.model,name:printing_production.model_mrp_workorder
+msgid "Work Order"
+msgstr "Công đoạn"
+
+#. module: printing_production
+#: model:ir.actions.act_window,name:printing_production.action_printing_workorders
+#: model:ir.ui.menu,name:printing_production.menu_printing_workorders
+msgid "Work Orders"
+msgstr "Lệnh công đoạn"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "actual margin"
+msgstr "lợi nhuận thực tế"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "all on time"
+msgstr "đều đúng hạn"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "computed, awaiting decision"
+msgstr "đã tính, chờ quyết định"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "deadline passed"
+msgstr "đã quá hạn"
+
+#. module: printing_production
+#. odoo-javascript
+#: code:addons/printing_production/static/src/overview/prentiq_overview.xml:0
+msgid "due"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
+#: code:addons/printing_production/models/prentiq_overview.py:0
+#: code:addons/printing_production/models/sale_order.py:0
+msgid "id"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
+msgid "not required"
+msgstr ""
+
+#. module: printing_production
+#. odoo-javascript
+#: code:addons/printing_production/static/src/overview/prentiq_overview.xml:0
+msgid "ok"
+msgstr ""
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "planned margin"
+msgstr "lợi nhuận kế hoạch"
+
+#. module: printing_production
+#. odoo-javascript
+#: code:addons/printing_production/static/src/overview/prentiq_overview.xml:0
+msgid "qty"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid ""
+"·\n"
+"                            <strong>Job:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid ""
+"·\n"
+"                            <strong>Quantity:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.report_job_cost
+msgid ""
+"·\n"
+"                            <strong>Status:</strong>"
+msgstr ""
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Responsible"
+msgstr "Phụ trách"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Technical Reference"
+msgstr "Mã kỹ thuật"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+msgid "Technical State"
+msgstr "Trạng thái kỹ thuật"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_quantity_display
+msgid "Job Quantity"
+msgstr "Số lượng của job"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_due_display
+msgid "Job Due Date"
+msgstr "Hạn giao của job"

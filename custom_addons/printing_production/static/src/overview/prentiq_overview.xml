@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="printing_production.PrentiqOverview">
+        <div class="o_action prentiq_overview overflow-auto h-100">
+            <t t-if="state.data">
+                <div class="container-xl py-4">
+                    <div class="d-flex align-items-baseline mb-4">
+                        <span class="prentiq_brand me-2">Prentiq</span>
+                        <span class="fs-4 text-muted" t-esc="state.data.title"/>
+                        <span class="ms-auto text-muted" t-esc="state.data.company"/>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6 col-lg-3" t-foreach="state.data.kpis" t-as="kpi" t-key="kpi_index">
+                            <div class="card prentiq_kpi h-100" t-att-class="kpi.action ? 'cursor-pointer' : ''"
+                                 t-on-click="() => this.open(kpi.action)">
+                                <div class="card-body py-3">
+                                    <div class="prentiq_kpi_value" t-att-class="kpi.tone ? ('text-' + kpi.tone) : ''"
+                                         t-esc="kpi.value"/>
+                                    <div class="fw-bold" t-esc="kpi.label"/>
+                                    <div class="text-muted small" t-esc="kpi.sublabel || ''"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-lg-3" t-foreach="state.data.money_kpis" t-as="kpi" t-key="kpi_index">
+                            <div class="card prentiq_money h-100">
+                                <div class="card-body py-2">
+                                    <div class="text-muted small" t-esc="kpi.label"/>
+                                    <div class="fs-5 fw-bold" t-esc="kpi.value"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <h5 class="prentiq_section" t-esc="state.data.attention_title"/>
+                            <t t-if="state.data.attention.length">
+                                <div class="list-group">
+                                    <button type="button"
+                                            class="list-group-item list-group-item-action d-flex align-items-center"
+                                            t-foreach="state.data.attention" t-as="item" t-key="item_index"
+                                            t-on-click="() => this.open(item.action)">
+                                        <i t-att-class="'me-2 fa ' + item.icon + ' text-' + item.tone" role="img"
+                                           t-att-aria-label="item.tone"/>
+                                        <span t-esc="item.message"/>
+                                    </button>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="alert alert-success mb-0">
+                                    <i class="fa fa-check me-2" role="img" aria-label="ok"/>
+                                    <span t-esc="state.data.attention_empty"/>
+                                </div>
+                            </t>
+
+                            <h5 class="prentiq_section mt-4" t-esc="state.data.pipeline_title"/>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-outline-secondary prentiq_stage"
+                                        t-foreach="state.data.pipeline" t-as="stage" t-key="stage.key"
+                                        t-on-click="() => this.open(stage.action)">
+                                    <span class="fs-4 fw-bold d-block" t-esc="stage.count"/>
+                                    <span class="small" t-esc="stage.label"/>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <h5 class="prentiq_section" t-esc="state.data.jobs_title"/>
+                            <t t-if="state.data.jobs.length">
+                                <div class="row g-3">
+                                    <div class="col-md-6" t-foreach="state.data.jobs" t-as="job" t-key="job.id">
+                                        <div class="card prentiq_job cursor-pointer h-100"
+                                             t-on-click="() => this.openJob(job.id)">
+                                            <div class="card-body py-3">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <span class="fw-bold" t-esc="job.job_code"/>
+                                                    <span t-att-class="'badge ms-auto text-bg-' + job.tone"
+                                                          t-esc="job.status"/>
+                                                </div>
+                                                <div class="text-truncate" t-esc="job.title"/>
+                                                <div class="text-muted small" t-esc="job.customer"/>
+                                                <div class="d-flex small mt-2">
+                                                    <span><i class="fa fa-clone me-1" role="img" aria-label="qty"/>
+                                                        <t t-esc="job.quantity"/></span>
+                                                    <span class="ms-3" t-if="job.deadline">
+                                                        <i class="fa fa-calendar me-1" role="img" aria-label="due"/>
+                                                        <t t-esc="job.deadline"/></span>
+                                                    <span class="ms-auto text-muted">
+                                                        <t t-esc="job.margin"/> <t t-esc="job.margin_label"/></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="alert alert-info" t-esc="state.data.no_jobs"/>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — synthetic materials and costs (VND-scale numbers,
+     NOT industry-standard or client rates). -->
+<odoo>
+    <record id="demo_paper_c150_65x92" model="product.product">
+        <field name="name">Coated Paper 150gsm — 650×920 mm</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">paper</field>
+        <field name="gsm">150</field>
+        <field name="sheet_width_mm">650</field>
+        <field name="sheet_height_mm">920</field>
+        <field name="coating">gloss</field>
+        <field name="standard_price">2100</field>
+    </record>
+
+    <record id="demo_paper_c250_65x92" model="product.product">
+        <field name="name">Coated Paper 250gsm — 650×920 mm</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">paper</field>
+        <field name="gsm">250</field>
+        <field name="sheet_width_mm">650</field>
+        <field name="sheet_height_mm">920</field>
+        <field name="coating">gloss</field>
+        <field name="standard_price">3600</field>
+    </record>
+
+    <record id="demo_paper_offset80_79x109" model="product.product">
+        <field name="name">Offset Paper 80gsm — 790×1090 mm</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">paper</field>
+        <field name="gsm">80</field>
+        <field name="sheet_width_mm">790</field>
+        <field name="sheet_height_mm">1090</field>
+        <field name="coating">none</field>
+        <field name="standard_price">1400</field>
+    </record>
+
+    <record id="demo_board_300_sra3" model="product.product">
+        <field name="name">Art Board 300gsm — SRA3</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">board</field>
+        <field name="gsm">300</field>
+        <field name="sheet_width_mm">320</field>
+        <field name="sheet_height_mm">450</field>
+        <field name="coating">matte</field>
+        <field name="standard_price">2900</field>
+    </record>
+
+    <record id="demo_digital_sra3_200" model="product.product">
+        <field name="name">Digital Coated 200gsm — SRA3</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">paper</field>
+        <field name="gsm">200</field>
+        <field name="sheet_width_mm">320</field>
+        <field name="sheet_height_mm">450</field>
+        <field name="coating">gloss</field>
+        <field name="standard_price">2400</field>
+    </record>
+
+    <record id="demo_plate_b1" model="product.product">
+        <field name="name">Offset Plate B1</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">plate</field>
+        <field name="sheet_width_mm">790</field>
+        <field name="sheet_height_mm">1030</field>
+        <field name="standard_price">95000</field>
+    </record>
+
+    <record id="demo_lam_film_matte" model="product.product">
+        <field name="name">Matte Lamination Film 650 mm</field>
+        <field name="type">consu</field>
+        <field name="is_storable">True</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+        <field name="is_printing_material">True</field>
+        <field name="material_type">film</field>
+        <field name="standard_price">800</field>
+    </record>
+
+    <record id="demo_service_foil" model="product.product">
+        <field name="name">Outsourced Foil Stamping</field>
+        <field name="type">service</field>
+        <field name="purchase_ok">True</field>
+        <field name="sale_ok">False</field>
+    </record>
+</odoo>

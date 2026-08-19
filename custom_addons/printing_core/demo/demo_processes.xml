@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — process catalog. -->
+<odoo>
+    <record id="process_prepress_plates" model="printing.process">
+        <field name="name">Plate Making</field>
+        <field name="code">PLATE</field>
+        <field name="category">prepress</field>
+        <field name="quantity_basis">plate</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="process_offset_print" model="printing.process">
+        <field name="name">Offset Print</field>
+        <field name="code">OFFSET</field>
+        <field name="category">printing</field>
+        <field name="quantity_basis">impression</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="process_digital_print" model="printing.process">
+        <field name="name">Digital Print</field>
+        <field name="code">DIGITAL</field>
+        <field name="category">printing</field>
+        <field name="quantity_basis">impression</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="process_cut" model="printing.process">
+        <field name="name">Cut</field>
+        <field name="code">CUT</field>
+        <field name="category">finishing</field>
+        <field name="quantity_basis">press_sheet</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="process_fold" model="printing.process">
+        <field name="name">Fold</field>
+        <field name="code">FOLD</field>
+        <field name="category">finishing</field>
+        <field name="quantity_basis">press_sheet</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="process_laminate" model="printing.process">
+        <field name="name">Laminate</field>
+        <field name="code">LAM</field>
+        <field name="category">finishing</field>
+        <field name="quantity_basis">press_sheet</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="process_saddle_stitch" model="printing.process">
+        <field name="name">Saddle Stitch</field>
+        <field name="code">SADDLE</field>
+        <field name="category">finishing</field>
+        <field name="quantity_basis">finished_unit</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="process_foil" model="printing.process">
+        <field name="name">Foil Stamping</field>
+        <field name="code">FOIL</field>
+        <field name="category">finishing</field>
+        <field name="quantity_basis">finished_unit</field>
+        <field name="sequence">35</field>
+    </record>
+
+    <record id="process_pack" model="printing.process">
+        <field name="name">Pack</field>
+        <field name="code">PACK</field>
+        <field name="category">packing</field>
+        <field name="quantity_basis">finished_unit</field>
+        <field name="sequence">90</field>
+    </record>
+</odoo>

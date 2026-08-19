@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="printing_process_view_list" model="ir.ui.view">
+        <field name="name">printing.process.list</field>
+        <field name="model">printing.process</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="category"/>
+                <field name="quantity_basis"/>
+                <field name="resource_count" string="Resources"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="printing_process_view_form" model="ir.ui.view">
+        <field name="name">printing.process.form</field>
+        <field name="model">printing.process</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Laminate"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="category"/>
+                            <field name="quantity_basis"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Resources / Capabilities" name="resources">
+                            <field name="resource_ids">
+                                <list>
+                                    <field name="resource_type"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="vendor_id"/>
+                                    <field name="run_rate_basis"/>
+                                    <field name="run_rate_value"/>
+                                    <field name="setup_cost" optional="show"/>
+                                    <field name="min_charge" optional="hide"/>
+                                    <field name="is_preferred"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="printing_process_resource_view_form" model="ir.ui.view">
+        <field name="name">printing.process.resource.form</field>
+        <field name="model">printing.process.resource</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Execution">
+                            <field name="process_id"/>
+                            <field name="resource_type" widget="radio"/>
+                            <field name="workcenter_id" invisible="resource_type != 'workcenter'" required="resource_type == 'workcenter'"/>
+                            <field name="vendor_id" invisible="resource_type != 'vendor'" required="resource_type == 'vendor'"/>
+                            <field name="service_product_id" invisible="resource_type != 'vendor'"/>
+                            <field name="is_preferred"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Rates (estimating)">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="setup_time_min"/>
+                            <field name="setup_cost"/>
+                            <field name="run_rate_basis"/>
+                            <field name="run_rate_value"/>
+                            <field name="run_speed_per_hour"/>
+                            <field name="min_charge"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Capability Constraints">
+                            <label for="min_sheet_width_mm" string="Sheet Min (W×H mm)"/>
+                            <div class="o_row">
+                                <field name="min_sheet_width_mm"/> ×
+                                <field name="min_sheet_height_mm"/>
+                            </div>
+                            <label for="max_sheet_width_mm" string="Sheet Max (W×H mm)"/>
+                            <div class="o_row">
+                                <field name="max_sheet_width_mm"/> ×
+                                <field name="max_sheet_height_mm"/>
+                            </div>
+                            <field name="max_colours"/>
+                            <field name="requires_plates"/>
+                        </group>
+                        <group string="Waste Assumptions">
+                            <field name="waste_setup_sheets"/>
+                            <field name="waste_run_pct"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="printing_process_resource_view_list" model="ir.ui.view">
+        <field name="name">printing.process.resource.list</field>
+        <field name="model">printing.process.resource</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="process_id"/>
+                <field name="resource_type"/>
+                <field name="workcenter_id"/>
+                <field name="vendor_id"/>
+                <field name="run_rate_basis"/>
+                <field name="run_rate_value"/>
+                <field name="run_speed_per_hour" optional="hide"/>
+                <field name="setup_cost" optional="show"/>
+                <field name="waste_setup_sheets" optional="hide"/>
+                <field name="waste_run_pct" optional="hide"/>
+                <field name="is_preferred"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_printing_process" model="ir.actions.act_window">
+        <field name="name">Processes</field>
+        <field name="res_model">printing.process</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a printing process</p>
+            <p>A process describes WHAT must happen (Print, Cut, Laminate…).
+               Attach work centers or vendors as execution resources.</p>
+        </field>
+    </record>
+
+    <record id="action_printing_process_resource" model="ir.actions.act_window">
+        <field name="name">Resource Capabilities</field>
+        <field name="res_model">printing.process.resource</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Map a process to a machine or vendor</p>
+            <p>Capabilities carry the estimating rate card: setup, run rates,
+               waste assumptions and physical constraints.</p>
+        </field>
+    </record>
+</odoo>

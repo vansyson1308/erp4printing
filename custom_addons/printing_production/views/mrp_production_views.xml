@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Job form: extend the MO form for printing jobs -->
+    <record id="mrp_production_form_printing" model="ir.ui.view">
+        <field name="name">mrp.production.form.printing</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_approve_artwork" type="object"
+                        string="Approve Artwork" class="oe_highlight"
+                        invisible="not is_printing_job or not artwork_required or artwork_approved"/>
+            </header>
+            <div name="button_box" position="inside">
+                <button name="action_view_outsource_pos" type="object"
+                        class="oe_stat_button" icon="fa-truck"
+                        invisible="outsource_po_count == 0">
+                    <field name="outsource_po_count" widget="statinfo"
+                           string="Outsourced"/>
+                </button>
+                <button name="action_view_job_deliveries" type="object"
+                        class="oe_stat_button" icon="fa-cube"
+                        invisible="not is_printing_job or job_delivery_count == 0">
+                    <field name="job_delivery_count" widget="statinfo"
+                           string="Delivery"/>
+                </button>
+                <button name="action_view_job_invoices" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not is_printing_job or job_invoice_count == 0">
+                    <field name="job_invoice_count" widget="statinfo"
+                           string="Invoices"/>
+                </button>
+            </div>
+            <xpath expr="//notebook" position="before">
+                <field name="is_printing_job" invisible="1"/>
+                <field name="artwork_required" invisible="1"/>
+                <field name="job_code" invisible="1"/>
+                <group invisible="not is_printing_job" name="printing_job_info">
+                    <group string="Job">
+                        <field name="job_partner_id"/>
+                        <field name="printing_spec_id" string="Specification"/>
+                        <field name="date_deadline" string="Due Date"
+                               widget="date"/>
+                    </group>
+                    <group string="Approvals">
+                        <field name="artwork_approved" readonly="1"
+                               invisible="not artwork_required"/>
+                        <field name="artwork_approved_by"
+                               invisible="not artwork_approved"/>
+                        <field name="artwork_approved_at"
+                               invisible="not artwork_approved"/>
+                    </group>
+                </group>
+            </xpath>
+            <notebook position="inside">
+                <page string="Job Cost" name="printing_job_cost"
+                      invisible="not is_printing_job">
+                    <field name="currency_id" invisible="1"/>
+                    <group string="Result" class="prentiq_jobcost_summary">
+                        <group>
+                            <field name="actual_revenue"/>
+                            <field name="planned_total_cost"/>
+                            <field name="actual_total_cost"/>
+                            <field name="cost_variance"/>
+                            <field name="cost_variance_label" nolabel="1"
+                                   colspan="2" class="fw-bold"/>
+                        </group>
+                        <group>
+                            <field name="planned_margin" class="fw-bold"/>
+                            <field name="planned_margin_pct" widget="float"
+                                   digits="[16,1]"/>
+                            <field name="actual_margin" class="fw-bold"/>
+                            <field name="actual_margin_pct" widget="float"
+                                   digits="[16,1]"/>
+                            <field name="variance_driver"
+                                   invisible="not variance_driver"/>
+                        </group>
+                    </group>
+                    <field name="job_cost_table_html" readonly="1" nolabel="1"/>
+                    <div class="text-muted">
+                        Actuals come from raw material moves, work-order time,
+                        scrap, job-linked vendor bills and posted customer
+                        invoices. Overhead is a managerial policy allocation,
+                        not an accounting entry.
+                    </div>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <!-- Print Job form: primary business-first presentation of the MO -->
+    <record id="printing_job_form" model="ir.ui.view">
+        <field name="name">mrp.production.form.printing.job</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <!-- Job identity dominates; MO reference moves to Technical -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="d-flex align-items-center">
+                    <h1 class="mb-0">
+                        <field name="job_code" readonly="1" nolabel="1"
+                               placeholder="Job"/>
+                    </h1>
+                    <field name="job_status_label" readonly="1" nolabel="1"
+                           class="badge text-bg-info ms-3 fs-5"/>
+                </div>
+                <h2 class="text-muted">
+                    <field name="job_title" readonly="1" nolabel="1"/>
+                </h2>
+                <!-- 5-second business context: customer / qty / due / owner -->
+                <div class="d-flex flex-wrap column-gap-5 row-gap-1 mt-2 mb-1">
+                    <div>
+                        <span class="text-muted me-1">Customer</span>
+                        <field name="job_partner_id" readonly="1" nolabel="1"
+                               class="fw-bold"/>
+                    </div>
+                    <div>
+                        <span class="text-muted me-1">Quantity</span>
+                        <field name="job_quantity_display" readonly="1"
+                               nolabel="1" class="fw-bold"/>
+                    </div>
+                    <div invisible="not job_due_display">
+                        <span class="text-muted me-1">Due Date</span>
+                        <field name="job_due_display" readonly="1" nolabel="1"
+                               class="fw-bold"/>
+                    </div>
+                    <div invisible="not user_id">
+                        <span class="text-muted me-1">Responsible</span>
+                        <field name="user_id" readonly="1" nolabel="1"
+                               widget="many2one_avatar_user"/>
+                    </div>
+                </div>
+            </xpath>
+            <!-- Business smart-button labels; raw MRP drill-downs become
+                 manager-only in the job context -->
+            <xpath expr="//button[@name='action_see_move_scrap']//span[hasclass('o_stat_text')]"
+                   position="replace">
+                <span class="o_stat_text">Waste</span>
+            </xpath>
+            <xpath expr="//button[@name='action_view_sale_orders']//span[hasclass('o_stat_text')]"
+                   position="replace">
+                <span class="o_stat_text">Order</span>
+            </xpath>
+            <xpath expr="//button[@icon='fa-exchange']" position="attributes">
+                <attribute name="groups">printing_core.group_printing_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@icon='fa-bars']" position="attributes">
+                <attribute name="groups">printing_core.group_printing_manager</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Customer already leads in the business header above -->
+            <xpath expr="//group[@name='printing_job_info']//field[@name='job_partner_id']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Business terminology -->
+            <xpath expr="//page[@name='components']" position="attributes">
+                <attribute name="string">Materials</attribute>
+            </xpath>
+            <xpath expr="//page[@name='operations']" position="attributes">
+                <attribute name="string">Operations</attribute>
+            </xpath>
+            <field name="bom_id" position="attributes">
+                <attribute name="string">Production Plan</attribute>
+                <attribute name="readonly">1</attribute>
+            </field>
+            <!-- De-emphasize raw manufacturing actions in the job context.
+                 The native state machine stays authoritative and untouched;
+                 only the raw Draft/Confirmed/Done pills are hidden here —
+                 the business status badge in the title presents the same
+                 truth, and managers read the raw state on the Technical
+                 tab (or via the standard Manufacturing form). -->
+            <xpath expr="//field[@name='state'][@widget='statusbar']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <button name="button_unbuild" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+            <xpath expr="//button[@name='action_view_mrp_production_unbuilds']"
+                   position="attributes">
+                <attribute name="groups">printing_core.group_printing_manager</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][2]" position="attributes">
+                <attribute name="string">Complete Production</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][4]" position="attributes">
+                <attribute name="string">Complete Production</attribute>
+            </xpath>
+            <!-- Technical references for consultants/admins -->
+            <xpath expr="//page[@name='miscellaneous']" position="after">
+                <page string="Technical" name="printing_technical"
+                      groups="printing_core.group_printing_manager">
+                    <group>
+                        <group string="References">
+                            <field name="name" string="Technical Reference"
+                                   readonly="1"/>
+                            <field name="state" string="Technical State"
+                                   readonly="1"/>
+                            <field name="printing_estimate_id" readonly="1"/>
+                            <field name="printing_estimate_option_id" readonly="1"/>
+                            <field name="printing_spec_id" readonly="1"/>
+                        </group>
+                        <group string="Notes">
+                            <div class="text-muted" colspan="2">
+                                This Print Job runs on standard manufacturing:
+                                the Production Plan snapshot was generated from
+                                the committed estimate option and is locked.
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Jobs list -->
+    <record id="mrp_production_list_printing" model="ir.ui.view">
+        <field name="name">mrp.production.list.printing</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="job_code"/>
+                <field name="job_partner_id"/>
+                <field name="artwork_approved" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_printing_jobs" model="ir.actions.act_window">
+        <field name="name">Print Jobs</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
+        <field name="domain">[('is_printing_job', '=', True)]</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_printing')}),
+                      (0, 0, {'view_mode': 'form', 'view_id': ref('printing_job_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No print jobs yet</p>
+            <p>Jobs are created automatically when a quotation with a
+               committed estimate option is confirmed.</p>
+        </field>
+    </record>
+
+    <record id="action_printing_workorders" model="ir.actions.act_window">
+        <field name="name">Work Orders</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot</field>
+        <field name="domain">[('production_id.is_printing_job', '=', True)]</field>
+    </record>
+
+    <!-- Dedicated Job Cost list: the load-bearing management screen -->
+    <record id="mrp_production_list_job_cost" model="ir.ui.view">
+        <field name="name">mrp.production.list.jobcost</field>
+        <field name="model">mrp.production</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false" default_order="id desc">
+                <field name="job_code"/>
+                <field name="job_partner_id"/>
+                <field name="printing_spec_id"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="planned_total_cost" sum="Total"/>
+                <field name="actual_total_cost" sum="Total"/>
+                <field name="cost_variance" sum="Total"
+                       decoration-danger="cost_variance &gt; 0"
+                       decoration-success="cost_variance &lt; 0"/>
+                <field name="actual_revenue" sum="Total"/>
+                <field name="planned_margin" optional="show"/>
+                <field name="actual_margin" sum="Total"
+                       decoration-success="actual_margin &gt; 0"
+                       decoration-danger="actual_margin &lt; 0"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_printing_job_cost" model="ir.actions.act_window">
+        <field name="name">Job Cost</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_job_cost')}),
+                      (0, 0, {'view_mode': 'form', 'view_id': ref('printing_job_form')})]"/>
+        <field name="domain">[('is_printing_job', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No job costs yet</p>
+            <p>Every confirmed print job appears here with its committed
+               estimate, actual cost from job documents and margin.</p>
+        </field>
+    </record>
+</odoo>

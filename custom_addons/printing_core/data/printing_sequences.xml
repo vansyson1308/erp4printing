@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_printing_spec" model="ir.sequence">
+        <field name="name">Printing Specification</field>
+        <field name="code">printing.spec</field>
+        <field name="prefix">SPEC/%(y)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

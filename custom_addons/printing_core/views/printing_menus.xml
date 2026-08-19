@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_printing_workcenters" model="ir.actions.act_window">
+        <field name="name">Machines / Work Centers</field>
+        <field name="res_model">mrp.workcenter</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_printing_vendors" model="ir.actions.act_window">
+        <field name="name">Vendors</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
+        <field name="context">{'default_supplier_rank': 1, 'default_is_company': True}</field>
+    </record>
+
+    <!-- Root Prentiq application -->
+    <menuitem id="menu_printing_root" name="Prentiq"
+              sequence="5" groups="printing_core.group_printing_user"
+              web_icon="printing_core,static/description/icon.png"/>
+
+    <!-- Business flow: Sales pipeline -->
+    <menuitem id="menu_printing_sales" name="Sales"
+              parent="menu_printing_root" sequence="20"
+              groups="printing_core.group_printing_user"/>
+
+    <menuitem id="menu_printing_specs" name="Specifications"
+              parent="menu_printing_sales" sequence="20"
+              action="action_printing_spec"
+              groups="printing_core.group_printing_user"/>
+
+    <!-- Business flow: Production -->
+    <menuitem id="menu_printing_production_parent" name="Production"
+              parent="menu_printing_root" sequence="40"
+              groups="printing_core.group_printing_user"/>
+
+    <menuitem id="menu_printing_materials" name="Materials"
+              parent="menu_printing_production_parent" sequence="30"
+              action="action_printing_materials"
+              groups="printing_core.group_printing_user"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_printing_config" name="Configuration"
+              parent="menu_printing_root" sequence="100"
+              groups="printing_core.group_printing_manager"/>
+
+    <menuitem id="menu_printing_config_product" name="Product Setup"
+              parent="menu_printing_config" sequence="10"/>
+
+    <menuitem id="menu_printing_config_families" name="Product Families"
+              parent="menu_printing_config_product" sequence="10"
+              action="action_printing_product_family"/>
+
+    <menuitem id="menu_printing_config_processes" name="Printing Processes"
+              parent="menu_printing_config_product" sequence="20"
+              action="action_printing_process"/>
+
+    <menuitem id="menu_printing_config_materials" name="Materials"
+              parent="menu_printing_config_product" sequence="30"
+              action="action_printing_materials"/>
+
+    <menuitem id="menu_printing_config_resources_parent" name="Production Resources"
+              parent="menu_printing_config" sequence="20"/>
+
+    <menuitem id="menu_printing_config_machines" name="Machines"
+              parent="menu_printing_config_resources_parent" sequence="10"
+              action="action_printing_workcenters"/>
+
+    <menuitem id="menu_printing_config_resources" name="Capabilities &amp; Rate Cards"
+              parent="menu_printing_config_resources_parent" sequence="20"
+              action="action_printing_process_resource"/>
+
+    <menuitem id="menu_printing_config_vendors" name="Vendors"
+              parent="menu_printing_config_resources_parent" sequence="30"
+              action="action_printing_vendors"/>
+</odoo>

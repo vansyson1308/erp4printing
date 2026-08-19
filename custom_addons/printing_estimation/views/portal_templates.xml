@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Customer-portal polish for the printing company's quotation page:
+         remove the software-EDI marketing CTA (irrelevant to print buyers);
+         keep every real quotation action (accept/sign, feedback, reject). -->
+    <template id="sale_order_portal_template_prentiq"
+              inherit_id="sale.sale_order_portal_template">
+        <xpath expr="//button[@id='portal_connect_software_modal_btn']/.."
+               position="replace"/>
+        <xpath expr="//div[@id='sale_portal_connect_software_modal']"
+               position="replace"/>
+    </template>
+
+    <!-- Frontend/browser tab identity: pages without an explicit title show
+         the (printing) company name instead of the platform name. Safe view
+         inheritance; upstream attribution elsewhere remains intact. -->
+    <template id="web_layout_company_title" inherit_id="web.layout">
+        <xpath expr="//title" position="replace">
+            <title t-esc="title or (res_company and res_company.name) or 'Odoo'"/>
+        </xpath>
+    </template>
+</odoo>

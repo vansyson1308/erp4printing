@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — product families / specification templates. -->
+<odoo>
+    <record id="family_catalogue" model="printing.product.family">
+        <field name="name">Catalogue / Booklet</field>
+        <field name="code">CATALOGUE</field>
+        <field name="sequence">10</field>
+        <field name="has_pages">True</field>
+        <field name="has_cover">True</field>
+        <field name="default_colours_front">4</field>
+        <field name="default_colours_back">4</field>
+        <field name="default_body_material_id" ref="demo_paper_c150_65x92"/>
+        <field name="default_cover_material_id" ref="demo_paper_c250_65x92"/>
+        <field name="default_finishing_process_ids"
+               eval="[(6, 0, [ref('process_cut'), ref('process_fold'),
+                              ref('process_laminate'), ref('process_saddle_stitch'),
+                              ref('process_pack')])]"/>
+        <field name="default_quantities">2000,5000,10000</field>
+    </record>
+
+    <record id="family_flyer" model="printing.product.family">
+        <field name="name">Flyer / Leaflet</field>
+        <field name="code">FLYER</field>
+        <field name="sequence">20</field>
+        <field name="has_pages">False</field>
+        <field name="has_cover">False</field>
+        <field name="default_body_material_id" ref="demo_paper_c150_65x92"/>
+        <field name="default_finishing_process_ids"
+               eval="[(6, 0, [ref('process_cut'), ref('process_pack')])]"/>
+        <field name="default_quantities">5000,10000,20000</field>
+    </record>
+
+    <record id="family_business_card" model="printing.product.family">
+        <field name="name">Business Card</field>
+        <field name="code">BIZCARD</field>
+        <field name="sequence">30</field>
+        <field name="has_pages">False</field>
+        <field name="has_cover">False</field>
+        <field name="default_body_material_id" ref="demo_board_300_sra3"/>
+        <field name="default_finishing_process_ids"
+               eval="[(6, 0, [ref('process_cut'), ref('process_pack')])]"/>
+        <field name="default_quantities">200,500,1000</field>
+        <field name="require_artwork_gate">False</field>
+    </record>
+
+    <record id="family_custom" model="printing.product.family">
+        <field name="name">Custom Print</field>
+        <field name="code">CUSTOM</field>
+        <field name="sequence">90</field>
+        <field name="has_pages">False</field>
+        <field name="has_cover">False</field>
+        <field name="default_body_material_id" ref="demo_paper_c150_65x92"/>
+        <field name="default_quantities">1000</field>
+    </record>
+</odoo>

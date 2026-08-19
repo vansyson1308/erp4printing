@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_printing_estimate" model="ir.sequence">
+        <field name="name">Printing Estimate</field>
+        <field name="code">printing.estimate</field>
+        <field name="prefix">EST/%(y)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

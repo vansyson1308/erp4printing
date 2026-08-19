@@ -1,0 +1,1229 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* printing_estimation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-19 08:11+0000\n"
+"PO-Revision-Date: 2026-08-19 08:11+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: printing_estimation
+#: model:ir.actions.report,print_report_name:printing_estimation.action_report_printing_estimate
+msgid "'Estimate - %s' % (object.name)"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid ""
+"<br/>\n"
+"                                <strong>Cost Basis:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid ""
+"<br/>\n"
+"                                <strong>Margin:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid ""
+"<br/>\n"
+"                                <strong>Specification:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid ""
+"<br/>\n"
+"                                <strong>Version:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "<span class=\"o_stat_text\">Quotation</span>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "<strong>Customer:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "<strong>Status:</strong>"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Affected quantities:"
+msgstr "Số lượng bị ảnh hưởng:"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__alternative
+msgid "Alternative"
+msgstr "Phương án khác"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "These quantity alternatives are for your consideration; the order above reflects the selected option."
+msgstr "Các phương án số lượng dưới đây là lựa chọn thay thế; đơn hàng phía trên áp dụng phương án đã chọn."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__amount
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Amount"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "An estimate with a committed option cannot be cancelled."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "An estimate without options cannot be approved."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Applied to new estimates; adjustable per estimate."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Approve the estimate before generating a quotation."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__approved
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__calc_trace
+msgid "Calc Trace"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: printing_estimation
+#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_rfqs
+msgid ""
+"Capture the request, then create a Print Specification from\n"
+"               the enquiry to start estimating."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__committed
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Committed"
+msgstr "Đã chốt"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__committed_option_id
+msgid "Committed Option"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_sale_order_line__printing_estimate_option_id
+msgid ""
+"Committed commercial option — the authoritative planned cost snapshot for "
+"this line."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_res_company
+msgid "Companies"
+msgstr "Công ty"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__company_id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__company_id
+msgid "Company"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Compute Options"
+msgstr "Tính phương án"
+
+#. module: printing_estimation
+#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_estimate
+msgid ""
+"Compute quantity and route options from a specification, then\n"
+"               approve and turn the selected option into a quotation."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__computed
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Computed"
+msgstr "Đã tính"
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cài đặt cấu hình"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__cost_basis
+msgid "Cost Basis"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+msgid "Cost Buildup"
+msgstr "Cấu thành chi phí"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Cost lines of the %(state)s estimate %(name)s are immutable snapshots."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_spec_form_estimation
+msgid "Create Estimate"
+msgstr "Tạo dự toán"
+
+#. module: printing_estimation
+#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_estimate
+msgid "Create an estimate"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__create_uid
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__create_uid
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__create_date
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__create_date
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__currency_id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__currency_id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__partner_id
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Customer"
+msgstr "Khách hàng"
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_res_company__printing_default_margin_pct
+#: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_default_margin_pct
+msgid ""
+"DEMO/REFERENCE default — company margin policy, applied to new estimates and"
+" adjustable per estimate."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_res_company__printing_default_overhead_pct
+#: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_default_overhead_pct
+msgid ""
+"DEMO/REFERENCE default — managerial overhead allocation applied by the "
+"estimation engine and the job cost summary."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Default Margin (%)"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Default Overhead (%)"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_res_company__printing_default_margin_pct
+#: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__printing_default_margin_pct
+msgid "Default Printing Margin (%)"
+msgstr "Biên lợi nhuận in mặc định (%)"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_res_company__printing_default_overhead_pct
+#: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__printing_default_overhead_pct
+msgid "Default Printing Overhead (%)"
+msgstr "Chi phí chung in mặc định (%)"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__delivery
+msgid "Delivery"
+msgstr "Giao hàng"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Description"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_res_company__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__draft
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__duration_min
+msgid "Duration Min"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__estimate_id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__estimate_ids
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Estimate"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"Estimate %(name)s is %(state)s and immutable. Create a new version instead."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"Estimate %(name)s is %(state)s and part of the commercial audit trail; it "
+"cannot be deleted."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Estimate %(name)s is immutable."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.actions.report,name:printing_estimation.action_report_printing_estimate
+msgid "Estimate Breakdown"
+msgstr "Chi tiết dự toán"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__estimate_count
+msgid "Estimate Count"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/crm_lead.py:0
+#: code:addons/printing_estimation/models/sale_order.py:0
+#: model:ir.actions.act_window,name:printing_estimation.action_printing_estimate
+#: model:ir.ui.menu,name:printing_estimation.menu_printing_estimates
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_spec_form_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.sale_order_form_printing
+msgid "Estimates"
+msgstr "Dự toán"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Estimating Policies (demo/reference defaults)"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__cost_basis__estimating_rate
+msgid "Estimating Rate"
+msgstr "Đơn giá dự toán"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Every configured route was compatible with this specification."
+msgstr "Mọi tuyến đã cấu hình đều tương thích với thông số này."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_routes_html
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Excluded Routes"
+msgstr "Tuyến bị loại"
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__duration_min
+msgid "Expected work-center minutes (drives generated operations)."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__external_reference
+msgid "External Reference"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__external_system
+msgid "External System"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__family_id
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Family"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__finishing
+msgid "Finishing"
+msgstr "Hoàn thiện"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Finishing: %(ops)s"
+msgstr "Gia công: %(ops)s"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Generate Quotation"
+msgstr "Tạo báo giá"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__has_skipped_routes
+msgid "Has Skipped Routes"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__cost_basis
+msgid ""
+"How material costs are resolved. Resource rates always come from the "
+"capability rate card. Independent from inventory valuation."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__id
+#: model:ir.model.fields,field_description:printing_estimation.field_res_company__id
+#: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__id
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order__id
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__id
+msgid "ID"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__external_system
+msgid "Identifier of the external system owning or mirroring this record."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_error
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__is_committed
+msgid "Is Committed"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__is_selected
+msgid "Is Selected"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__last_sync_at
+msgid "Last Sync At"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__write_uid
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__write_uid
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__write_date
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__write_date
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_crm_lead
+msgid "Lead"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_rfqs
+msgid "Log a customer enquiry"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Managerial overhead allocation used by estimates and job costing."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Margin (%)"
+msgstr "Biên lợi nhuận (%)"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_amount
+msgid "Margin Amount"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__margin_pct
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_pct
+msgid "Margin Pct"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_margin_range
+msgid "Margin percentage out of range."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__material
+msgid "Material"
+msgstr "Vật tư"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Material: %(material)s · Colours: %(front)s/%(back)s"
+msgstr "Vật liệu: %(material)s · Màu in: %(front)s/%(back)s"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__name
+msgid "Name"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "New"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.crm_lead_form_printing
+msgid "New Print Spec"
+msgstr "Tạo thông số in"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "New Version"
+msgstr "Phiên bản mới"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"No active printing machine is configured. Add one under Configuration → "
+"Production Resources."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Not Compatible"
+msgstr "Không tương thích"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__notes
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Only computed estimates can be approved."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Only one option of an estimate can be committed."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid ""
+"Open any option row for the full cost\n"
+"                                breakdown (materials, prepress, printing,\n"
+"                                finishing, outsourcing, overhead)."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__option_ids
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__option_id
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Option"
+msgstr "Phương án"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Option %(name)s belongs to a protected estimate and cannot be deleted."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Option %(name)s is committed to an order and can no longer change."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__option_count
+msgid "Option Count"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_option_positive_qty
+msgid "Option quantity must be positive."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_list
+msgid "Options"
+msgstr "Phương án"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Options of the %(state)s estimate %(name)s are immutable snapshots."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"Order line %(line)s is bound to committed option %(option)s; quantity, price"
+" and product cannot change. Create a new estimate version for a commercial "
+"amendment."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__outsource
+msgid "Outsource"
+msgstr "Gia công ngoài"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__overhead
+msgid "Overhead"
+msgstr "Chi phí chung"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Overhead (%)"
+msgstr "Chi phí chung (%)"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__overhead_pct
+msgid "Overhead Pct"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_overhead_range
+msgid "Overhead percentage out of range."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__packing
+msgid "Packing"
+msgstr "Đóng gói"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__planned_cost
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Planned Cost"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Policies"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"Prentiq could not build a production route for %(spec)s. Review the excluded-route reasons below:\n"
+"%(reasons)s"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid ""
+"Prentiq evaluated these machines/vendors as\n"
+"                                well and explains why each cannot run this\n"
+"                                specification."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__prepress
+msgid "Prepress / Plates"
+msgstr "Chế bản / Bản kẽm"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__previous_estimate_id
+msgid "Previous Estimate"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__price_total
+msgid "Price Total"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__price_unit
+msgid "Price Unit"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__external_reference
+msgid "Primary key or reference of this record in the external system."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__printing
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Printing"
+msgstr "In"
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_printing_estimate
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order__printing_estimate_ids
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_estimate_id
+msgid "Printing Estimate"
+msgstr "Dự toán in"
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_printing_estimate_line
+msgid "Printing Estimate Cost Line"
+msgstr "Dòng chi phí dự toán"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order__printing_estimate_count
+msgid "Printing Estimate Count"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_printing_estimate_option
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_estimate_option_id
+msgid "Printing Estimate Option"
+msgstr "Phương án dự toán"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__printing_resource_id
+msgid "Printing Route"
+msgstr "Tuyến in"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__printing_spec_ids
+msgid "Printing Spec"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__printing_spec_count
+msgid "Printing Spec Count"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/crm_lead.py:0
+#: model:ir.model,name:printing_estimation.model_printing_spec
+msgid "Printing Specification"
+msgstr "Thông số kỹ thuật in"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__process_id
+msgid "Process"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__product_id
+msgid "Product"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__quantity
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__quantity
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Quantity Options"
+msgstr "Phương án số lượng"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Quantity: %(qty)s"
+msgstr "Số lượng: %(qty)s"
+
+#. module: printing_estimation
+#: model:ir.ui.menu,name:printing_estimation.menu_printing_quotations
+msgid "Quotations"
+msgstr "Báo giá"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__lead_id
+msgid "RFQ / Opportunity"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.actions.act_window,name:printing_estimation.action_printing_rfqs
+#: model:ir.ui.menu,name:printing_estimation.menu_printing_rfqs
+msgid "RFQs / Opportunities"
+msgstr "Yêu cầu báo giá / Cơ hội"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__rate
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Rate"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__rate_source
+msgid "Rate Source"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid ""
+"Rates in this estimate are snapshots taken at computation\n"
+"                            time and remain valid for audit even after rate cards change."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__skipped_routes
+msgid ""
+"Raw engine log of evaluated-but-unusable routes (technical; shown only under"
+" developer mode — users see the grouped presentation)."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__resource_id
+msgid "Resource"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Route"
+msgstr "Tuyến sản xuất"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__route_name
+msgid "Route Name"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__sale_line_id
+msgid "Sale Line"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__sale_order_id
+msgid "Sale Order"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_sale_order
+msgid "Sales Order"
+msgstr "Đơn bán hàng"
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Dòng đơn bán hàng"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__section
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Section"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Select This Option"
+msgstr "Chọn phương án này"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Select a commercial option first."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__selected
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Selected"
+msgstr "Đã chọn"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__selected_option_id
+msgid "Selected Option"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "Selling Price ("
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_route_data
+msgid "Skipped Route Data"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_routes
+msgid "Skipped Routes"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__spec_id
+#: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_spec_id
+msgid "Spec"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Specification"
+msgstr "Thông số kỹ thuật"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/crm_lead.py:0
+msgid "Specifications"
+msgstr "Thông số kỹ thuật"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.crm_lead_form_printing
+msgid "Specs"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__cost_basis__standard_cost
+msgid "Standard Cost"
+msgstr "Giá vốn tiêu chuẩn"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__state
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__state
+msgid "State"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__selection_state
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__superseded
+msgid "Superseded"
+msgstr "Đã thay thế"
+
+#. module: printing_estimation
+#: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__cost_basis__supplier_rate
+msgid "Supplier Rate"
+msgstr "Giá nhà cung cấp"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__sync_state
+msgid "Sync State"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "The estimate already has a committed option."
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"The linked quotation %(order)s is already confirmed. Use a new estimate "
+"version for commercial changes."
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Total"
+msgstr "Tổng"
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__unit_cost
+msgid "Unit Cost"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Unit Price"
+msgstr "Đơn giá"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__uom_label
+msgid "Uom Label"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__version
+msgid "Version"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__rate_source
+msgid "Where the rate came from — snapshot for reproducibility."
+msgstr ""
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__workcenter_id
+msgid "Workcenter"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/crm_lead.py:0
+msgid "lead_id"
+msgstr ""
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "margin)"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid "sale_order_id"
+msgstr ""
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/crm_lead.py:0
+msgid "spec_id"
+msgstr ""

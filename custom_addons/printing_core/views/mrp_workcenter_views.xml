@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workcenter_view_form_printing" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.printing</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <page name="general_info" position="after">
+                <page string="Printing" name="printing">
+                    <group>
+                        <group>
+                            <field name="is_printing_press"/>
+                            <field name="press_colour_units" invisible="not is_printing_press"/>
+                            <field name="press_is_perfecting" invisible="not is_printing_press"/>
+                        </group>
+                        <group invisible="not is_printing_press">
+                            <label for="press_min_sheet_width_mm" string="Sheet Min (W×H mm)"/>
+                            <div class="o_row">
+                                <field name="press_min_sheet_width_mm"/> ×
+                                <field name="press_min_sheet_height_mm"/>
+                            </div>
+                            <label for="press_max_sheet_width_mm" string="Sheet Max (W×H mm)"/>
+                            <div class="o_row">
+                                <field name="press_max_sheet_width_mm"/> ×
+                                <field name="press_max_sheet_height_mm"/>
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

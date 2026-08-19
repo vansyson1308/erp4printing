@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_printing_estimate" model="ir.actions.report">
+        <field name="name">Estimate Breakdown</field>
+        <field name="model">printing.estimate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">printing_estimation.report_printing_estimate</field>
+        <field name="report_file">printing_estimation.report_printing_estimate</field>
+        <field name="print_report_name">'Estimate - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_printing_estimate"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_printing_estimate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Estimate <span t-field="doc.name"/></h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Customer:</strong> <span t-field="doc.partner_id"/><br/>
+                                <strong>Specification:</strong> <span t-field="doc.spec_id.summary"/><br/>
+                                <strong>Version:</strong> <span t-field="doc.version"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                <strong>Cost Basis:</strong> <span t-field="doc.cost_basis"/><br/>
+                                <strong>Margin:</strong> <span t-esc="'{:g}%'.format(doc.margin_pct)"/>
+                            </div>
+                        </div>
+                        <t t-foreach="doc.option_ids" t-as="option">
+                            <h4 class="mt-3">
+                                <span t-esc="option.display_name"/>
+                                <span t-if="option.is_committed"
+                                      style="border: 1px solid #212529; border-radius: 4px; padding: 0 6px; font-size: 0.7em; font-weight: 600; vertical-align: middle;">Committed</span>
+                                <span t-elif="option.is_selected"
+                                      style="border: 1px solid #212529; border-radius: 4px; padding: 0 6px; font-size: 0.7em; font-weight: 600; vertical-align: middle;">Selected</span>
+                            </h4>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Section</th>
+                                        <th>Description</th>
+                                        <th class="text-end">Quantity</th>
+                                        <th class="text-end">Rate</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="option.line_ids" t-as="line">
+                                        <td><span t-field="line.section"/></td>
+                                        <td><span t-field="line.name"/></td>
+                                        <td class="text-end">
+                                            <span t-esc="'{:g}'.format(line.quantity)"/>
+                                            <span t-field="line.uom_label"/>
+                                        </td>
+                                        <td class="text-end"><span t-esc="'{:,.0f}'.format(line.rate)"/></td>
+                                        <td class="text-end"><span t-field="line.amount"
+                                            t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="4" class="text-end">Planned Cost</th>
+                                        <th class="text-end"><span t-field="option.planned_cost"
+                                            t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="4" class="text-end">Selling Price (<span t-esc="'{:g}%'.format(option.margin_pct)"/> margin)</th>
+                                        <th class="text-end"><span t-field="option.price_total"
+                                            t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+                        <p class="text-muted mt-4">
+                            Rates in this estimate are snapshots taken at computation
+                            time and remain valid for audit even after rate cards change.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Quantity options table on the customer quotation -->
+    <template id="report_saleorder_printing_options"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='total']" position="after">
+            <t t-set="printing_estimates"
+               t-value="doc.order_line.printing_estimate_id.filtered(lambda e: e.state == 'approved')"/>
+            <div t-if="printing_estimates" class="mt-4">
+                <h4>Quantity Options</h4>
+                <p class="text-muted">These quantity alternatives are for your consideration; the order above reflects the selected option.</p>
+                <t t-foreach="printing_estimates" t-as="estimate">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Option</th>
+                                <th class="text-end">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="estimate.option_ids" t-as="option">
+                                <td>
+                                    Option <span t-esc="option_index + 1"/>
+                                    <!-- wkhtmltopdf drops badge backgrounds in print;
+                                         a bordered dark-text pill stays visible. -->
+                                    <span t-if="option.is_selected"
+                                          style="border: 1px solid #212529; border-radius: 4px; padding: 0 6px; font-weight: 600;">Selected</span>
+                                </td>
+                                <td class="text-end"><span t-esc="'{:,.0f}'.format(option.quantity)"/></td>
+                                <td class="text-end"><span t-field="option.price_unit"
+                                    t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
+                                <td class="text-end"><span t-field="option.price_total"
+                                    t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>

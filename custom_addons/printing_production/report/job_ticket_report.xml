@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_job_ticket" model="ir.actions.report">
+        <field name="name">Job Ticket</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">printing_production.report_job_ticket</field>
+        <field name="report_file">printing_production.report_job_ticket</field>
+        <field name="print_report_name">'Job Ticket - %s' % (object.job_code or object.name)</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_job_ticket">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Job Ticket <span t-esc="doc.job_code or doc.name"/></h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Customer:</strong> <span t-field="doc.job_partner_id"/><br/>
+                                <strong>Sales Order:</strong> <span t-esc="doc.sale_line_id.order_id.name"/><br/>
+                                <strong>Quantity:</strong> <span t-esc="'{:,.0f}'.format(doc.product_qty)"/><br/>
+                                <strong>Deadline:</strong> <span t-field="doc.date_deadline"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Specification:</strong> <span t-field="doc.printing_spec_id.summary"/><br/>
+                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                <strong>Artwork:</strong>
+                                <t t-if="doc.artwork_approved">
+                                    Approved (<span t-field="doc.artwork_approved_by"/>,
+                                    <span t-field="doc.artwork_approved_at"/>)
+                                </t>
+                                <t t-elif="doc.artwork_required">PENDING APPROVAL</t>
+                                <t t-else="">not required</t>
+                            </div>
+                        </div>
+
+                        <h5>Components</h5>
+                        <table class="table table-sm">
+                            <thead><tr>
+                                <th>Role</th><th>Material</th><th>Colours</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.printing_spec_id.component_ids" t-as="component">
+                                    <td><span t-field="component.role"/></td>
+                                    <td><span t-field="component.material_id"/></td>
+                                    <td><span t-esc="'%s/%s' % (component.colours_front, component.colours_back)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5>Materials</h5>
+                        <table class="table table-sm">
+                            <thead><tr>
+                                <th>Product</th><th class="text-end">Quantity</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.move_raw_ids" t-as="move">
+                                    <td><span t-field="move.product_id"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.0f}'.format(move.product_uom_qty)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5>Operations</h5>
+                        <table class="table table-sm">
+                            <thead><tr>
+                                <th>#</th><th>Operation</th><th>Work Center</th>
+                                <th class="text-end">Expected (min)</th><th>Status</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.workorder_ids" t-as="workorder">
+                                    <td><span t-esc="workorder_index + 1"/></td>
+                                    <td><span t-field="workorder.name"/></td>
+                                    <td><span t-field="workorder.workcenter_id"/></td>
+                                    <td class="text-end"><span t-esc="'%.0f' % workorder.duration_expected"/></td>
+                                    <td><span t-field="workorder.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="doc.outsource_po_line_ids">
+                            <h5>Outsourced Work</h5>
+                            <table class="table table-sm">
+                                <thead><tr>
+                                    <th>Vendor</th><th>Description</th><th>Order</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.outsource_po_line_ids" t-as="po_line">
+                                        <td><span t-field="po_line.order_id.partner_id"/></td>
+                                        <td><span t-field="po_line.name"/></td>
+                                        <td><span t-field="po_line.order_id.name"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

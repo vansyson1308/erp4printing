@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — synthetic machines, not any real company's fleet. -->
+<odoo>
+    <record id="demo_wc_offset_press" model="mrp.workcenter">
+        <field name="name">4-Colour Offset Press</field>
+        <field name="costs_hour">450000</field>
+        <field name="time_start">30</field>
+        <field name="time_stop">10</field>
+        <field name="is_printing_press">True</field>
+        <field name="press_colour_units">4</field>
+        <field name="press_is_perfecting">False</field>
+        <field name="press_min_sheet_width_mm">360</field>
+        <field name="press_min_sheet_height_mm">520</field>
+        <field name="press_max_sheet_width_mm">720</field>
+        <field name="press_max_sheet_height_mm">1020</field>
+    </record>
+
+    <record id="demo_wc_digital_press" model="mrp.workcenter">
+        <field name="name">Digital Production Press</field>
+        <field name="costs_hour">250000</field>
+        <field name="time_start">10</field>
+        <field name="time_stop">5</field>
+        <field name="is_printing_press">True</field>
+        <field name="press_colour_units">4</field>
+        <field name="press_is_perfecting">True</field>
+        <field name="press_min_sheet_width_mm">210</field>
+        <field name="press_min_sheet_height_mm">297</field>
+        <field name="press_max_sheet_width_mm">330</field>
+        <field name="press_max_sheet_height_mm">488</field>
+    </record>
+
+    <record id="demo_wc_prepress" model="mrp.workcenter">
+        <field name="name">Prepress / CTP</field>
+        <field name="costs_hour">180000</field>
+        <field name="time_start">5</field>
+        <field name="time_stop">0</field>
+    </record>
+
+    <record id="demo_wc_guillotine" model="mrp.workcenter">
+        <field name="name">Guillotine Cutter</field>
+        <field name="costs_hour">150000</field>
+        <field name="time_start">10</field>
+        <field name="time_stop">5</field>
+    </record>
+
+    <record id="demo_wc_folder" model="mrp.workcenter">
+        <field name="name">Folding Machine</field>
+        <field name="costs_hour">160000</field>
+        <field name="time_start">15</field>
+        <field name="time_stop">5</field>
+    </record>
+
+    <record id="demo_wc_laminator" model="mrp.workcenter">
+        <field name="name">Laminator</field>
+        <field name="costs_hour">170000</field>
+        <field name="time_start">15</field>
+        <field name="time_stop">5</field>
+    </record>
+
+    <record id="demo_wc_binder" model="mrp.workcenter">
+        <field name="name">Saddle Stitcher</field>
+        <field name="costs_hour">200000</field>
+        <field name="time_start">20</field>
+        <field name="time_stop">10</field>
+    </record>
+
+    <record id="demo_wc_packing" model="mrp.workcenter">
+        <field name="name">Packing Station</field>
+        <field name="costs_hour">80000</field>
+        <field name="time_start">0</field>
+        <field name="time_stop">0</field>
+    </record>
+</odoo>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_job_cost" model="ir.actions.report">
+        <field name="name">Job Cost Summary</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">printing_production.report_job_cost</field>
+        <field name="report_file">printing_production.report_job_cost</field>
+        <field name="print_report_name">'Job Cost - %s' % (object.job_code or object.name)</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_job_cost">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Job Cost Summary — <span t-esc="doc.job_code or doc.name"/></h2>
+                        <p>
+                            <strong>Customer:</strong> <span t-field="doc.job_partner_id"/> ·
+                            <strong>Job:</strong> <span t-field="doc.printing_spec_id.summary"/> ·
+                            <strong>Quantity:</strong> <span t-esc="'{:,.0f}'.format(doc.product_qty)"/> ·
+                            <strong>Status:</strong> <span t-field="doc.state"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Estimate</th>
+                                    <th class="text-end">Actual</th>
+                                    <th class="text-end">Variance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.get_job_cost_rows()" t-as="row">
+                                    <td><span t-esc="row['name']"/></td>
+                                    <td class="text-end"><span t-esc="row['planned']"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-esc="row['actual']"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-esc="row['variance']"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total Cost</td>
+                                    <td class="text-end"><span t-field="doc.planned_total_cost"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.actual_total_cost"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.cost_variance"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                </tr>
+                                <tr>
+                                    <td>Revenue</td>
+                                    <td class="text-end"><span t-field="doc.planned_revenue"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.actual_revenue"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"/>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Margin</td>
+                                    <td class="text-end"><span t-field="doc.planned_margin"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="doc.actual_margin"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <td class="text-end"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="text-muted">
+                            Planned figures are the committed estimate option
+                            snapshot. Actuals come from job documents: material
+                            moves, work-order time, scrap, job-linked vendor
+                            bills (confirmed unbilled POs shown at order value)
+                            and posted customer invoices. Overhead is a
+                            managerial policy allocation. Accounting inventory
+                            valuation is tracked separately by standard Odoo.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

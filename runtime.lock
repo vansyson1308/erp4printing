@@ -1,0 +1,17 @@
+# Prentiq runtime pin — the exact open-source ERP runtime commit the
+# human-signed-off v0.1.1 RC1 build was verified against.
+#
+# The Docker build fetches precisely this commit, so:
+#   same Prentiq commit + same runtime commit = reproducible build.
+#
+# To upgrade safely:
+#   1. pick a new commit on the runtime's 19.0 branch;
+#   2. update runtime_commit_sha below;
+#   3. docker compose build && docker compose run --rm app test
+#      (full product suite must stay green);
+#   4. docker compose run --rm app reset-demo and re-verify the demo
+#      and quotation PDF (scripts/demo_healthcheck.sh);
+#   5. commit the lock change together with any required adaptations.
+runtime_source=https://github.com/odoo/odoo
+runtime_version=19.0
+runtime_commit_sha=446ef9882f4c7f092da5a29cc639ce54121ecd8d

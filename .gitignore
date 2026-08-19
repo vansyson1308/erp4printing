@@ -1,0 +1,23 @@
+# Local environment
+.env
+
+# Fetched runtime (never committed — pinned in runtime.lock)
+runtime/
+odoo/
+addons/
+odoo-bin
+requirements.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local data / artifacts
+*.log
+filestore/
+*.dump
+*.sql
+.DS_Store
+Thumbs.db

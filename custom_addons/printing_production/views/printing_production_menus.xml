@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Prentiq Operations Overview (client action dashboard) -->
+    <record id="action_prentiq_overview" model="ir.actions.client">
+        <field name="name">Overview</field>
+        <field name="tag">prentiq_overview</field>
+    </record>
+
+    <menuitem id="menu_printing_overview" name="Overview"
+              parent="printing_core.menu_printing_root" sequence="10"
+              action="action_prentiq_overview"
+              groups="printing_core.group_printing_user"/>
+
+    <menuitem id="menu_printing_jobs" name="Jobs"
+              parent="printing_core.menu_printing_production_parent" sequence="10"
+              action="action_printing_jobs"
+              groups="printing_core.group_printing_user"/>
+
+    <menuitem id="menu_printing_workorders" name="Work Orders"
+              parent="printing_core.menu_printing_production_parent" sequence="20"
+              action="action_printing_workorders"
+              groups="printing_core.group_printing_production"/>
+
+    <menuitem id="menu_printing_job_cost" name="Job Cost"
+              parent="printing_core.menu_printing_root" sequence="80"
+              action="action_printing_job_cost"
+              groups="printing_core.group_printing_estimator"/>
+
+    <!-- Legacy kanban overview kept as a technical action (not in menus) -->
+    <record id="action_printing_overview" model="ir.actions.act_window">
+        <field name="name">Jobs by Status</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">kanban,list,form,calendar,pivot,graph</field>
+        <field name="domain">[('is_printing_job', '=', True)]</field>
+        <field name="context">{'search_default_status': 1, 'create': False}</field>
+    </record>
+</odoo>

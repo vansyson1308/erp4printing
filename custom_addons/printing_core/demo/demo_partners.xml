@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEMO / REFERENCE DATA — fictional customers and vendors. -->
+<odoo>
+    <record id="demo_customer_mekong_foods" model="res.partner">
+        <field name="name">Mekong Foods JSC</field>
+        <field name="is_company">True</field>
+        <field name="city">Can Tho</field>
+        <field name="email">purchasing@mekongfoods.example.com</field>
+    </record>
+
+    <record id="demo_customer_aurora_travel" model="res.partner">
+        <field name="name">Aurora Travel Co</field>
+        <field name="is_company">True</field>
+        <field name="city">Ha Noi</field>
+        <field name="email">marketing@auroratravel.example.com</field>
+    </record>
+
+    <record id="demo_customer_saigon_coffee" model="res.partner">
+        <field name="name">Saigon Coffee Roasters</field>
+        <field name="is_company">True</field>
+        <field name="city">Ho Chi Minh City</field>
+        <field name="email">brand@saigoncoffee.example.com</field>
+    </record>
+
+    <record id="demo_vendor_foil_finishing" model="res.partner">
+        <field name="name">Golden Foil Finishing Ltd</field>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="city">Ho Chi Minh City</field>
+        <field name="email">sales@goldenfoil.example.com</field>
+    </record>
+
+    <record id="demo_vendor_paper" model="res.partner">
+        <field name="name">Delta Paper Supply</field>
+        <field name="is_company">True</field>
+        <field name="supplier_rank">1</field>
+        <field name="city">Binh Duong</field>
+        <field name="email">orders@deltapaper.example.com</field>
+    </record>
+</odoo>

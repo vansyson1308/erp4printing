@@ -1,0 +1,36 @@
+# Printing ERP Reference Product — reproducible demo/deployment stack.
+# Copy .env.example to .env and adjust before production-like use.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${DB_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-odoo} -d postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-odoo}
+      DB_PASSWORD: ${DB_PASSWORD:-odoo}
+      ODOO_DB: ${ODOO_DB:-printing_demo}
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8069}:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+
+volumes:
+  pgdata:
+  odoo-data:

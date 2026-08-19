@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_printing_process_user,printing.process user,model_printing_process,group_printing_user,1,0,0,0
+access_printing_process_manager,printing.process manager,model_printing_process,group_printing_manager,1,1,1,1
+access_printing_process_resource_user,printing.process.resource user,model_printing_process_resource,group_printing_user,1,0,0,0
+access_printing_process_resource_manager,printing.process.resource manager,model_printing_process_resource,group_printing_manager,1,1,1,1
+access_printing_product_family_user,printing.product.family user,model_printing_product_family,group_printing_user,1,0,0,0
+access_printing_product_family_manager,printing.product.family manager,model_printing_product_family,group_printing_manager,1,1,1,1
+access_printing_spec_user,printing.spec user,model_printing_spec,group_printing_user,1,0,0,0
+access_printing_spec_estimator,printing.spec estimator,model_printing_spec,group_printing_estimator,1,1,1,0
+access_printing_spec_manager,printing.spec manager,model_printing_spec,group_printing_manager,1,1,1,1
+access_printing_spec_component_user,printing.spec.component user,model_printing_spec_component,group_printing_user,1,0,0,0
+access_printing_spec_component_estimator,printing.spec.component estimator,model_printing_spec_component,group_printing_estimator,1,1,1,1
+access_printing_spec_finishing_user,printing.spec.finishing user,model_printing_spec_finishing,group_printing_user,1,0,0,0
+access_printing_spec_finishing_estimator,printing.spec.finishing estimator,model_printing_spec_finishing,group_printing_estimator,1,1,1,1
+access_printing_spec_quantity_user,printing.spec.quantity user,model_printing_spec_quantity,group_printing_user,1,0,0,0
+access_printing_spec_quantity_estimator,printing.spec.quantity estimator,model_printing_spec_quantity,group_printing_estimator,1,1,1,1

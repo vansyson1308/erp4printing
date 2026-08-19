@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_form_printing" model="ir.ui.view">
+        <field name="name">crm.lead.form.printing</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_printing_specs" type="object"
+                        class="oe_stat_button" icon="fa-file-text"
+                        invisible="printing_spec_count == 0">
+                    <field name="printing_spec_count" widget="statinfo"
+                           string="Specs"/>
+                </button>
+            </div>
+            <xpath expr="//header" position="inside">
+                <button name="action_new_printing_spec" type="object"
+                        string="New Print Spec" class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Spec form additions: lead link + estimate smart button -->
+    <record id="printing_spec_form_estimation" model="ir.ui.view">
+        <field name="name">printing.spec.form.estimation</field>
+        <field name="model">printing.spec</field>
+        <field name="inherit_id" ref="printing_core.printing_spec_view_form"/>
+        <field name="arch" type="xml">
+            <sheet position="inside">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_estimates" type="object"
+                            class="oe_stat_button" icon="fa-calculator"
+                            invisible="estimate_count == 0">
+                        <field name="estimate_count" widget="statinfo"
+                               string="Estimates"/>
+                    </button>
+                </div>
+            </sheet>
+            <field name="partner_id" position="after">
+                <field name="lead_id" invisible="not lead_id"/>
+            </field>
+            <header position="inside">
+                <button name="action_new_estimate" type="object"
+                        string="Create Estimate" class="oe_highlight"
+                        invisible="state == 'locked'"/>
+            </header>
+        </field>
+    </record>
+</odoo>
