@@ -1,0 +1,3 @@
+name,is_printing_material,material_type,gsm,sheet_width_mm,sheet_height_mm,coating,standard_price,printing_estimating_rate,type,is_storable,purchase_ok
+"Coated Paper 150gsm 65x92",TRUE,paper,150,650,920,gloss,2100,2100,consu,TRUE,TRUE
+"Art Board 300gsm SRA3",TRUE,board,300,320,450,matte,2900,2900,consu,TRUE,TRUE
