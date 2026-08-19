@@ -1,0 +1,64 @@
+name: Integration
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  product-tests:
+    name: Product test suite (pinned runtime)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: System build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libpq-dev libxml2-dev libxslt1-dev \
+            libldap2-dev libsasl2-dev libjpeg-dev zlib1g-dev
+
+      - name: Fetch pinned runtime
+        run: bash scripts/fetch_runtime.sh
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('runtime.lock') }}
+
+      - name: Python dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install libsass lxml_html_clean
+
+      - name: Run the Prentiq product test suite
+        run: |
+          python odoo-bin -d ci_prentiq \
+            --addons-path=addons,custom_addons \
+            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo \
+            --http-interface=127.0.0.1 --http-port=8069 \
+            -i printing_core,printing_estimation,printing_production \
+            --test-enable \
+            --test-tags=/printing_core,/printing_estimation,/printing_production \
+            --stop-after-init --log-level=warn

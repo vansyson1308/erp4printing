@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    name: Syntax, structure & hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python syntax (all Prentiq addons and scripts)
+        run: |
+          python -m compileall -q custom_addons scripts
+
+      - name: XML well-formedness
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          import xml.etree.ElementTree as ET
+          bad = []
+          for path in pathlib.Path('custom_addons').rglob('*.xml'):
+              try:
+                  ET.parse(path)
+              except ET.ParseError as error:
+                  bad.append(f"{path}: {error}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print("all XML files well-formed")
+          PY
+
+      - name: Manifest sanity (version + license)
+        run: |
+          python - <<'PY'
+          import ast, pathlib, sys
+          problems = []
+          for addon in ('printing_core', 'printing_estimation',
+                        'printing_production'):
+              manifest = ast.literal_eval(pathlib.Path(
+                  f'custom_addons/{addon}/__manifest__.py').read_text(
+                      encoding='utf-8'))
+              if manifest.get('license') != 'LGPL-3':
+                  problems.append(f"{addon}: license != LGPL-3")
+              if manifest.get('version') != '0.1.1':
+                  problems.append(f"{addon}: version != 0.1.1")
+          if problems:
+              print("\n".join(problems))
+              sys.exit(1)
+          print("manifests consistent (0.1.1, LGPL-3)")
+          PY
+
+      - name: Repository hygiene (no env files, dumps or filestore)
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|\.dump$|\.sql$|(^|/)filestore/'; then
+            echo "forbidden files committed"; exit 1
+          fi
+          echo "clean"
