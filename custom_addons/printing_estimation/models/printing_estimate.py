@@ -5,15 +5,18 @@ from odoo.exceptions import UserError, ValidationError
 from ..engine import pipeline
 from ..engine.inputs import (
     ComponentInput, EngineConfig, FinishingInput, MaterialInput,
-    ResourceInput, SpecInput,
+    ResourceInput, SpecInput, fingerprint, fingerprint_differs,
 )
+from ..engine.messages import message
+from .engine_text import engine_text, rate_source_text
 
 # Fields writable on non-draft estimates (audit/communication/links).
 PROTECTED_STATES = ('approved', 'superseded', 'cancelled')
 NON_DRAFT_WRITABLE = {
     'message_follower_ids', 'message_ids', 'activity_ids', 'website_message_ids',
     'external_system', 'external_reference', 'sync_state', 'last_sync_at',
-    'sale_order_id', 'state',
+    'sale_order_id',
+    'state',  # guarded by printing.lifecycle.mixin
 }
 
 
@@ -23,8 +26,15 @@ class PrintingEstimate(models.Model):
     _name = 'printing.estimate'
     _description = 'Printing Estimate'
     _inherit = ['mail.thread', 'mail.activity.mixin',
-                'printing.external.ref.mixin', 'printing.event.mixin']
+                'printing.external.ref.mixin', 'printing.event.mixin',
+                'printing.lifecycle.mixin']
     _order = 'id desc'
+
+    _state_transitions = {
+        'draft': ('computed', 'cancelled'),
+        'computed': ('approved', 'cancelled'),
+        'approved': ('superseded', 'cancelled'),
+    }
 
     name = fields.Char(required=True, copy=False, readonly=True,
                        default=lambda self: self.env._('New'))
@@ -59,9 +69,19 @@ class PrintingEstimate(models.Model):
              "from the capability rate card. Independent from inventory "
              "valuation.")
     margin_pct = fields.Float(
-        default=lambda self: self.env.company.printing_default_margin_pct)
+        'Markup (%)',
+        default=lambda self: self.env.company.printing_default_margin_pct,
+        help="Added on the planned cost: price = cost × (1 + markup). The "
+             "margin on the price is lower; every option shows it.")
     overhead_pct = fields.Float(
+        'Overhead (%)',
         default=lambda self: self.env.company.printing_default_overhead_pct)
+    count_forms = fields.Boolean(
+        'Count per Press Form',
+        default=lambda self: self.env.company.printing_count_forms,
+        help="Charge plates, make-ready sheets and press setup for every "
+             "press form of a paged job. Off: one set of plates per "
+             "component and one press setup per job.")
 
     option_ids = fields.One2many(
         'printing.estimate.option', 'estimate_id', copy=False)
@@ -81,6 +101,15 @@ class PrintingEstimate(models.Model):
     skipped_routes_html = fields.Html(
         compute='_compute_skipped_routes_html', sanitize=False,
         string='Excluded Routes')
+    input_fingerprint = fields.Char(
+        readonly=True, copy=False,
+        help="Digest of the specification and policies the options were "
+             "computed from (technical).")
+    is_outdated = fields.Boolean(
+        compute='_compute_is_outdated',
+        help="The specification or the policies changed after the options "
+             "were computed.")
+    compute_warning = fields.Text(compute='_compute_compute_warning')
     sale_order_id = fields.Many2one('sale.order', readonly=True, copy=False)
     notes = fields.Text()
 
@@ -96,7 +125,45 @@ class PrintingEstimate(models.Model):
         for estimate in self:
             estimate.option_count = len(estimate.option_ids)
 
+    @api.depends(
+        'state', 'input_fingerprint', 'currency_id', 'cost_basis',
+        'margin_pct', 'overhead_pct', 'count_forms',
+        'spec_id.finished_width_mm', 'spec_id.finished_height_mm',
+        'spec_id.open_width_mm', 'spec_id.open_height_mm',
+        'spec_id.bleed_mm', 'spec_id.pages', 'spec_id.has_pages',
+        'spec_id.component_ids.sequence', 'spec_id.component_ids.role',
+        'spec_id.component_ids.material_id',
+        'spec_id.component_ids.colours_front',
+        'spec_id.component_ids.colours_back',
+        'spec_id.finishing_ids.sequence', 'spec_id.finishing_ids.process_id',
+        'spec_id.finishing_ids.apply_to', 'spec_id.quantity_ids.quantity')
+    def _compute_is_outdated(self):
+        for estimate in self:
+            estimate.is_outdated = (
+                estimate.state in ('computed', 'approved')
+                and estimate._inputs_changed())
+
+    @api.depends('is_outdated', 'state', 'option_ids.line_ids.section',
+                 'option_ids.line_ids.amount',
+                 'option_ids.line_ids.product_id')
+    @api.depends_context('lang')
+    def _compute_compute_warning(self):
+        for estimate in self:
+            warnings = []
+            if estimate.is_outdated:
+                warnings.append(estimate._outdated_message())
+            free = estimate.option_ids.line_ids.filtered(
+                lambda l: l.section == 'material' and not l.amount)
+            if free:
+                warnings.append(self.env._(
+                    "No cost was found for %(materials)s: the options "
+                    "contain this material for free.",
+                    materials=", ".join(
+                        free.product_id.mapped('display_name'))))
+            estimate.compute_warning = "\n".join(warnings)
+
     @api.depends('skipped_route_data')
+    @api.depends_context('lang')
     def _compute_skipped_routes_html(self):
         """Grouped, human presentation of engine exclusions: one card per
         (machine, reason), listing every affected quantity once."""
@@ -112,7 +179,9 @@ class PrintingEstimate(models.Model):
                 continue
             grouped = {}
             for entry in entries:
-                key = (entry['resource'], entry['process'], entry['reason'])
+                reason = engine_text(
+                    self.env, entry.get('message'), entry['reason'])
+                key = (entry['resource'], entry['process'], reason)
                 grouped.setdefault(key, []).append(entry['quantity'])
             cards = []
             for (resource, process, reason), quantities in grouped.items():
@@ -165,10 +234,6 @@ class PrintingEstimate(models.Model):
                         name=estimate.name, state=estimate.state))
         return super().write(vals)
 
-    # ------------------------------------------------------------------
-    # Computation
-    # ------------------------------------------------------------------
-
     def unlink(self):
         for estimate in self:
             if (estimate.state in PROTECTED_STATES
@@ -178,6 +243,74 @@ class PrintingEstimate(models.Model):
                     "commercial audit trail; it cannot be deleted.",
                     name=estimate.name, state=estimate.state))
         return super().unlink()
+
+    # ------------------------------------------------------------------
+    # Outdated options
+    # ------------------------------------------------------------------
+
+    def _current_fingerprint(self):
+        """Digest of what the specification and the policies ask for now.
+
+        Rates, machine limits and paper sizes are left out on purpose: they
+        are master data, and an approved price does not follow them.
+        """
+        self.ensure_one()
+        spec = self.spec_id
+        return fingerprint({
+            'spec': spec._origin.id or 0,
+            'finished': [spec.finished_width_mm, spec.finished_height_mm],
+            'open': [spec.open_width_mm, spec.open_height_mm],
+            'bleed': spec.bleed_mm,
+            'pages': spec.pages if spec.has_pages else None,
+            'components': [
+                [component.role, component.material_id._origin.id,
+                 component.colours_front, component.colours_back]
+                for component in self._ordered(spec.component_ids)],
+            'finishing': [
+                [finishing.process_id._origin.id, finishing.apply_to]
+                for finishing in self._ordered(spec.finishing_ids)],
+            'quantities': self._distinct_quantities(),
+            'currency': self.currency_id._origin.id,
+            'cost_basis': self.cost_basis,
+            'margin_pct': self.margin_pct,
+            'overhead_pct': self.overhead_pct,
+            'count_forms': self.count_forms,
+        })
+
+    def _inputs_changed(self):
+        self.ensure_one()
+        return fingerprint_differs(
+            self.input_fingerprint, self._current_fingerprint())
+
+    def _outdated_message(self):
+        self.ensure_one()
+        if self.state == 'computed':
+            return self.env._(
+                "The specification or the policies of %(name)s changed after "
+                "its options were computed. Compute the options again.",
+                name=self.name)
+        return self.env._(
+            "The specification of %(name)s changed after it was priced. "
+            "Create a new estimate version, or undo the change on the "
+            "specification.", name=self.name)
+
+    def _check_not_outdated(self):
+        for estimate in self:
+            if estimate._inputs_changed():
+                raise UserError(estimate._outdated_message())
+
+    @api.model
+    def _ordered(self, lines):
+        # The cache keeps creation order until the lines are read again;
+        # sort, so that both orders give the same operations.
+        return lines.sorted(lambda l: (l.sequence, l._origin.id or 0))
+
+    def _distinct_quantities(self):
+        return sorted(set(self.spec_id.quantity_ids.mapped('quantity')))
+
+    # ------------------------------------------------------------------
+    # Computation
+    # ------------------------------------------------------------------
 
     def action_compute(self):
         for estimate in self:
@@ -190,13 +323,15 @@ class PrintingEstimate(models.Model):
             support_resources = estimate._support_resource_inputs()
             config = EngineConfig(
                 margin_pct=estimate.margin_pct,
-                overhead_pct=estimate.overhead_pct)
+                overhead_pct=estimate.overhead_pct,
+                count_forms=estimate.count_forms)
             options, skipped = pipeline.compute_options(
                 spec_input, printing_resources, support_resources, config)
             if not options:
-                reasons = "\n".join(
-                    f"• {entry['resource']}: {entry['reason']}"
-                    for entry in skipped) or self.env._(
+                reasons = "\n".join(dict.fromkeys(
+                    f"• {entry['resource']}: " + engine_text(
+                        self.env, entry['message'], entry['reason'])
+                    for entry in skipped)) or self.env._(
                     "No active printing machine is configured. Add one "
                     "under Configuration → Production Resources.")
                 raise UserError(self.env._(
@@ -204,18 +339,40 @@ class PrintingEstimate(models.Model):
                     "%(spec)s. Review the excluded-route reasons "
                     "below:\n%(reasons)s",
                     spec=estimate.spec_id.display_name, reasons=reasons))
+            chosen = estimate._chosen_alternative()
             estimate.option_ids.unlink()
             estimate._create_options(options)
-            estimate.skipped_route_data = skipped
-            estimate.skipped_routes = "\n".join(
-                f"{entry['resource']} @ qty {entry['quantity']:g}: "
-                f"{entry['reason']}" for entry in skipped)
-            estimate.state = 'computed'
-            # Preselect the cheapest option of the smallest quantity.
-            best = estimate.option_ids.sorted(
-                key=lambda o: (o.quantity, o.price_total))[:1]
-            best.is_selected = True
+            estimate.write({
+                'skipped_route_data': skipped,
+                'skipped_routes': "\n".join(
+                    f"{entry['resource']} @ qty {entry['quantity']:g}: "
+                    f"{entry['reason']}" for entry in skipped),
+                'input_fingerprint': estimate._current_fingerprint(),
+            })
+            estimate._set_state('computed')
+            estimate._preselect_option(*chosen)
         return True
+
+    def _chosen_alternative(self):
+        """(quantity, press) picked before on this estimate, else on the
+        version it replaces."""
+        self.ensure_one()
+        previous = self.previous_estimate_id
+        option = (self.selected_option_id or previous.committed_option_id
+                  or previous.selected_option_id)
+        return option.quantity, option.printing_resource_id
+
+    def _preselect_option(self, quantity, press):
+        """Keep the alternative chosen before the (re)computation; computing
+        again must not turn a 5,000 quotation into a 1,000 one. Without one:
+        the cheapest option of the smallest quantity."""
+        self.ensure_one()
+        options = self.option_ids.sorted(
+            key=lambda o: (o.quantity, o.price_total))
+        same_quantity = options.filtered(lambda o: o.quantity == quantity)
+        same_route = same_quantity.filtered(
+            lambda o: o.printing_resource_id == press)
+        (same_route or same_quantity or options)[:1].is_selected = True
 
     def _create_options(self, options):
         self.ensure_one()
@@ -240,6 +397,7 @@ class PrintingEstimate(models.Model):
                     'sequence': index,
                     'section': line.section,
                     'name': line.description,
+                    'description_data': line.messages,
                     'quantity': line.quantity,
                     'uom_label': line.uom_label,
                     'rate': line.rate,
@@ -278,13 +436,14 @@ class PrintingEstimate(models.Model):
                     material=self._material_input(component.material_id),
                     colours_front=component.colours_front,
                     colours_back=component.colours_back,
-                ) for component in spec.component_ids),
+                ) for component in self._ordered(spec.component_ids)),
             finishing=tuple(
                 FinishingInput(
                     process_code=finishing.process_id.code,
+                    process_name=finishing.process_id.name,
                     apply_to=finishing.apply_to,
-                ) for finishing in spec.finishing_ids),
-            quantities=tuple(spec.quantity_ids.mapped('quantity')),
+                ) for finishing in self._ordered(spec.finishing_ids)),
+            quantities=tuple(self._distinct_quantities()),
         )
 
     def _material_input(self, product):
@@ -297,47 +456,126 @@ class PrintingEstimate(models.Model):
             sheet_height_mm=product.sheet_height_mm,
             unit_cost=rate,
             cost_source=source,
+            price_breaks=(self._supplier_price_breaks(product)
+                          if source.startswith('supplier:') else ()),
         )
 
     def _resolve_material_rate(self, product):
-        """Cost-basis policy: returns (rate, source_label)."""
+        """Cost-basis policy: returns (rate, source_label), the rate in the
+        currency of the estimate."""
         self.ensure_one()
+        company = self._estimating_company()
+        product = product.with_company(company)
+        rate, source = product.standard_price, 'standard_cost'
         if self.cost_basis == 'estimating_rate':
             if product.printing_estimating_rate:
-                return product.printing_estimating_rate, 'estimating_rate'
-            return product.standard_price, 'standard_cost(fallback)'
-        if self.cost_basis == 'supplier_rate':
-            supplier = product.seller_ids[:1]
-            if supplier:
-                return supplier.price, f'supplier:{supplier.partner_id.name}'
-            return product.standard_price, 'standard_cost(fallback)'
-        return product.standard_price, 'standard_cost'
+                rate, source = (product.printing_estimating_rate,
+                                'estimating_rate')
+            else:
+                source = 'standard_cost(fallback)'
+        elif self.cost_basis == 'supplier_rate':
+            price_breaks = self._supplier_price_breaks(product)
+            if price_breaks:
+                return price_breaks[0][1:]
+            source = 'standard_cost(fallback)'
+        return self._to_estimate_currency(rate, company.currency_id), source
+
+    def _supplier_price_breaks(self, product):
+        """((from_sheets, rate, source), …) of the vendor prices valid today.
+
+        The vendor is the one Purchase would select for each quantity: valid
+        dates, company, variant, minimum quantity, discount, best price. The
+        rate is per stock unit and in the currency of the estimate.
+        """
+        self.ensure_one()
+        product = product.with_company(self._estimating_company())
+        starts = {0.0} | {
+            seller.product_uom_id._compute_quantity(
+                seller.min_qty, product.uom_id, round=False)
+            for seller in product.seller_ids}
+        price_breaks = []
+        for start in sorted(starts):
+            seller = product._select_seller(
+                quantity=start, uom_id=product.uom_id)
+            if not seller:
+                continue
+            source = f'supplier:{seller.partner_id.name}'
+            if start and not price_breaks:
+                # Every price has a minimum. A smaller job still buys that
+                # minimum, so its price is closer to the truth than the
+                # standard cost.
+                source_below = f'{source} (min {start:.10g})'
+                price_breaks.append((0.0, self._to_estimate_currency(
+                    seller.price_discounted, seller.currency_id),
+                    source_below))
+            price_breaks.append((start, self._to_estimate_currency(
+                seller.price_discounted, seller.currency_id), source))
+        return tuple(price_breaks)
+
+    def _estimating_company(self):
+        return self.company_id or self.env.company
+
+    def _to_estimate_currency(self, amount, currency):
+        """Rates may be kept in another currency; costs never mix them."""
+        self.ensure_one()
+        if not amount or not currency or currency == self.currency_id:
+            return amount
+        missing = self._currency_without_rate(currency | self.currency_id)
+        if missing:
+            raise UserError(self.env._(
+                "No exchange rate is configured for %(currency)s. Add "
+                "one, or enter the rate in %(target)s.",
+                currency=missing.name, target=self.currency_id.name))
+        return currency._convert(
+            amount, self.currency_id, self._estimating_company(), round=False)
+
+    def _currency_without_rate(self, currencies):
+        """First currency that upstream would convert 1:1, because the
+        company has no rate for it at all."""
+        company = self._estimating_company()
+        return (currencies - company.currency_id).filtered(
+            lambda currency: not currency.sudo().rate_ids.filtered(
+                lambda r: not r.company_id
+                or r.company_id == company.root_id))[:1]
+
+    def _resource_domain(self):
+        return [('company_id', 'in',
+                 [False, self._estimating_company().id])]
 
     def _printing_resource_inputs(self, spec_input):
         self.ensure_one()
         resources = self.env['printing.process.resource'].search([
             ('process_id.category', '=', 'printing'),
             ('resource_type', '=', 'workcenter'),
+            *self._resource_domain(),
         ])
         return [self._resource_input(resource) for resource in resources]
 
     def _support_resource_inputs(self):
-        """Preferred resource per non-printing process used by the spec,
-        plus every plate-basis prepress process."""
+        """Candidates per non-printing process used by the spec, preferred
+        first, plus every plate-basis prepress process. The engine takes the
+        first one that can handle the sheets."""
         self.ensure_one()
         processes = self.spec_id.finishing_ids.process_id
         processes |= self.env['printing.process'].search(
             [('quantity_basis', '=', 'plate')])
-        mapping = {}
-        for process in processes:
-            resource = process.resource_ids.sorted(
-                key=lambda r: (not r.is_preferred, r.id))[:1]
-            if resource:
-                mapping[process.code] = self._resource_input(resource)
-        return mapping
+        resources = self.env['printing.process.resource'].search([
+            ('process_id', 'in', processes.ids),
+            *self._resource_domain(),
+        ])
+        return {
+            process.code: tuple(
+                self._resource_input(resource)
+                for resource in candidates.sorted(
+                    key=lambda r: (not r.is_preferred, r.id)))
+            for process, candidates in resources.grouped(
+                'process_id').items()}
 
     def _resource_input(self, resource):
         workcenter = resource.workcenter_id
+
+        def amount(value):
+            return self._to_estimate_currency(value, resource.currency_id)
         return ResourceInput(
             id=resource.id,
             name=resource.name,
@@ -347,11 +585,11 @@ class PrintingEstimate(models.Model):
             quantity_basis=resource.process_id.quantity_basis,
             resource_type=resource.resource_type,
             setup_time_min=resource.setup_time_min,
-            setup_cost=resource.setup_cost,
+            setup_cost=amount(resource.setup_cost),
             run_rate_basis=resource.run_rate_basis,
-            run_rate_value=resource.run_rate_value,
+            run_rate_value=amount(resource.run_rate_value),
             run_speed_per_hour=resource.run_speed_per_hour,
-            min_charge=resource.min_charge,
+            min_charge=amount(resource.min_charge),
             min_sheet_width_mm=resource.min_sheet_width_mm,
             min_sheet_height_mm=resource.min_sheet_height_mm,
             max_sheet_width_mm=resource.max_sheet_width_mm,
@@ -378,10 +616,11 @@ class PrintingEstimate(models.Model):
             if not estimate.option_ids:
                 raise UserError(self.env._(
                     "An estimate without options cannot be approved."))
-            estimate.state = 'approved'
+            estimate._check_not_outdated()
+            estimate._set_state('approved')
             previous = estimate.previous_estimate_id
             if previous and previous.state == 'approved':
-                previous.state = 'superseded'
+                previous._set_state('superseded')
             estimate._fire_printing_event('printing.estimate.approved')
         return True
 
@@ -391,7 +630,7 @@ class PrintingEstimate(models.Model):
                 raise UserError(self.env._(
                     "An estimate with a committed option cannot be "
                     "cancelled."))
-            estimate.state = 'cancelled'
+            estimate._set_state('cancelled')
 
     def action_new_version(self):
         self.ensure_one()
@@ -402,6 +641,7 @@ class PrintingEstimate(models.Model):
             'margin_pct': self.margin_pct,
             'overhead_pct': self.overhead_pct,
             'cost_basis': self.cost_basis,
+            'count_forms': self.count_forms,
         })
         return {
             'type': 'ir.actions.act_window',
@@ -432,22 +672,30 @@ class PrintingEstimate(models.Model):
         if not option:
             raise UserError(self.env._(
                 "Select a commercial option first."))
-        product = self.spec_id.get_or_create_finished_product()
+        self._check_not_outdated()
         order = self.sale_order_id
-        if order and order.state not in ('draft', 'sent'):
+        if order.state == 'sale':
             raise UserError(self.env._(
                 "The linked quotation %(order)s is already confirmed. "
                 "Use a new estimate version for commercial changes.",
                 order=order.name))
+        product = self.spec_id.get_or_create_finished_product()
+        lines = self.env['sale.order.line']
+        if order.state in ('draft', 'sent'):
+            lines = order.order_line.filtered(
+                lambda l: l.printing_estimate_id == self)
+        else:
+            order, lines = self._take_over_open_quotation()
         if not order:
             order = self.env['sale.order'].create({
                 'partner_id': self.partner_id.id,
+                'company_id': self._estimating_company().id,
                 'origin': self.name,
             })
-            self.sale_order_id = order
-        line = order.order_line.filtered(
-            lambda l: l.printing_estimate_id == self)
-        line_vals = self._prepare_sale_line_vals(product, option)
+        self.sale_order_id = order
+        line_vals = self._prepare_sale_line_vals(
+            product, option, order.currency_id)
+        line = lines[:1]
         if line:
             line.write(line_vals)
         else:
@@ -461,6 +709,42 @@ class PrintingEstimate(models.Model):
             'res_id': order.id,
             'view_mode': 'form',
         }
+
+    def _take_over_open_quotation(self):
+        """(order, line) of an earlier version whose quotation is still open.
+
+        A new version replaces that offer. A second quotation next to it
+        would count the same job twice and leave the old price open to
+        acceptance.
+        """
+        self.ensure_one()
+        order = self.env['sale.order']
+        lines = self.env['sale.order.line']
+        previous = self.previous_estimate_id
+        while previous:
+            order = previous.sale_order_id
+            lines = order.order_line.filtered(
+                lambda l: l.printing_estimate_id == previous)
+            if (order.state in ('draft', 'sent') and lines
+                    and order.company_id == self._estimating_company()
+                    and order.partner_id.commercial_partner_id
+                    == self.partner_id.commercial_partner_id):
+                break
+            previous = previous.previous_estimate_id
+        else:
+            return order.browse(), lines.browse()
+        previous.option_ids.filtered('sale_line_id').write(
+            {'sale_line_id': False})
+        if order.state == 'sent':
+            # The customer holds the former price: the new one is not sent.
+            order.action_draft()
+        if order.origin == previous.name:
+            order.origin = self.name
+        order.message_post(body=self.env._(
+            "Estimate %(new)s (version %(version)s) replaces %(old)s on this "
+            "quotation. Send it to the customer again.",
+            new=self.name, version=self.version, old=previous.name))
+        return order, lines
 
     def _customer_spec_summary(self, option):
         """Customer-relevant specification lines: size/pages, material,
@@ -483,7 +767,7 @@ class PrintingEstimate(models.Model):
             "Quantity: %(qty)s", qty=f"{option.quantity:,.0f}"))
         return "\n".join(lines)
 
-    def _prepare_sale_line_vals(self, product, option):
+    def _prepare_sale_line_vals(self, product, option, currency=None):
         self.ensure_one()
         # The description is customer-facing stored text (quotation line,
         # portal, PDF): build it in the CUSTOMER's language, not the
@@ -496,13 +780,8 @@ class PrintingEstimate(models.Model):
         return {
             'product_id': product.id,
             'name': summary_self._customer_spec_summary(option),
-            'product_uom_qty': option.quantity,
-            'price_unit': option.price_unit,
-            # Convenience mirror only — authoritative planned cost is the
-            # committed estimate option (sale_margin display).
-            'purchase_price': option.unit_cost,
             'printing_estimate_id': self.id,
-            'printing_estimate_option_id': option.id,
+            **option._sale_line_amounts(currency),
         }
 
 
@@ -527,8 +806,15 @@ class PrintingEstimateOption(models.Model):
     unit_cost = fields.Float(readonly=True, digits=(16, 2))
     price_unit = fields.Monetary(readonly=True)
     price_total = fields.Monetary(compute='_compute_price_total', store=True)
-    margin_pct = fields.Float(readonly=True)
+    margin_pct = fields.Float(
+        'Markup (%)', readonly=True, aggregator='avg',
+        help="Added on the planned cost: price = cost × (1 + markup).")
     margin_amount = fields.Monetary(compute='_compute_price_total', store=True)
+    margin_on_price_pct = fields.Float(
+        'Margin on Price (%)', compute='_compute_price_total', store=True,
+        aggregator='avg',
+        help="Margin as a share of the selling price — the same figure as "
+             "the planned margin of the job. A 30% markup is 23.1% here.")
     is_selected = fields.Boolean(copy=False)
     is_committed = fields.Boolean(copy=False, readonly=True)
     selection_state = fields.Selection([
@@ -555,6 +841,9 @@ class PrintingEstimateOption(models.Model):
         for option in self:
             option.price_total = option.price_unit * option.quantity
             option.margin_amount = option.price_total - option.planned_cost
+            option.margin_on_price_pct = (
+                option.margin_amount / option.price_total * 100
+                if option.price_total else 0.0)
 
     @api.depends('quantity', 'route_name')
     def _compute_display_name(self):
@@ -562,22 +851,39 @@ class PrintingEstimateOption(models.Model):
             option.display_name = (
                 f"{option.quantity:,.0f} × {option.route_name}")
 
-    def write(self, vals):
-        allowed_after_commit = {'sale_line_id'}
-        allowed_when_approved = {'is_selected', 'sale_line_id'}
+    def _check_estimate_open(self):
         for option in self:
-            if option.is_committed and not (set(vals) <= allowed_after_commit):
-                raise UserError(self.env._(
-                    "Option %(name)s is committed to an order and can no "
-                    "longer change.", name=option.display_name))
-            if (option.estimate_id.state in PROTECTED_STATES
-                    and not (set(vals) <= allowed_when_approved)):
+            if option.estimate_id.state in PROTECTED_STATES:
                 raise UserError(self.env._(
                     "Options of the %(state)s estimate %(name)s are "
                     "immutable snapshots.",
                     state=option.estimate_id.state,
                     name=option.estimate_id.name))
-        return super().write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        options = super().create(vals_list)
+        options._check_estimate_open()
+        return options
+
+    def write(self, vals):
+        allowed_after_commit = {'sale_line_id'}
+        allowed_when_approved = {'is_selected', 'sale_line_id'}
+        if 'is_committed' in vals:
+            raise UserError(self.env._(
+                "An option is committed by confirming its quotation."))
+        for option in self:
+            if option.is_committed and not (set(vals) <= allowed_after_commit):
+                raise UserError(self.env._(
+                    "Option %(name)s is committed to an order and can no "
+                    "longer change.", name=option.display_name))
+            if not (set(vals) <= allowed_when_approved):
+                option._check_estimate_open()
+        result = super().write(vals)
+        if 'estimate_id' in vals:
+            # Nor can an option be moved into a protected estimate.
+            self._check_estimate_open()
+        return result
 
     def unlink(self):
         for option in self:
@@ -608,16 +914,42 @@ class PrintingEstimateOption(models.Model):
             line = option.estimate_id.sale_order_id.order_line.filtered(
                 lambda l: l.printing_estimate_id == option.estimate_id)
             if line and line.order_id.state in ('draft', 'sent'):
-                line.write({
-                    'product_uom_qty': option.quantity,
-                    'price_unit': option.price_unit,
-                    'purchase_price': option.unit_cost,
-                    'printing_estimate_option_id': option.id,
-                })
+                line.write(option._sale_line_amounts(line.currency_id))
                 option.sale_line_id = line
         return True
 
-    def mark_committed(self):
+    def _sale_line_amounts(self, currency=None):
+        """Quantity and prices of this option on a quotation line."""
+        self.ensure_one()
+        estimate = self.estimate_id
+        currency = currency or self.currency_id
+        missing = (currency != self.currency_id
+                   and estimate._currency_without_rate(
+                       currency | self.currency_id))
+        if missing:
+            raise UserError(self.env._(
+                "No exchange rate is configured for %(currency)s, so the "
+                "price cannot be converted from %(estimate_currency)s to %(target)s. "
+                "Add a rate, or use a pricelist in %(estimate_currency)s.",
+                currency=missing.name, estimate_currency=self.currency_id.name,
+                target=currency.name))
+
+        def amount(value):
+            return self.currency_id._convert(
+                value, currency, estimate._estimating_company(), round=False)
+        product = estimate.spec_id.finished_product_id
+        return {
+            'product_uom_qty': self.quantity,
+            # Options are priced per unit of the product.
+            **({'product_uom_id': product.uom_id.id} if product else {}),
+            'price_unit': amount(self.price_unit),
+            # Convenience mirror only — authoritative planned cost is the
+            # committed estimate option (sale_margin display).
+            'purchase_price': amount(self.unit_cost),
+            'printing_estimate_option_id': self.id,
+        }
+
+    def _mark_committed(self):
         """Called by the order-confirmation flow. One-way transition."""
         for option in self:
             if not option.is_committed:
@@ -647,7 +979,16 @@ class PrintingEstimateLine(models.Model):
         ('delivery', 'Delivery'),
         ('overhead', 'Overhead'),
     ], required=True)
-    name = fields.Char(required=True)
+    name = fields.Char(
+        required=True, help="Description as stored by the engine (English).")
+    description_data = fields.Json(readonly=True, copy=False)
+    description = fields.Char(
+        compute='_compute_display_texts',
+        help="Description in the reader's language, with everything the "
+             "amount contains beyond quantity × rate.")
+    uom_display = fields.Char('Unit', compute='_compute_display_texts')
+    rate_source_display = fields.Char(
+        'Source of the Rate', compute='_compute_display_texts')
     quantity = fields.Float()
     uom_label = fields.Char()
     rate = fields.Float(digits=(16, 2))
@@ -661,9 +1002,21 @@ class PrintingEstimateLine(models.Model):
     duration_min = fields.Float(
         help="Expected work-center minutes (drives generated operations).")
 
+    @api.depends('name', 'description_data', 'uom_label', 'rate_source')
+    @api.depends_context('lang')
+    def _compute_display_texts(self):
+        for line in self:
+            line.description = "; ".join(
+                text for text in (engine_text(self.env, part)
+                                  for part in line.description_data or [])
+                if text) or line.name
+            line.uom_display = engine_text(
+                self.env, message(f'uom_{line.uom_label}'),
+                line.uom_label or '')
+            line.rate_source_display = rate_source_text(
+                self.env, line.rate_source)
+
     def _check_line_mutable(self):
-        if self.env.context.get('printing_engine_persist'):
-            return
         for line in self:
             if line.option_id.estimate_id.state in PROTECTED_STATES:
                 raise UserError(self.env._(
@@ -680,7 +1033,10 @@ class PrintingEstimateLine(models.Model):
 
     def write(self, vals):
         self._check_line_mutable()
-        return super().write(vals)
+        result = super().write(vals)
+        if 'option_id' in vals:
+            self._check_line_mutable()
+        return result
 
     def unlink(self):
         self._check_line_mutable()

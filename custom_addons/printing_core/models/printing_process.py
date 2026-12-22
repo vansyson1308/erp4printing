@@ -91,6 +91,7 @@ class PrintingProcessResource(models.Model):
     min_charge = fields.Monetary(default=0.0)
 
     # --- capability constraints (typed) ---
+    # Limits are orientation-free: a sheet that fits turned by 90° fits.
     min_sheet_width_mm = fields.Float(default=0.0)
     min_sheet_height_mm = fields.Float(default=0.0)
     max_sheet_width_mm = fields.Float(default=0.0)
@@ -103,7 +104,9 @@ class PrintingProcessResource(models.Model):
 
     # --- waste assumptions (typed; DEMO/REFERENCE values in demo data) ---
     waste_setup_sheets = fields.Float(
-        default=0.0, help="Make-ready waste in press sheets per setup.")
+        default=0.0,
+        help="Make-ready waste in press sheets per setup. On a press with "
+             "plates, one setup is one press form, both sides.")
     waste_run_pct = fields.Float(
         default=0.0, help="Running waste as % of net press sheets (0-100).")
 
@@ -131,13 +134,21 @@ class PrintingProcessResource(models.Model):
                     "An external capability must reference a vendor."))
 
     @api.constrains('run_rate_value', 'setup_cost', 'min_charge',
-                    'waste_run_pct', 'run_speed_per_hour')
+                    'waste_run_pct', 'run_speed_per_hour', 'run_rate_basis')
     def _check_rates(self):
         for resource in self:
             if (resource.run_rate_value < 0 or resource.setup_cost < 0
                     or resource.min_charge < 0 or resource.run_speed_per_hour < 0):
                 raise ValidationError(self.env._(
                     "Rates, charges and speeds cannot be negative."))
+            if (resource.run_rate_basis == 'per_hour'
+                    and resource.run_rate_value
+                    and not resource.run_speed_per_hour
+                    and resource.process_id.quantity_basis != 'fixed'):
+                # Without a speed the engine knows no running hours and
+                # would charge the setup only.
+                raise ValidationError(self.env._(
+                    "A rate per hour needs a run speed per hour."))
             if not 0 <= resource.waste_run_pct <= 100:
                 raise ValidationError(self.env._(
                     "Running waste must be between 0 and 100 percent."))
@@ -159,16 +170,3 @@ class PrintingProcessResource(models.Model):
                     and resource.min_sheet_height_mm > resource.max_sheet_height_mm):
                 raise ValidationError(self.env._(
                     "Minimum sheet height exceeds maximum sheet height."))
-
-    def sheet_fits(self, width_mm, height_mm):
-        """Whether a press sheet of the given size can run on this resource."""
-        self.ensure_one()
-        if self.min_sheet_width_mm and width_mm < self.min_sheet_width_mm:
-            return False
-        if self.min_sheet_height_mm and height_mm < self.min_sheet_height_mm:
-            return False
-        if self.max_sheet_width_mm and width_mm > self.max_sheet_width_mm:
-            return False
-        if self.max_sheet_height_mm and height_mm > self.max_sheet_height_mm:
-            return False
-        return True

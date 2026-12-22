@@ -1,4 +1,4 @@
-# Known Limitations — Prentiq v0.1
+# Known Limitations — Prentiq v0.2
 
 Transparency list. None of these are hidden behind demo polish.
 
@@ -15,12 +15,30 @@ Transparency list. None of these are hidden behind demo polish.
 ## Estimation engine (reference simplifications)
 
 - Rectangular n-up imposition only — no ganging, nesting, mixed
-  orientation, work-and-turn optimization, or signature planning/creep.
-- One preferred resource per finishing process per estimate; only
-  printing routes multiply options.
+  orientation, work-and-turn optimization, or signature planning/creep. A
+  partial last form of a book is charged as a full one.
+- One resource per finishing process per option (the first that can take
+  the sheet, preferred first); only printing routes multiply options.
+- Companies upgraded from 0.1 keep counting one set of plates per component
+  and one press setup per job, which undercosts books and catalogues (10%
+  on the 2,000-copy demo catalogue). Switch on *Count Plates and Make-ready
+  per Press Form* in the settings after reviewing the effect on your prices.
+- A blank component (0/0) adds no setup when forms are counted, but its
+  sheets are still charged as one press run, and it has to fit the press.
+- Unit prices are rounded to the smallest unit of the currency (1 ₫) before
+  they are multiplied; very cheap pieces such as labels feel that rounding.
 - Plate cost is rate-based; plate stock consumption is not generated.
 - Delivery cost has a section but no carrier-rate reference
   implementation.
+
+## Several companies
+
+- A specification, estimate or rate card is seen by its own company, or by
+  all when Company is empty; there is no list of selected companies.
+- The upgrade from 0.1 shares the rate cards and specifications that another
+  company had already used (see the changelog). A shared rate card keeps the
+  currency of its former owner, so a company with another currency now gets
+  converted rates where 0.1 took the bare numbers.
 
 ## Production & quality
 

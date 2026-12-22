@@ -1,7 +1,8 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 import logging
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger('printing.events')
 
@@ -46,3 +47,58 @@ class PrintingEventMixin(models.AbstractModel):
             if hasattr(record, 'message_post'):
                 record.message_post(body=self.env._(
                     "Event: %(event)s", event=event_name))
+
+
+# Proof that a state change comes from _set_state(). An object in the context
+# cannot be sent over RPC, whatever key a caller guesses.
+_TRANSITION = object()
+
+
+class PrintingLifecycleMixin(models.AbstractModel):
+    """``state`` only moves along declared transitions, through methods.
+
+    The buttons carry the checks and side effects of a lifecycle; a plain
+    write (form, import, RPC) would skip them.
+    """
+    _name = 'printing.lifecycle.mixin'
+    _description = 'Printing Lifecycle Mixin'
+
+    # {current state: states it may move to}
+    _state_transitions = {}
+
+    def _set_state(self, state):
+        # An ordinary write: tracking and automation rules see it.
+        self.with_context(printing_transition=_TRANSITION).write(
+            {'state': state})
+
+    def _check_state_change(self, state):
+        by_method = self.env.context.get('printing_transition') is _TRANSITION
+        for record in self:
+            if record.state == state:
+                continue
+            if (not by_method
+                    or state not in self._state_transitions.get(
+                        record.state, ())):
+                labels = dict(self._fields['state']._description_selection(
+                    self.env))
+                raise UserError(self.env._(
+                    "%(name)s cannot be set from %(current)s to %(target)s "
+                    "this way. Use the action buttons of the record.",
+                    name=record.display_name,
+                    current=labels.get(record.state, record.state),
+                    target=labels.get(state, state)))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records:
+            if record.state != 'draft':
+                raise UserError(self.env._(
+                    "%(name)s must start as a draft.",
+                    name=record.display_name))
+        return records
+
+    def write(self, vals):
+        if 'state' in vals:
+            self._check_state_change(vals['state'])
+        return super().write(vals)

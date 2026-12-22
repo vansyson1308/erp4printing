@@ -6,7 +6,32 @@ records and persists the results; the engine itself stays deterministic and
 side-effect free so it can be golden-tested and later calibrated against
 client historical quotes.
 """
+import hashlib
+import json
 from dataclasses import dataclass, field
+
+from . import imposition, messages
+
+
+# Bump when the set of fingerprinted values changes: a fingerprint of another
+# version says nothing, instead of flagging every older estimate as outdated.
+FINGERPRINT_VERSION = 'v1'
+
+
+def fingerprint(values):
+    """Stable digest of JSON-serializable estimate inputs."""
+    text = json.dumps(values, sort_keys=True, separators=(',', ':'))
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    return f'{FINGERPRINT_VERSION}:{digest}'
+
+
+def fingerprint_differs(stored, current):
+    """Whether two fingerprints prove a change. No proof without a stored
+    fingerprint of the same version (estimates computed before it existed).
+    """
+    version = current.partition(':')[0]
+    return bool(stored) and stored.partition(':')[0] == version \
+        and stored != current
 
 
 class EstimationError(Exception):
@@ -16,6 +41,10 @@ class EstimationError(Exception):
 class RouteNotFeasible(Exception):
     """Raised internally when one candidate route cannot run the job."""
 
+    def __init__(self, code, **params):
+        self.message = messages.message(code, **params)
+        super().__init__(messages.render(self.message))
+
 
 @dataclass(frozen=True)
 class MaterialInput:
@@ -24,7 +53,19 @@ class MaterialInput:
     sheet_width_mm: float
     sheet_height_mm: float
     unit_cost: float
-    cost_source: str  # e.g. 'estimating_rate', 'standard_cost', 'supplier_rate'
+    cost_source: str  # e.g. 'estimating_rate', 'standard_cost', 'supplier:…'
+    # Quantity price breaks, ascending: (from_sheets, unit_cost, cost_source).
+    # The sheets to buy are only known after imposition, so the engine picks
+    # the break. Empty: unit_cost applies to any quantity.
+    price_breaks: tuple = ()
+
+    def rate_for(self, sheets):
+        """(unit cost, source) when buying this many sheets."""
+        rate, source = self.unit_cost, self.cost_source
+        for from_sheets, unit_cost, cost_source in self.price_breaks:
+            if sheets >= from_sheets:
+                rate, source = unit_cost, cost_source
+        return rate, source
 
 
 @dataclass(frozen=True)
@@ -55,16 +96,15 @@ class ResourceInput:
     vendor_id: int = 0
     service_product_id: int = 0
 
+    def orient_sheet(self, width_mm, height_mm):
+        """The sheet as this resource runs it, or None when it cannot."""
+        return imposition.orient_sheet(
+            width_mm, height_mm,
+            self.min_sheet_width_mm, self.min_sheet_height_mm,
+            self.max_sheet_width_mm, self.max_sheet_height_mm)
+
     def sheet_fits(self, width_mm, height_mm):
-        if self.min_sheet_width_mm and width_mm < self.min_sheet_width_mm:
-            return False
-        if self.min_sheet_height_mm and height_mm < self.min_sheet_height_mm:
-            return False
-        if self.max_sheet_width_mm and width_mm > self.max_sheet_width_mm:
-            return False
-        if self.max_sheet_height_mm and height_mm > self.max_sheet_height_mm:
-            return False
-        return True
+        return self.orient_sheet(width_mm, height_mm) is not None
 
 
 @dataclass(frozen=True)
@@ -79,6 +119,7 @@ class ComponentInput:
 class FinishingInput:
     process_code: str
     apply_to: str = 'all'      # all / cover_only / body_only
+    process_name: str = ''
 
 
 @dataclass(frozen=True)
@@ -97,9 +138,14 @@ class SpecInput:
 
 @dataclass(frozen=True)
 class EngineConfig:
-    margin_pct: float = 30.0
+    margin_pct: float = 30.0   # markup on cost: price = cost × (1 + pct)
     overhead_pct: float = 8.0
     gripper_mm: float = 12.0
+    # Plates and make-ready per press form of paged work and of each
+    # component (company policy, see docs/ESTIMATION_ENGINE.md). False keeps
+    # the v0.1 arithmetic: one set of plates per component, one press setup
+    # per job.
+    count_forms: bool = False
 
 
 @dataclass
@@ -116,6 +162,8 @@ class CostLine:
     product_id: int = 0
     duration_min: float = 0.0  # expected work-center time (0 for vendors/materials)
     workcenter_id: int = 0
+    # Structured description (first message) and notes, for translation.
+    messages: list = field(default_factory=list)
 
 
 @dataclass

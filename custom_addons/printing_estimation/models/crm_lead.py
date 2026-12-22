@@ -56,7 +56,9 @@ class PrintingSpec(models.Model):
         self.ensure_one()
         if self.state == 'draft':
             self.action_mark_complete()
-        estimate = self.env['printing.estimate'].create({'spec_id': self.id})
+        # The specification's company prices it: its machines, its policies.
+        estimate = self.env['printing.estimate'].with_company(
+            self.company_id or self.env.company).create({'spec_id': self.id})
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'printing.estimate',
