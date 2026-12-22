@@ -16,14 +16,36 @@ are identical:
 |---|---|---|
 | Materials | `move_raw_ids` → `stock.move.value` (done moves) | Odoo 19 move-level valuation |
 | Machine / finishing time | `workorder_ids.time_ids` minutes × work-center `costs_hour` | split machine-vs-finishing by the operation's semantic `printing_process_id` category — no name matching |
-| Waste | `scrap_ids` (done) move values, fallback qty × standard | own summary row |
-| Outsource | PO lines with `printing_job_id` → posted vendor-bill lines; confirmed-unbilled POs counted at PO value (labelled approximation) | |
-| Revenue | `sale_line_id.invoice_lines` (posted customer invoices/refunds) | |
+| Waste | `scrap_ids` (done) move values, fallback qty × standard | own summary row; scrapped finished goods are not added, their cost is already in the rows above |
+| Outsource | PO lines with `printing_job_id` → balance of posted vendor bills and credit notes, plus the unbilled quantity of confirmed POs at PO value (labelled approximation) | company currency |
+| Revenue | `sale_line_id.invoice_lines` (posted customer invoices/refunds), plus the line's share by order value of posted down payments not deducted yet | company currency |
 | Overhead | estimate's overhead % applied to actual subtotal | managerial allocation, not a journal entry |
 
 Analytic accounting is **not required** for job margin. It can still be
 layered on for cross-document reporting (native `project_mrp_account`
 pattern) without changing this model.
+
+A credit note lowers the vendor cost and does not re-open the billed
+quantity as a commitment.
+
+## Split jobs (backorders)
+
+A job completed in parts is several MOs with one job code. Materials, time
+and waste are recorded per MO. Planned cost, planned revenue, vendor cost
+and invoiced revenue exist once per job, so each MO shows its share: its
+quantity divided by the quantity of all MOs of the job that are not
+cancelled. List totals therefore add up to the job (within rounding).
+
+A job that ends below the ordered quantity (rest cancelled, or closed without
+a backorder) is still compared with the plan of the full order. Its variance
+label names the missing copies instead of calling the lower cost favorable;
+`job_short_quantity` and `job_short_note` carry the figure.
+
+## Who can read it
+
+Cost, revenue and margin fields carry the *Estimator / Sales* group
+(Printing Managers included). Other users can open the job but not read
+these values on screens, in reports, exports or over RPC.
 
 ## The Job Cost Summary
 
@@ -35,6 +57,11 @@ documents — the report contains no stored numbers of its own.
 
 ## Known interpretation notes
 
+- Revenue means *invoiced*, down payments included, also where accounting
+  books the down payment on a liability account until delivery.
+- Unbuilding a finished job returns its paper to stock through moves of the
+  unbuild order, which are not part of the job. The Summary keeps showing the
+  material as used and the time as spent.
 - Work-order actual cost uses the work center's `costs_hour` — align that
   configuration with the estimating rate card during adaptation, or accept
   that the two express different views (estimating rates vs internal cost

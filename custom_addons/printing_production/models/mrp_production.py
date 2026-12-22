@@ -12,6 +12,11 @@ from odoo.exceptions import UserError
 
 MACHINE_SECTIONS = ('prepress', 'printing')
 
+# Costs, revenue and margins are for whoever prices the work. Operators and
+# salespeople without this role still use the job, but cannot read (screen,
+# report, export or RPC) what it earns.
+JOB_COST_GROUPS = 'printing_core.group_printing_estimator'
+
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
@@ -21,7 +26,10 @@ class MrpProduction(models.Model):
     printing_spec_id = fields.Many2one(
         'printing.spec', readonly=True, copy=False)
     printing_estimate_option_id = fields.Many2one(
-        'printing.estimate.option', readonly=True, copy=False)
+        'printing.estimate.option', readonly=True, copy=False,
+        index='btree_not_null')
+    # Searched from every sale order that shows its print jobs.
+    sale_line_id = fields.Many2one(index='btree_not_null')
     printing_estimate_id = fields.Many2one(
         related='printing_estimate_option_id.estimate_id')
     job_partner_id = fields.Many2one(
@@ -47,6 +55,45 @@ class MrpProduction(models.Model):
         for production in self:
             production.job_quantity_display = (
                 f"{production.product_qty:,.0f}")
+
+    job_short_quantity = fields.Float(
+        compute='_compute_job_short_quantity', digits='Product Unit',
+        string='Short Quantity',
+        help="Ordered copies this job will not deliver: its parts are closed "
+             "or cancelled and nobody is producing the rest.")
+    job_short_note = fields.Char(
+        compute='_compute_job_short_quantity', string='Short Quantity Note')
+
+    @api.depends(
+        'printing_estimate_option_id.quantity',
+        'printing_estimate_option_id.printing_job_ids.state',
+        'printing_estimate_option_id.printing_job_ids.product_uom_qty',
+        'printing_estimate_option_id.printing_job_ids.qty_produced')
+    def _compute_job_short_quantity(self):
+        for production in self:
+            production.job_short_quantity = 0.0
+            production.job_short_note = ''
+            # sudo: shop-floor users without a printing role open jobs too.
+            job = production.sudo()
+            option = job.printing_estimate_option_id
+            if not option:
+                continue
+            parts = option.printing_job_ids.filtered(
+                lambda p: p.state != 'cancel')
+            if parts and (job._origin or job) not in parts:
+                continue  # cancelled part; the others carry the job
+            covered = sum(
+                part.product_uom_id._compute_quantity(
+                    part.qty_produced, part.product_id.uom_id)
+                if part.state == 'done' else part.product_uom_qty
+                for part in parts)
+            short = option.quantity - covered
+            if job.product_id.uom_id.compare(short, 0.0) > 0:
+                production.job_short_quantity = short
+                production.job_short_note = self.env._(
+                    "%(missing)s of %(ordered)s not produced",
+                    missing=f"{short:,.0f}",
+                    ordered=f"{option.quantity:,.0f}")
 
     @api.depends('date_deadline')
     def _compute_job_due_display(self):
@@ -99,13 +146,16 @@ class MrpProduction(models.Model):
         compute='_compute_job_document_counts',
         compute_sudo=True)
 
-    @api.depends('sale_line_id')
+    @api.depends('sale_line_id.order_id.order_line.is_downpayment',
+                 'sale_line_id.order_id.order_line.invoice_lines.move_id')
     def _compute_job_document_counts(self):
         for production in self:
             order = production.sudo().sale_line_id.order_id
             deliveries = order.picking_ids.filtered(
                 lambda p: p.picking_type_code == 'outgoing')
-            invoices = production.sudo().sale_line_id.invoice_lines.move_id
+            lines = production.sudo().sale_line_id
+            lines |= order.order_line.filtered('is_downpayment')
+            invoices = lines.invoice_lines.move_id
             production.job_delivery_ids = deliveries
             production.job_delivery_count = len(deliveries)
             production.job_invoice_ids = invoices
@@ -134,40 +184,62 @@ class MrpProduction(models.Model):
     # --- job cost summary (computed, non-stored; relational-first) ---
     currency_id = fields.Many2one(
         'res.currency', default=lambda self: self.env.company.currency_id)
-    planned_material_cost = fields.Monetary(compute='_compute_job_costs')
-    planned_machine_cost = fields.Monetary(compute='_compute_job_costs')
-    planned_finishing_cost = fields.Monetary(compute='_compute_job_costs')
-    planned_outsource_cost = fields.Monetary(compute='_compute_job_costs')
-    planned_overhead_cost = fields.Monetary(compute='_compute_job_costs')
-    planned_total_cost = fields.Monetary(compute='_compute_job_costs')
+    planned_material_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    planned_machine_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    planned_finishing_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    planned_outsource_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    planned_overhead_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    planned_total_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
     planned_revenue = fields.Monetary(
-        compute='_compute_job_costs', string='Planned Revenue (committed price)')
-    actual_material_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_machine_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_finishing_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_outsource_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_waste_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_overhead_cost = fields.Monetary(compute='_compute_job_costs')
-    actual_total_cost = fields.Monetary(compute='_compute_job_costs')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Planned Revenue (committed price)')
+    actual_material_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_machine_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_finishing_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_outsource_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_waste_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_overhead_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_total_cost = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
     actual_revenue = fields.Monetary(
-        compute='_compute_job_costs', string='Revenue (posted invoices)')
-    planned_margin = fields.Monetary(compute='_compute_job_costs')
-    actual_margin = fields.Monetary(compute='_compute_job_costs')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Revenue (posted invoices)')
+    planned_margin = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
+    actual_margin = fields.Monetary(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS)
     cost_variance = fields.Monetary(
-        compute='_compute_job_costs',
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
         string='Cost Variance (Actual − Plan)',
         help="Actual total cost minus planned total cost. Negative means "
              "the job cost LESS than planned (favorable).")
     planned_margin_pct = fields.Float(
-        compute='_compute_job_costs', string='Planned Margin %')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Planned Margin %')
     actual_margin_pct = fields.Float(
-        compute='_compute_job_costs', string='Actual Margin %')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Actual Margin %')
     cost_variance_label = fields.Char(
-        compute='_compute_job_costs', string='Variance Assessment')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Variance Assessment')
     variance_driver = fields.Char(
-        compute='_compute_job_costs', string='Largest Variance Driver')
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Largest Variance Driver')
     job_cost_table_html = fields.Html(
         compute='_compute_job_cost_table_html', sanitize=False,
+        groups=JOB_COST_GROUPS,
         string='Cost Comparison')
 
     @api.depends('outsource_po_line_ids')
@@ -180,38 +252,118 @@ class MrpProduction(models.Model):
     # Gates
     # ------------------------------------------------------------------
 
-    ARTWORK_FIELDS = {'artwork_approved', 'artwork_approved_by',
-                      'artwork_approved_at'}
+    # Written by the job generator and by upstream backorders (both sudo).
+    # readonly=True only protects the screen: salespeople and operators may
+    # write manufacturing orders over RPC, and could switch the gate off or
+    # hang a job under another estimate.
+    JOB_IDENTITY_FIELDS = {
+        'is_printing_job', 'job_code', 'printing_spec_id',
+        'printing_estimate_option_id', 'artwork_required',
+        'artwork_approved_by', 'artwork_approved_at'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        productions = super().create(vals_list)
+        if not self.env.su:
+            # Checked on the records: context defaults count as well.
+            for name in (*self.JOB_IDENTITY_FIELDS, 'artwork_approved'):
+                if any(productions.mapped(name)):
+                    self._raise_job_identity_error()
+        return productions
 
     def write(self, vals):
-        # Gate authorization: upstream sale ACLs let salespeople write MOs
-        # of their own orders, but artwork release is a production decision.
-        if (set(vals) & self.ARTWORK_FIELDS
-                and not self.env.su
-                and not self.env.user.has_group(
-                    'printing_core.group_printing_production')):
-            raise UserError(self.env._(
-                "Only production users can change the artwork approval "
-                "gate."))
+        if not self.env.su:
+            if (set(vals) & self.JOB_IDENTITY_FIELDS
+                    or 'sale_line_id' in vals
+                    and any(self.mapped('is_printing_job'))):
+                self._raise_job_identity_error()
+            # Gate authorization: upstream sale ACLs let salespeople write
+            # MOs of their own orders, but artwork release is a production
+            # decision.
+            if 'artwork_approved' in vals:
+                self._check_artwork_rights()
+        if 'artwork_approved' in vals:
+            approved = vals['artwork_approved']
+            if not approved:
+                self._check_artwork_withdrawal()
+            vals = {
+                'artwork_approved_by': self.env.uid if approved else False,
+                'artwork_approved_at': (
+                    fields.Datetime.now() if approved else False),
+                **vals,
+            }
+        # Producing a quantity starts the job without any start button.
+        if (vals.get('qty_producing')
+                or vals.get('state') in ('progress', 'to_close', 'done')):
+            self._check_artwork_gate()
         return super().write(vals)
 
-    def action_approve_artwork(self):
+    def _raise_job_identity_error(self):
+        raise UserError(self.env._(
+            "The identity of a print job (code, specification, estimate, "
+            "order, artwork requirement) is set when its order is confirmed "
+            "and cannot be changed."))
+
+    def _check_artwork_rights(self):
         if not self.env.user.has_group(
                 'printing_core.group_printing_production'):
             raise UserError(self.env._(
-                "Only production users can approve artwork for "
-                "production."))
+                "Only production users can change the artwork approval "
+                "gate."))
+
+    def _check_artwork_withdrawal(self):
         for production in self:
-            production.write({
-                'artwork_approved': True,
-                'artwork_approved_by': self.env.user.id,
-                'artwork_approved_at': fields.Datetime.now(),
-            })
+            if (production.artwork_approved
+                    and production.state not in ('draft', 'confirmed')):
+                raise UserError(self.env._(
+                    "The artwork approval of job %(job)s can no longer "
+                    "be withdrawn: production has already started.",
+                    job=production.job_code or production.name))
+
+    def _get_job_parts(self, states):
+        """MOs of the same jobs in the given states. The artwork is one for
+        the whole job, however often it was split into backorders."""
+        # sudo: production users only need rights on the jobs themselves.
+        parts = self.sudo().printing_estimate_option_id.printing_job_ids
+        return parts.filtered(
+            lambda p: p.state in states).with_env(self.env)
+
+    def action_approve_artwork(self):
+        self._check_artwork_rights()
+        # A part whose paper is already issued counts as in progress.
+        others = self._get_job_parts(
+            ('draft', 'confirmed', 'progress', 'to_close'))
+        for production in self | others.filtered(
+                lambda p: not p.artwork_approved):
+            production.artwork_approved = True
             production.message_post(body=self.env._(
                 "Artwork approved by %(user)s", user=self.env.user.name))
         return True
 
+    def action_revoke_artwork(self):
+        """Withdraw the approval, e.g. when the customer sends new files.
+
+        Parts already on the press or finished keep theirs.
+        """
+        self._check_artwork_rights()
+        others = self._get_job_parts(('draft', 'confirmed'))
+        for production in (self | others).filtered('artwork_approved'):
+            production.artwork_approved = False
+            production.message_post(body=self.env._(
+                "Artwork approval withdrawn by %(user)s",
+                user=self.env.user.name))
+        return True
+
     def _check_artwork_gate(self):
+        """Raise for unapproved artwork.
+
+        Called where a job really starts or ends, whatever button, wizard or
+        RPC call got there: the work-order state (MrpWorkorder.write), the
+        produced quantity and state (write above) and the closing flow,
+        which is checked early so that nobody answers the consumption or
+        backorder wizard first. Issuing paper to an unapproved job stays
+        possible on purpose.
+        """
         for production in self:
             if (production.is_printing_job and production.artwork_required
                     and not production.artwork_approved):
@@ -220,9 +372,28 @@ class MrpProduction(models.Model):
                     "not been approved yet.",
                     job=production.job_code or production.name))
 
-    def action_start(self):
-        self._check_artwork_gate()
-        return super().action_start()
+    # ------------------------------------------------------------------
+    # Due date
+    # ------------------------------------------------------------------
+
+    def _update_job_due_date(self, due_date):
+        """Follow a new delivery date of the sale order."""
+        for production in self.filtered(
+                lambda p: p.state not in ('done', 'cancel')
+                and (p.date_deadline or False) != (due_date or False)):
+            if due_date:
+                # Upstream recomputes the MO deadline from its finished
+                # moves (e.g. on a backorder), so they must agree. Moves
+                # cannot take an empty deadline.
+                production.move_finished_ids.filtered(
+                    lambda m: m.state not in ('done', 'cancel')
+                ).date_deadline = due_date
+            production.date_deadline = due_date
+            production.message_post(body=self.env._(
+                "Due date changed with the delivery date of order "
+                "%(order)s: %(date)s",
+                order=production.sale_line_id.order_id.name,
+                date=production.job_due_display or self.env._("none")))
 
     # ------------------------------------------------------------------
     # Backorder propagation (spike §J row 6 + runtime discovery #5)
@@ -247,35 +418,129 @@ class MrpProduction(models.Model):
     # ------------------------------------------------------------------
 
     def button_mark_done(self):
+        self._check_artwork_gate()
         result = super().button_mark_done()
-        for production in self.filtered(
-                lambda p: p.is_printing_job and p.state == 'done'):
-            # Archive the snapshot once the job chain is finished so it
-            # cannot be reused as a live BoM (history stays browsable).
-            group_productions = production.production_group_id.production_ids
-            if all(p.state in ('done', 'cancel') for p in group_productions):
-                production.bom_id.with_context(
-                    printing_generator=True).active = False
-            production.printing_estimate_option_id.estimate_id \
+        done = self.filtered(lambda p: p.is_printing_job and p.state == 'done')
+        done._archive_finished_snapshots()
+        for production in done:
+            # sudo: operators complete jobs but only read estimates.
+            production.sudo().printing_estimate_option_id.estimate_id \
                 ._fire_printing_event('printing.job.completed',
                                       {'job': production.job_code})
         return result
+
+    def _action_cancel(self):
+        jobs = self.filtered(
+            lambda p: p.is_printing_job and p.state not in ('done', 'cancel'))
+        result = super()._action_cancel()
+        jobs._archive_finished_snapshots()
+        jobs.filtered(
+            lambda p: p.state == 'cancel')._cancel_outsourced_work()
+        return result
+
+    def _archive_finished_snapshots(self):
+        """Archive the snapshot once the job chain is finished so it cannot
+        be reused as a live BoM (history stays browsable)."""
+        # sudo: manufacturing users complete and cancel jobs but have no
+        # write access to bills of materials.
+        for production in self.sudo():
+            chain = production.production_group_id.production_ids or production
+            if all(p.state in ('done', 'cancel') for p in chain):
+                production.bom_id.filtered(
+                    'is_printing_snapshot').active = False
+
+    def _cancel_outsourced_work(self):
+        """Withdraw the vendor requests of a job cancelled as a whole.
+
+        Requests that are not confirmed yet are cancelled. A confirmed order
+        is a commitment to the vendor that only purchasing can end, so it
+        gets an activity instead.
+        """
+        for option in self.sudo().printing_estimate_option_id:
+            if any(job.state != 'cancel' for job in option.printing_job_ids):
+                continue  # a backorder still needs the outsourced work
+            lines = option.printing_job_ids.outsource_po_line_ids
+            for order in lines.order_id:
+                job_code = (order.order_line & lines).printing_job_id[:1].job_code
+                if order.state in ('draft', 'sent', 'to approve'):
+                    if order.order_line.filtered(
+                            lambda l: not l.display_type) <= lines:
+                        order.button_cancel()
+                    else:  # shared with other work: drop this job only
+                        (order.order_line & lines).unlink()
+                    order.message_post(body=self.env._(
+                        "Print job %(job)s was cancelled; its outsourced "
+                        "work is no longer needed.", job=job_code))
+                elif order.state == 'purchase':
+                    order.activity_schedule(
+                        'mail.mail_activity_data_warning',
+                        user_id=order._get_printing_purchaser().id,
+                        note=self.env._(
+                            "Print job %(job)s was cancelled but this order "
+                            "is already confirmed. Agree the cancellation "
+                            "with the vendor.", job=job_code))
+
+    def _pre_action_split_merge_hook(self, merge=False, split=False):
+        if merge and any(p.is_printing_job for p in self):
+            # Upstream builds a new MO from product and BoM only: the result
+            # would have no job code, estimate, artwork gate or cost link.
+            raise UserError(self.env._("Print jobs cannot be merged."))
+        return super()._pre_action_split_merge_hook(merge=merge, split=split)
 
     # ------------------------------------------------------------------
     # Job cost summary
     # ------------------------------------------------------------------
 
+    def _get_job_share(self):
+        """Part of the committed job this MO stands for (0.0 to 1.0).
+
+        A job split into backorders is several MOs, but it was sold,
+        estimated and outsourced once. Each live MO takes its share by
+        planned quantity, so the shares always add up to one job. Upstream
+        lowers the quantity of the closed MO to what it produced, which
+        makes the share follow the real split.
+        """
+        self.ensure_one()
+        job = self._origin or self
+        siblings = job.printing_estimate_option_id.printing_job_ids
+        siblings = siblings.filtered(lambda p: p.state != 'cancel') or siblings
+        if not siblings:
+            return 1.0  # not generated from an estimate
+        if job not in siblings:
+            return 0.0  # cancelled part; the others carry the whole job
+        total = sum(siblings.mapped('product_uom_qty'))
+        return job.product_uom_qty / total if total else 1.0 / len(siblings)
+
     @api.depends(
         'printing_estimate_option_id.line_ids.amount',
+        'printing_estimate_option_id.printing_job_ids.product_uom_qty',
+        'printing_estimate_option_id.printing_job_ids.state',
         'move_raw_ids.value', 'move_raw_ids.state',
-        'workorder_ids.duration', 'workorder_ids.workcenter_id.costs_hour',
+        'workorder_ids.duration', 'workorder_ids.costs_hour',
+        'workorder_ids.workcenter_id.costs_hour',
         'scrap_ids.state', 'scrap_ids.move_ids.value',
-        'outsource_po_line_ids.price_subtotal',
-        'outsource_po_line_ids.order_id.state',
-        'outsource_po_line_ids.invoice_lines.move_id.state',
-        'sale_line_id.invoice_lines.move_id.state',
-        'sale_line_id.invoice_lines.price_subtotal',
-        'state')
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.price_subtotal',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.product_qty',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.order_id.state',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.order_id.currency_rate',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.invoice_lines.parent_state',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.invoice_lines.balance',
+        'printing_estimate_option_id.printing_job_ids'
+        '.outsource_po_line_ids.invoice_lines.quantity',
+        'sale_line_id.invoice_lines.parent_state',
+        'sale_line_id.invoice_lines.balance',
+        'sale_line_id.price_subtotal',
+        'sale_line_id.order_id.amount_untaxed',
+        'sale_line_id.order_id.order_line.is_downpayment',
+        'sale_line_id.order_id.order_line.invoice_lines.parent_state',
+        'sale_line_id.order_id.order_line.invoice_lines.balance',
+        'job_short_note', 'state')
     def _compute_job_costs(self):
         for production in self:
             # Narrow privileged read: a user allowed to read the job may
@@ -285,6 +550,7 @@ class MrpProduction(models.Model):
             planned = privileged._planned_cost_by_bucket()
             actual = privileged._actual_cost_by_bucket()
             option = privileged.printing_estimate_option_id
+            share = privileged._get_job_share()
             overhead_pct = (option.estimate_id.overhead_pct
                             if option else 0.0)
             actual_subtotal = (actual['material'] + actual['machine']
@@ -298,9 +564,9 @@ class MrpProduction(models.Model):
             production.planned_outsource_cost = planned['outsource']
             production.planned_overhead_cost = planned['overhead']
             production.planned_total_cost = (
-                option.planned_cost if option else 0.0)
+                option.planned_cost * share if option else 0.0)
             production.planned_revenue = (
-                option.price_total if option else 0.0)
+                option.price_total * share if option else 0.0)
             production.actual_material_cost = actual['material']
             production.actual_machine_cost = actual['machine']
             production.actual_finishing_cost = actual['finishing']
@@ -326,6 +592,16 @@ class MrpProduction(models.Model):
                 if production.planned_total_cost else 0.0)
             if not production.planned_total_cost:
                 production.cost_variance_label = ''
+            elif production.job_short_quantity:
+                # The plan is for the full order: printing less is no saving.
+                values = {'pct': abs(variance_pct),
+                          'short': production.job_short_note}
+                production.cost_variance_label = (
+                    self.env._("Unfavorable — %(pct).1f%% over plan with "
+                               "%(short)s", **values)
+                    if production.cost_variance > 0 else
+                    self.env._("Short quantity — %(short)s; cost is "
+                               "%(pct).1f%% under the full plan", **values))
             elif production.cost_variance < 0:
                 production.cost_variance_label = self.env._(
                     "Favorable — %(pct).1f%% under plan", pct=-variance_pct)
@@ -353,7 +629,7 @@ class MrpProduction(models.Model):
             return ''
         return labels[driver]
 
-    @api.depends('planned_total_cost')
+    @api.depends('planned_total_cost', 'job_short_quantity')
     def _compute_job_cost_table_html(self):
         from markupsafe import Markup, escape
         from odoo.tools.misc import format_amount
@@ -362,6 +638,8 @@ class MrpProduction(models.Model):
             currency = production.currency_id or self.env.company.currency_id
             money = lambda v: format_amount(self.env, v, currency)  # noqa: E731
             rows = production.get_job_cost_rows()
+            # Spending less because less was printed is not a success.
+            saving = '' if production.job_short_quantity else 'text-success'
             body = Markup('').join(
                 Markup('<tr><td>%(name)s</td>'
                        '<td class="text-end">%(planned)s</td>'
@@ -371,7 +649,7 @@ class MrpProduction(models.Model):
                    'planned': money(row['planned']),
                    'actual': money(row['actual']),
                    'variance': money(row['variance']),
-                   'cls': ('text-success' if row['variance'] < 0
+                   'cls': (saving if row['variance'] < 0
                            else 'text-danger' if row['variance'] > 0 else '')}
                 for row in rows)
             total = Markup(
@@ -383,7 +661,7 @@ class MrpProduction(models.Model):
                 'planned': money(production.planned_total_cost),
                 'actual': money(production.actual_total_cost),
                 'variance': money(production.cost_variance),
-                'cls': ('text-success' if production.cost_variance < 0
+                'cls': (saving if production.cost_variance < 0
                         else 'text-danger'
                         if production.cost_variance > 0 else ''),
             }
@@ -411,22 +689,28 @@ class MrpProduction(models.Model):
         self.ensure_one()
         buckets = {'material': 0.0, 'machine': 0.0, 'finishing': 0.0,
                    'outsource': 0.0, 'overhead': 0.0}
+        share = self._get_job_share()
         for line in self.printing_estimate_option_id.line_ids:
             if line.section == 'material':
-                buckets['material'] += line.amount
+                buckets['material'] += line.amount * share
             elif line.section in MACHINE_SECTIONS:
-                buckets['machine'] += line.amount
+                buckets['machine'] += line.amount * share
             elif line.section in ('finishing', 'packing'):
-                buckets['finishing'] += line.amount
+                buckets['finishing'] += line.amount * share
             elif line.section in ('outsource', 'delivery'):
-                buckets['outsource'] += line.amount
+                buckets['outsource'] += line.amount * share
             elif line.section == 'overhead':
-                buckets['overhead'] += line.amount
+                buckets['overhead'] += line.amount * share
         return buckets
 
     def _actual_cost_by_bucket(self):
-        """Relational joins only — the MO is the primary key (docs/JOB_COSTING.md)."""
+        """Relational joins only — the MO is the primary key (docs/JOB_COSTING.md).
+
+        Materials, time and waste belong to this MO; vendor cost and revenue
+        belong to the whole job and are shared between its MOs.
+        """
         self.ensure_one()
+        share = self._get_job_share()
         buckets = {'material': 0.0, 'machine': 0.0, 'finishing': 0.0,
                    'outsource': 0.0, 'waste': 0.0, 'revenue': 0.0}
         # Raw materials: done raw moves valued at move level (v19 valuation).
@@ -440,38 +724,61 @@ class MrpProduction(models.Model):
                         or 'finishing')
             bucket = 'machine' if category in MACHINE_SECTIONS else 'finishing'
             buckets[bucket] += cost
-        # Scrap traced to this job.
-        for scrap in self.scrap_ids.filtered(lambda s: s.state == 'done'):
+        # Scrap traced to this job. Scrapped finished goods are left out:
+        # their paper and machine time are already in the rows above.
+        for scrap in self.scrap_ids.filtered(
+                lambda s: s.state == 'done'
+                and s.product_id != self.product_id):
             move = scrap.move_ids.filtered(lambda m: m.state == 'done')
             value = sum(abs(m.value) for m in move)
             if not value:
-                value = (scrap.scrap_qty
-                         * scrap.product_id.standard_price)
+                product = scrap.product_id.with_company(self.company_id)
+                value = (scrap.product_uom_id._compute_quantity(
+                    scrap.scrap_qty, product.uom_id)
+                    * product.standard_price)
             buckets['waste'] += value
-        # Outsourced cost: posted vendor bills of job-linked PO lines;
-        # confirmed-but-unbilled POs are reported at PO value (approximation,
-        # labelled in the report).
-        for po_line in self.outsource_po_line_ids:
-            billed = sum(
-                line.price_subtotal
-                for line in po_line.invoice_lines
-                if line.move_id.state == 'posted')
-            if billed:
-                buckets['outsource'] += billed
-            elif po_line.order_id.state in ('purchase', 'done'):
-                buckets['outsource'] += po_line.price_subtotal
+        # Outsourced cost: billed plus still on order, see
+        # purchase.order.line._get_printing_job_cost().
+        jobs = self.printing_estimate_option_id.printing_job_ids or self
+        for po_line in jobs.outsource_po_line_ids:
+            buckets['outsource'] += po_line._get_printing_job_cost() * share
         # Revenue: posted customer invoice/refund lines of the linked sale
         # line, in COMPANY currency (accounting balance; income is credit,
         # hence the sign flip). Costs above are company-currency too.
         for invoice_line in self.sale_line_id.invoice_lines:
-            if (invoice_line.move_id.state == 'posted'
+            if (invoice_line.parent_state == 'posted'
                     and invoice_line.move_id.move_type in
                     ('out_invoice', 'out_refund')):
-                buckets['revenue'] -= invoice_line.balance
+                buckets['revenue'] -= invoice_line.balance * share
+        buckets['revenue'] += self._get_job_down_payment() * share
         return buckets
 
+    def _get_job_down_payment(self):
+        """Posted down payments of the order not deducted yet, for the
+        order line of this job, in company currency.
+
+        A down payment is invoiced on an order line of its own. The final
+        invoice shows the product line in full and deducts the down payment
+        on that same line, so its balance returns to zero by itself.
+        """
+        self.ensure_one()
+        order = self.sale_line_id.order_id
+        if not order.amount_untaxed:
+            return 0.0
+        lines = order.order_line.filtered('is_downpayment').invoice_lines
+        open_amount = -sum(lines.filtered(
+            lambda l: l.parent_state == 'posted'
+            and l.move_id.move_type in ('out_invoice', 'out_refund')
+        ).mapped('balance'))
+        return (open_amount * self.sale_line_id.price_subtotal
+                / order.amount_untaxed)
+
     def get_job_cost_rows(self):
-        """Rows for the Job Cost Summary report/screen."""
+        """Rows for the Job Cost Summary report/screen.
+
+        Callable over RPC; the field groups refuse users without the job
+        cost role, here and in the printed report alike.
+        """
         self.ensure_one()
         rows = [
             (self.env._('Materials'), self.planned_material_cost,
@@ -506,7 +813,57 @@ class MrpProduction(models.Model):
 class MrpWorkorder(models.Model):
     _inherit = 'mrp.workorder'
 
-    def button_start(self, raise_on_invalid_state=False):
-        self.production_id._check_artwork_gate()
-        return super().button_start(
-            raise_on_invalid_state=raise_on_invalid_state)
+    @api.model_create_multi
+    def create(self, vals_list):
+        workorders = super().create(vals_list)
+        workorders.filtered(
+            lambda w: w.state in ('progress', 'done')
+        ).production_id._check_artwork_gate()
+        return workorders
+
+    def write(self, vals):
+        # Start, finish, "mark as done", logged durations and drag-and-drop
+        # all end up here.
+        if vals.get('state') in ('progress', 'done'):
+            self.production_id._check_artwork_gate()
+        return super().write(vals)
+
+    def _get_duration_expected(self, alternative_workcenter=False, ratio=1):
+        """A snapshot operation carries the minutes of the WHOLE job.
+
+        Upstream counts them as one full cycle for any smaller quantity, so
+        each part of a split job would be planned, and when nobody logged
+        time also costed, at the full machine time.
+        """
+        bom = self.production_bom_id
+        if (alternative_workcenter or not self.operation_id
+                or not self.workcenter_id or not bom.is_printing_snapshot):
+            return super()._get_duration_expected(
+                alternative_workcenter=alternative_workcenter, ratio=ratio)
+        _capacity, setup, cleanup = self.workcenter_id._get_capacity(
+            self.product_id, self.product_uom_id, bom.product_qty or 1)
+        quantity = self.product_uom_id._compute_quantity(
+            self.qty_producing or self.qty_production,
+            bom.product_uom_id, round=False)
+        return setup + cleanup + (
+            self.operation_id.time_cycle * quantity / bom.product_qty
+            * 100.0 / self.workcenter_id.time_efficiency)
+
+
+class MrpWorkcenterProductivity(models.Model):
+    _inherit = 'mrp.workcenter.productivity'
+
+    # Machine time is production: logging it directly (time tab, RPC) must
+    # not get around the start button.
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        logs = super().create(vals_list)
+        logs.workorder_id.production_id._check_artwork_gate()
+        return logs
+
+    def write(self, vals):
+        result = super().write(vals)
+        if vals.get('workorder_id'):
+            self.workorder_id.production_id._check_artwork_gate()
+        return result

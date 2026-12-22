@@ -5,3 +5,4 @@ from . import prentiq_overview
 from . import purchase_order
 from . import sale_order
 from . import printing_estimate_option
+from . import stock_move
