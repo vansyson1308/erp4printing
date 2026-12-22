@@ -73,8 +73,8 @@ Transparency list. None of these are hidden behind demo polish.
 - Every text of the three Prentiq addons is translated into Vietnamese (CI
   refuses a missing one); labels of the platform itself follow its own
   translation. The wording has not been read by a print shop yet.
-- A partly invoiced job shows no margin and reads "not invoiced yet". A
-  vendor or customer line rewritten as "1 lot" is compared as quantity 1.
+- A vendor or customer line rewritten as "1 lot" is compared as quantity 1:
+  the job then shows no margin, or the vendor work is requested again.
 - Browser favicon remains the platform default (page titles are branded
   "Prentiq"); changing a user's language from a shell needs a server
   restart (UI preference path applies immediately).

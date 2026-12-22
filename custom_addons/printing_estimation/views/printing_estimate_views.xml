@@ -161,8 +161,9 @@
                                     <field name="unit_cost" optional="hide"/>
                                     <field name="price_unit" string="Unit Price"/>
                                     <field name="price_total" string="Total Price"/>
+                                    <!-- the markup is in the policies above -->
                                     <field name="margin_pct" string="Markup (%)"
-                                           digits="[16,1]" optional="show"/>
+                                           digits="[16,1]" optional="hide"/>
                                     <field name="margin_on_price_pct"
                                            digits="[16,1]" optional="show"/>
                                     <field name="margin_amount" optional="hide"/>

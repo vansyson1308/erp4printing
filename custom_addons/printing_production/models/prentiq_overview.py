@@ -725,7 +725,7 @@ class MrpProductionPrentiqOverview(models.Model):
             return {'result': _('planned margin %s', format_amount(
                 self.env, planned, currency))}
         if not job.job_is_invoiced:
-            return {'result': _('no posted invoice yet')}
+            return {'result': _('not fully invoiced yet')}
         margin = self._overview_job_amount(job, 'actual_margin')
         if margin < 0:
             return {'result': _('lost %s', format_amount(

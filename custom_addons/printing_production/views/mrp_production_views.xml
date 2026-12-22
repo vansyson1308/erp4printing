@@ -75,9 +75,9 @@
                     <field name="currency_id" invisible="1"/>
                     <div class="alert alert-info" role="status"
                          invisible="job_is_invoiced">
-                        This job is not invoiced yet (a down payment does not
-                        count): the actual margin appears once its invoice is
-                        posted.
+                        This job is not fully invoiced yet (a down payment does
+                        not count): the actual margin appears once all its
+                        copies are invoiced.
                     </div>
                     <field name="job_is_invoiced" invisible="1"/>
                     <field name="job_short_quantity" invisible="1"/>
@@ -155,32 +155,20 @@
                 <h2 class="text-muted">
                     <field name="job_title" readonly="1" nolabel="1"/>
                 </h2>
-                <!-- 5-second business context: customer / qty / due / owner -->
+                <!-- 5-second business context: customer / due -->
                 <div class="d-flex flex-wrap column-gap-5 row-gap-1 mt-2 mb-1">
                     <div>
                         <span class="d-block text-muted">Customer</span>
                         <field name="job_partner_id" readonly="1" nolabel="1"
                                class="fw-bold"/>
                     </div>
+                    <!-- Edited here; quantity and owner follow right below -->
                     <div>
-                        <span class="d-block text-muted">Quantity</span>
-                        <field name="job_quantity_display" readonly="1"
-                               nolabel="1" class="fw-bold"/>
-                    </div>
-                    <div invisible="not job_due_display">
                         <span class="d-block text-muted">Due Date</span>
-                        <field name="job_due_display" readonly="1" nolabel="1"
-                               class="fw-bold"
+                        <field name="date_deadline" nolabel="1"
+                               widget="datetime" options="{'show_time': false}"
+                               placeholder="No due date" class="fw-bold"
                                decoration-danger="date_deadline and date_deadline &lt; now and state not in ('done', 'cancel')"/>
-                    </div>
-                    <div invisible="date_deadline or state in ('done', 'cancel')">
-                        <span class="d-block text-muted">Due Date</span>
-                        <span class="fw-bold text-warning-emphasis">No due date</span>
-                    </div>
-                    <div invisible="not user_id">
-                        <span class="d-block text-muted">Responsible</span>
-                        <field name="user_id" readonly="1" nolabel="1"
-                               widget="many2one_avatar_user"/>
                     </div>
                 </div>
             </xpath>
@@ -203,8 +191,16 @@
             <xpath expr="//div[hasclass('oe_title')]/h1[1]" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
-            <!-- Customer already leads in the business header above -->
+            <!-- Customer, due date and title already lead in the header above -->
             <xpath expr="//group[@name='printing_job_info']//field[@name='job_partner_id']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='printing_job_info']//field[@name='date_deadline']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//sheet/group/group/field[@name='product_id']"
                    position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
@@ -388,9 +384,9 @@
                     <field name="currency_id" invisible="1"/>
                     <div class="alert alert-info" role="status"
                          invisible="job_is_invoiced">
-                        This job is not invoiced yet (a down payment does not
-                        count): the actual margin appears once its invoice is
-                        posted.
+                        This job is not fully invoiced yet (a down payment does
+                        not count): the actual margin appears once all its
+                        copies are invoiced.
                     </div>
                     <field name="job_is_invoiced" invisible="1"/>
                     <field name="job_short_quantity" invisible="1"/>

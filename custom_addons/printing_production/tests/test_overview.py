@@ -301,7 +301,7 @@ class TestPrentiqOverview(TransactionCase):
         data = self._data(self.manager)
         self.assertIn('to_invoice', self._groups(data))
         card = next(c for c in data['jobs'] if c['id'] == job.id)
-        self.assertEqual(card['result'], 'no posted invoice yet')
+        self.assertEqual(card['result'], 'not fully invoiced yet')
         self.assertFalse(card['result_tone'])
 
         waiting = int(self._groups(data)['to_invoice']['count'])
@@ -345,7 +345,7 @@ class TestPrentiqOverview(TransactionCase):
         self.assertEqual((result['invoiced'], result['margin']), (0, 0))
         data = self._data(self.manager)
         card = next(c for c in data['jobs'] if c['id'] == job.id)
-        self.assertEqual(card['result'], 'no posted invoice yet')
+        self.assertEqual(card['result'], 'not fully invoiced yet')
         self.assertFalse(card.get('result_tone'))
         groups = self._groups(data)
         self.assertIn(job, Production.search(
