@@ -390,6 +390,17 @@ msgid "All clear — no exceptions need attention."
 msgstr "Mọi việc ổn, không có gì cần xử lý."
 
 #. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_production__job_is_invoiced
+msgid ""
+"All copies of the job are on posted customer invoices. A down payment, or an"
+" invoice for a part of them, is revenue, but no result can be read from it "
+"yet."
+msgstr ""
+"Toàn bộ số lượng của lệnh sản xuất đã có trên hóa đơn bán hàng đã vào sổ. Tiền "
+"đặt cọc, hoặc hóa đơn cho một phần số lượng, là doanh thu nhưng chưa cho biết "
+"kết quả lãi lỗ."
+
+#. module: printing_production
 #. odoo-python
 #: code:addons/printing_production/models/prentiq_overview.py:0
 msgid "All jobs"
@@ -1844,15 +1855,6 @@ msgstr ""
 "cầu duyệt mẫu) được ghi khi xác nhận đơn hàng và không thay đổi được."
 
 #. module: printing_production
-#: model:ir.model.fields,help:printing_production.field_mrp_production__job_is_invoiced
-msgid ""
-"The job itself is on a posted customer invoice. A down payment is revenue, "
-"but no result can be read from it yet."
-msgstr ""
-"Chính lệnh sản xuất này đã có trên một hóa đơn bán hàng đã vào sổ. Tiền đặt "
-"cọc là doanh thu nhưng chưa cho biết kết quả lãi lỗ."
-
-#. module: printing_production
 #. odoo-python
 #: code:addons/printing_production/models/prentiq_overview.py:0
 msgid "The operations overview is reserved for printing users."
@@ -1976,6 +1978,16 @@ msgstr "Đánh giá chênh lệch"
 #: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
 msgid "Vendor"
 msgstr "Nhà cung cấp"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid ""
+"Vendor order %(orders)s does not cover all outsourced work of this job. The "
+"missing quantity is requested on a new order."
+msgstr ""
+"Đơn mua hàng %(orders)s không đủ cho toàn bộ phần gia công ngoài của lệnh sản "
+"xuất này. Số lượng còn thiếu được yêu cầu trên một đơn mua hàng mới."
 
 #. module: printing_production
 #: model:ir.model.fields,field_description:printing_production.field_mrp_workorder__job_waiting_for

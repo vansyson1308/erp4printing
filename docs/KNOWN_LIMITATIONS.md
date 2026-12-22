@@ -70,8 +70,11 @@ Transparency list. None of these are hidden behind demo polish.
 - Work-order actual costing uses work-center hourly rates; aligning those
   with estimating rate cards is an adaptation-time configuration decision
   (see JOB_COSTING.md).
-- Vietnamese translation covers the Prentiq surfaces (~195 strings incl.
-  the Overview, job and estimator screens), not every upstream label.
+- Every text of the three Prentiq addons is translated into Vietnamese (CI
+  refuses a missing one); labels of the platform itself follow its own
+  translation. The wording has not been read by a print shop yet.
+- A partly invoiced job shows no margin and reads "not invoiced yet". A
+  vendor or customer line rewritten as "1 lot" is compared as quantity 1.
 - Browser favicon remains the platform default (page titles are branded
   "Prentiq"); changing a user's language from a shell needs a server
   restart (UI preference path applies immediately).

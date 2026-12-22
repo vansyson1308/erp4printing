@@ -30,8 +30,12 @@ company currency at the rate of the order date, the day the commitment was
 made. A later rate does not move the plan.
 
 A posted down payment is revenue, but no result: screens, the Overview and
-the printed report show the actual margin only once the job itself is on a
-posted invoice that was not credited in full (`job_is_invoiced`).
+the printed report show the actual margin only once the copies of the job
+are on posted invoices (`job_is_invoiced`). An invoice credited in full, in
+its own currency, does not count, whatever the exchange rate did since. Any
+other credit note lowers the revenue, not the number of invoiced copies.
+Invoiced copies also suffice when they equal what was delivered and no
+delivery is open.
 
 A credit note lowers the vendor cost and does not re-open the billed
 quantity as a commitment.
@@ -43,6 +47,12 @@ and waste are recorded per MO. Planned cost, planned revenue, vendor cost
 and invoiced revenue exist once per job, so each MO shows its share: its
 quantity divided by the quantity of all MOs of the job that are not
 cancelled. List totals therefore add up to the job (within rounding).
+
+While only a part of the job is invoiced, its revenue goes to the completed
+MOs first, oldest first, each up to its own quantity. With 2,000 of 5,000
+completed and invoiced, the completed MO shows 40% of the price next to 40%
+of the cost, and the MO still to be made shows nothing. An MO that is
+invoiced for less than its quantity shows that revenue but no margin yet.
 
 A job that ends below the ordered quantity (rest cancelled, or closed without
 a backorder) is still compared with the plan of the full order. Its variance

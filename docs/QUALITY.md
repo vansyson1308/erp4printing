@@ -1,10 +1,10 @@
 # Quality & Verification
 
-How Prentiq v0.1.1 RC1 was verified. All checks below run against the
+How Prentiq v0.2.0 is verified. All checks below run against the
 containerized reference deployment built from this repository at the
 runtime commit pinned in [`runtime.lock`](../runtime.lock).
 
-## Automated test suite — 30 tests, all green
+## Automated test suite
 
 Run it yourself from a clean checkout:
 
@@ -14,9 +14,9 @@ docker compose run --rm app test
 
 | Area | Coverage |
 |---|---|
-| **Deterministic estimator** (11 tests) | Golden-value cost buildup (imposition, spoilage, plates, machine time), route candidate generation, quantity options, rate-source snapshotting, humanized route-exclusion reasons, determinism (same spec → same numbers). |
-| **Estimation lifecycle** (10 tests) | Estimate versioning, immutability of approved estimates/options over RPC, quotation generation, committed-option invariants, sale-line quantity lock, tax label/rate/amount consistency on customer documents, excluded-route presentation. |
-| **Production integration** (9 tests) | Candidate-B contract: job generation from the committed option (materials incl. spoilage, dependent operations, outsourced PO), snapshot BoM immutability and archival, artwork gate authorization, backorder propagation of job identity, scrap capture, delivery/invoicing linkage, Job Cost reconciliation, Overview KPI truth (every figure traced to records). |
+| **Estimator engine** | Golden-value cost buildup (imposition, press forms, spoilage, plates, machine time), route candidates, quantity options, rate snapshots, exclusion reasons, determinism. Runs without the runtime in seconds. |
+| **Estimation lifecycle** | Versioning, immutability over RPC, stale prices, markup and margin, currencies, company isolation, quotation, signing and payment, customer documents. |
+| **Production and job cost** | Job generation, artwork gate, split and partly invoiced jobs, credit notes, currencies, order cancellation and reconfirmation, vendor orders, what each role may open and see, Overview figures traced to records. |
 
 ## Continuous integration
 

@@ -1,6 +1,6 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 from odoo.exceptions import UserError
-from odoo.tests import Form, tagged
+from odoo.tests import tagged
 
 from .common import PrintingProductionCommon
 
@@ -38,6 +38,22 @@ class TestJobSplitCosts(PrintingProductionCommon):
             sum(parts.mapped('actual_revenue')),
             order.order_line.price_subtotal, delta=2)
 
+    def test_partial_invoice_belongs_to_the_finished_part(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        price = order.order_line.price_subtotal
+        backorder = self._split_job(job, 2000)
+        invoice = order._create_invoices()
+        invoice.invoice_line_ids.quantity = 2000
+        invoice.action_post()
+        self.assertAlmostEqual(job.actual_revenue, price * 0.4, delta=1)
+        self.assertTrue(job.job_is_invoiced)
+        self.assertEqual(backorder.actual_revenue, 0.0)
+        self.assertFalse(backorder.job_is_invoiced)
+        order._create_invoices().action_post()
+        self.assertAlmostEqual(job.actual_revenue, price * 0.4, delta=1)
+        self.assertAlmostEqual(backorder.actual_revenue, price * 0.6, delta=1)
+        self.assertTrue(backorder.job_is_invoiced)
+
     def test_cancelled_backorder_carries_nothing(self):
         _spec, estimate, _order, job = self._confirmed_job(with_foil=True)
         option = estimate.committed_option_id
@@ -72,13 +88,7 @@ class TestJobSplitCosts(PrintingProductionCommon):
 
     def test_job_closed_without_backorder_is_short(self):
         _spec, _estimate, _order, job = self._confirmed_job()
-        job.action_approve_artwork()
-        job.action_assign()
-        job.qty_producing = 4000
-        job.move_raw_ids.picked = True
-        self.env.flush_all()
-        wizard = Form.from_action(self.env, job.button_mark_done()).save()
-        wizard.action_close_mo()
+        self._close_short(job, 4000)
         self.assertEqual(job.state, 'done')
         self.assertEqual(job.job_short_quantity, 1000)
 

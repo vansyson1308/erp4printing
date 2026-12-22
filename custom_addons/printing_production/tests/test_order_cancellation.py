@@ -1,7 +1,7 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import Form, tagged
+from odoo.tests import tagged
 
 from .common import PrintingProductionCommon
 
@@ -203,15 +203,74 @@ class TestOrderCancellation(PrintingProductionCommon):
     def test_job_closed_short_is_not_topped_up(self):
         """Production ended it at that quantity; nothing was cancelled."""
         _spec, estimate, order, job = self._confirmed_job()
-        job.action_approve_artwork()
-        job.action_assign()
-        job.qty_producing = 4900
-        job.move_raw_ids.picked = True
-        self.env.flush_all()
-        wizard = Form.from_action(self.env, job.button_mark_done()).save()
-        wizard.action_close_mo()
+        self._close_short(job, 4900)
         self._reconfirm(order)
         self.assertEqual(estimate.committed_option_id.printing_job_ids, job)
+
+    def test_replaced_job_closed_short_is_not_topped_up(self):
+        """The first job was cancelled, but the second one replaced it."""
+        _spec, estimate, order, job = self._confirmed_job()
+        self._reconfirm(order)
+        fresh = self._live_job(estimate)
+        self._close_short(fresh, 4900)
+        self._reconfirm(order)
+        self.assertEqual(
+            estimate.committed_option_id.printing_job_ids, job + fresh)
+        self.assertEqual(fresh.job_short_quantity, 100)
+
+    def test_cancelled_rest_of_a_replacement_is_produced(self):
+        _spec, estimate, order, job = self._confirmed_job()
+        self._reconfirm(order)
+        fresh = self._live_job(estimate)
+        backorder = self._split_job(fresh, 2000)
+        self._reconfirm(order)
+        rest = (estimate.committed_option_id.printing_job_ids
+                - job - fresh - backorder)
+        self.assertEqual(rest.mapped('product_qty'), [3000.0])
+
+    def test_reduced_vendor_order_is_completed(self):
+        """Purchasing cut the order down to the finished part."""
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        line = job.outsource_po_line_ids
+        line.order_id.button_confirm()
+        backorder = self._split_job(job, 2000)
+        line.product_qty = 2000
+        self._reconfirm(order)
+        rest = (estimate.committed_option_id.printing_job_ids
+                - job - backorder)
+        request = rest.outsource_po_line_ids
+        self.assertEqual(request.mapped('product_qty'), [3000.0])
+        self.assertEqual(request.order_id.state, 'draft')
+        self.assertNotEqual(request.order_id, line.order_id)
+        self.assertAlmostEqual(request.price_unit, line.price_unit, places=2)
+        self.assertEqual((line.printing_job_id, line.product_qty),
+                         (job, 2000.0))
+        self.assertIn(f'{line.order_id.name} does not cover',
+                      ' '.join(rest.message_ids.mapped('body')))
+
+    def test_partly_received_vendor_work_is_topped_up(self):
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        line = job.outsource_po_line_ids
+        line.order_id.button_confirm()
+        line.qty_received = 100
+        self._reconfirm(order)
+        fresh = self._live_job(estimate)
+        self.assertEqual(line.printing_job_id, fresh, "4,900 still to come")
+        request = fresh.outsource_po_line_ids - line
+        self.assertEqual(request.mapped('product_qty'), [100.0])
+        self.assertEqual(request.order_id.state, 'draft')
+        self.assertIn('is requested again',
+                      ' '.join(fresh.message_ids.mapped('body')))
+
+    def test_draft_vendor_bill_does_not_use_up_the_order(self):
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        line = job.outsource_po_line_ids
+        line.order_id.button_confirm()
+        line.order_id.action_create_invoice()
+        self.assertEqual(line.order_id.invoice_ids.state, 'draft')
+        self.assertGreater(line.qty_invoiced, 0)
+        self._reconfirm(order)
+        self.assertEqual(self._live_job(estimate).outsource_po_line_ids, line)
 
     def test_reconfirmed_order_replaces_cancelled_vendor_order(self):
         _spec, estimate, order, job = self._confirmed_job(with_foil=True)

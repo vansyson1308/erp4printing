@@ -12,6 +12,29 @@ class PurchaseOrderLine(models.Model):
         help="Job this external cost belongs to — the relational link used "
              "by the Job Cost Summary.")
 
+    def _get_billed_quantity(self, move_type='in_invoice'):
+        """Quantity on posted vendor bills, in the unit of this line."""
+        self.ensure_one()
+        return sum(
+            line.product_uom_id._compute_quantity(
+                line.quantity, self.product_uom_id)
+            for line in self.invoice_lines
+            if line.parent_state == 'posted'
+            and line.display_type == 'product'
+            and line.move_id.move_type == move_type)
+
+    def _get_open_quantity(self):
+        """Work the vendor still has to deliver, in the unit of the product.
+
+        A posted bill counts as delivered unless it was credited; a draft
+        one proves nothing.
+        """
+        self.ensure_one()
+        used = max(self.qty_received, self._get_billed_quantity()
+                   - self._get_billed_quantity('in_refund'))
+        return self.product_uom_id._compute_quantity(
+            max(self.product_qty - used, 0.0), self.product_id.uom_id)
+
     def _get_printing_job_cost(self):
         """Cost of this outsourced line in company currency.
 
@@ -28,12 +51,8 @@ class PurchaseOrderLine(models.Model):
         cost = sum(bill_lines.mapped('balance'))
         order = self.order_id
         if order.state == 'purchase' and self.product_qty:
-            billed_qty = sum(
-                line.product_uom_id._compute_quantity(
-                    line.quantity, self.product_uom_id)
-                for line in bill_lines
-                if line.move_id.move_type == 'in_invoice')
-            open_share = max(1.0 - billed_qty / self.product_qty, 0.0)
+            open_share = max(
+                1.0 - self._get_billed_quantity() / self.product_qty, 0.0)
             cost += (self.price_subtotal * open_share
                      / (order.currency_rate or 1.0))
         return cost

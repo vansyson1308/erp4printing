@@ -132,6 +132,16 @@ class PrintingProductionCommon(TransactionCase):
         wizard.action_backorder()
         return job.production_group_id.production_ids - job
 
+    def _close_short(self, job, quantity):
+        """Complete `quantity` and give up the rest without a backorder."""
+        job.action_approve_artwork()
+        job.action_assign()
+        job.qty_producing = quantity
+        job.move_raw_ids.picked = True
+        self.env.flush_all()
+        wizard = Form.from_action(self.env, job.button_mark_done()).save()
+        wizard.action_close_mo()
+
     def _user(self, login, *groups):
         return self.env['res.users'].create({
             'name': login, 'login': login,

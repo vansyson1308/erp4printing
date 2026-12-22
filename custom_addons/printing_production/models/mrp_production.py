@@ -223,8 +223,9 @@ class MrpProduction(models.Model):
     job_is_invoiced = fields.Boolean(
         compute='_compute_job_costs', groups=JOB_COST_GROUPS,
         string='Job Invoiced',
-        help="The job itself is on a posted customer invoice. A down payment "
-             "is revenue, but no result can be read from it yet.")
+        help="All copies of the job are on posted customer invoices. A down "
+             "payment, or an invoice for a part of them, is revenue, but no "
+             "result can be read from it yet.")
     planned_margin = fields.Monetary(
         compute='_compute_job_costs', groups=JOB_COST_GROUPS)
     actual_margin = fields.Monetary(
@@ -534,6 +535,22 @@ class MrpProduction(models.Model):
     # Job cost summary
     # ------------------------------------------------------------------
 
+    def _get_job_quantity(self):
+        """Copies this part made or is going to make, in the product's unit."""
+        self.ensure_one()
+        if self.state == 'done':
+            return self.product_uom_id._compute_quantity(
+                self.qty_produced, self.product_id.uom_id)
+        return self.product_uom_qty
+
+    def _get_live_job_parts(self):
+        """The MOs that carry the job: without the cancelled ones, if any
+        other is left. Empty when not generated from an estimate."""
+        self.ensure_one()
+        parts = (self._origin or self).printing_estimate_option_id \
+            .printing_job_ids
+        return parts.filtered(lambda p: p.state != 'cancel') or parts
+
     def _get_job_share(self):
         """Part of the committed job this MO stands for (0.0 to 1.0).
 
@@ -545,8 +562,7 @@ class MrpProduction(models.Model):
         """
         self.ensure_one()
         job = self._origin or self
-        siblings = job.printing_estimate_option_id.printing_job_ids
-        siblings = siblings.filtered(lambda p: p.state != 'cancel') or siblings
+        siblings = self._get_live_job_parts()
         if not siblings:
             return 1.0  # not generated from an estimate
         if job not in siblings:
@@ -559,6 +575,7 @@ class MrpProduction(models.Model):
         'printing_estimate_option_id.currency_id',
         'company_id.currency_id', 'sale_line_id.order_id.date_order',
         'printing_estimate_option_id.printing_job_ids.product_uom_qty',
+        'printing_estimate_option_id.printing_job_ids.qty_produced',
         'printing_estimate_option_id.printing_job_ids.state',
         'move_raw_ids.value', 'move_raw_ids.state',
         'workorder_ids.duration', 'workorder_ids.costs_hour',
@@ -580,6 +597,9 @@ class MrpProduction(models.Model):
         '.outsource_po_line_ids.invoice_lines.quantity',
         'sale_line_id.invoice_lines.parent_state',
         'sale_line_id.invoice_lines.balance',
+        'sale_line_id.invoice_lines.amount_currency',
+        'sale_line_id.invoice_lines.quantity',
+        'sale_line_id.qty_delivered', 'sale_line_id.move_ids.state',
         'sale_line_id.price_subtotal',
         'sale_line_id.order_id.amount_untaxed',
         'sale_line_id.order_id.order_line.is_downpayment',
@@ -753,17 +773,72 @@ class MrpProduction(models.Model):
         return currency._get_conversion_rate(
             currency, company.currency_id, company, ordered.date())
 
-    def _is_job_invoiced(self):
-        """Whether the job, not just a down payment, is on a posted customer
-        invoice that was not credited in full again."""
+    def _get_job_invoice_lines(self):
+        """Posted customer invoice and credit note lines of the job, without
+        the invoices that were credited in full again."""
         self.ensure_one()
-        lines = self.sale_line_id.invoice_lines.filtered(
+        posted = self.sale_line_id.invoice_lines.filtered(
             lambda l: l.parent_state == 'posted'
             and l.move_id.move_type in ('out_invoice', 'out_refund'))
-        refunded = 'out_refund' in lines.move_id.mapped('move_type')
-        return bool(lines) and not (
-            refunded and self.company_id.currency_id.is_zero(
-                sum(lines.mapped('balance'))))
+
+        def is_credited(lines):
+            # In the currency of the invoice: at another rate the credit
+            # note leaves a residue in company currency.
+            return ('out_refund' in lines.move_id.mapped('move_type')
+                    and lines.currency_id[:1].is_zero(
+                        sum(lines.mapped('amount_currency'))))
+
+        standing = posted.browse()
+        for lines in posted.grouped(
+                lambda l: l.move_id.reversed_entry_id or l.move_id).values():
+            if not is_credited(lines):
+                standing |= lines
+        # A credit note made by hand does not name its invoice.
+        return posted.browse() if is_credited(standing) else standing
+
+    def _get_revenue_share(self):
+        """(part of the invoiced revenue that belongs to this MO, whether its
+        copies are invoiced so that a result can be read).
+
+        Once the whole job is invoiced, revenue is shared like the cost.
+        Before that, the invoiced copies are those of the completed parts,
+        oldest first: spread over parts still to be made, 40% of the price
+        would become 16% next to 40% of the cost. Other credit notes lower
+        the amount, not the number of invoiced copies.
+        """
+        self.ensure_one()
+        uom = self.product_id.uom_id
+        invoiced = sum(
+            line.product_uom_id._compute_quantity(line.quantity, uom)
+            for line in self._get_job_invoice_lines()
+            if line.move_id.move_type == 'out_invoice')
+        if not invoiced:
+            return self._get_job_share(), False
+        job = self._origin or self
+        parts = self._get_live_job_parts() or job
+        expected = min(sum(part._get_job_quantity() for part in parts),
+                       self.printing_estimate_option_id.quantity)
+        sale_line = self.sale_line_id
+        if sale_line.qty_delivered and all(
+                move.state in ('done', 'cancel')
+                for move in sale_line.move_ids):
+            # A few copies less were delivered and no more will follow.
+            expected = min(expected, sale_line.qty_delivered)
+        if uom.compare(invoiced, expected) >= 0:
+            return self._get_job_share(), True
+        left = invoiced
+        for part in parts.sorted(lambda p: (p.state != 'done', p.id)):
+            quantity = part._get_job_quantity()
+            covered = min(quantity, left)
+            if part == job:
+                return covered / invoiced, uom.compare(covered, quantity) >= 0
+            left -= covered
+        return 0.0, False  # cancelled part
+
+    def _is_job_invoiced(self):
+        """Whether the copies of this MO, not just a down payment or a part
+        of them, are on posted customer invoices."""
+        return self._get_revenue_share()[1]
 
     def _planned_cost_by_bucket(self):
         self.ensure_one()
@@ -825,12 +900,10 @@ class MrpProduction(models.Model):
         # Revenue: posted customer invoice/refund lines of the linked sale
         # line, in COMPANY currency (accounting balance; income is credit,
         # hence the sign flip). Costs above are company-currency too.
-        for invoice_line in self.sale_line_id.invoice_lines:
-            if (invoice_line.parent_state == 'posted'
-                    and invoice_line.move_id.move_type in
-                    ('out_invoice', 'out_refund')):
-                buckets['revenue'] -= invoice_line.balance * share
-        buckets['revenue'] += self._get_job_down_payment() * share
+        buckets['revenue'] = (
+            self._get_job_down_payment() * share
+            - sum(self._get_job_invoice_lines().mapped('balance'))
+            * self._get_revenue_share()[0])
         return buckets
 
     def _get_job_down_payment(self):
