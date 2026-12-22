@@ -190,6 +190,8 @@ def demo_pages(lan):
         ('job-form', 'lan.tran', f'{JOBS}/{active_job}', FORM, None),
         ('job-form-operator', 'quang.pham', f'{JOBS}/{active_job}', FORM,
          None),
+        ('job-form-estimator', 'minh.nguyen', f'{JOBS}/{active_job}', FORM,
+         None),
         ('job-cost-list', 'lan.tran', JOB_COSTS, LIST, None),
         ('job-cost-tab', 'lan.tran', f'{JOB_COSTS}/{done_job}', FORM,
          'printing_job_cost'),

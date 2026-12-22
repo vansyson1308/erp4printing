@@ -56,8 +56,7 @@
                         <div colspan="2" class="alert alert-warning mb-0"
                              role="status"
                              invisible="artwork_approved or state in ('done', 'cancel')">
-                            Production cannot start until the artwork is
-                            approved.
+                            Production cannot start until the artwork is approved.
                         </div>
                         <field name="artwork_approved" readonly="1"
                                invisible="not artwork_required"/>
@@ -283,6 +282,162 @@
         </field>
     </record>
 
+    <!-- What people without manufacturing rights (sales, estimating,
+         management) get for the Print Job form: see
+         MrpProduction._get_printing_job_view_id. Written out in full on
+         purpose. The upstream form reads records they may not see; every
+         field here is readable by them or computed with sudo.
+         Indented like the two forms above: a line break inside a text is
+         part of the term, and so both share one translation. -->
+    <record id="printing_job_form_summary" model="ir.ui.view">
+        <field name="name">mrp.production.form.printing.job.summary</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="priority">110</field>
+        <field name="arch" type="xml">
+            <form string="Print Job" create="0" edit="0" delete="0" duplicate="0">
+            <sheet>
+            <field name="is_printing_job" invisible="1"/>
+            <field name="state" invisible="1"/>
+            <field name="date_deadline" invisible="1"/>
+            <field name="artwork_required" invisible="1"/>
+            <div class="oe_title">
+                <div class="d-flex align-items-center">
+                    <h1 class="mb-0">
+                        <field name="job_code" readonly="1" nolabel="1"/>
+                    </h1>
+                    <field name="job_status_label" readonly="1" nolabel="1"
+                           widget="badge" class="ms-3 fs-5 w-auto"
+                           decoration-success="state == 'done'"
+                           decoration-warning="state in ('progress', 'to_close')"
+                           decoration-danger="state == 'cancel'"
+                           decoration-info="state == 'confirmed'"/>
+                    <span class="badge rounded-pill text-bg-danger ms-2 fs-5"
+                          invisible="not date_deadline or date_deadline &gt;= now or state in ('done', 'cancel')">Late</span>
+                </div>
+                <h2 class="text-muted">
+                    <field name="job_title" readonly="1" nolabel="1"/>
+                </h2>
+                <div class="d-flex flex-wrap column-gap-5 row-gap-1 mt-2 mb-1">
+                    <div>
+                        <span class="d-block text-muted">Customer</span>
+                        <field name="job_partner_id" readonly="1" nolabel="1"
+                               class="fw-bold"/>
+                    </div>
+                    <div>
+                        <span class="d-block text-muted">Quantity</span>
+                        <field name="job_quantity_display" readonly="1"
+                               nolabel="1" class="fw-bold"/>
+                    </div>
+                    <div invisible="not job_due_display">
+                        <span class="d-block text-muted">Due Date</span>
+                        <field name="job_due_display" readonly="1" nolabel="1"
+                               class="fw-bold"
+                               decoration-danger="date_deadline and date_deadline &lt; now and state not in ('done', 'cancel')"/>
+                    </div>
+                    <div invisible="date_deadline or state in ('done', 'cancel')">
+                        <span class="d-block text-muted">Due Date</span>
+                        <span class="fw-bold text-warning-emphasis">No due date</span>
+                    </div>
+                    <div invisible="not user_id">
+                        <span class="d-block text-muted">Responsible</span>
+                        <field name="user_id" readonly="1" nolabel="1"
+                               widget="many2one_avatar_user"/>
+                    </div>
+                </div>
+            </div>
+            <group>
+                <group string="Job">
+                    <field name="job_order_name" string="Order"
+                           invisible="not job_order_name"/>
+                    <field name="printing_spec_id" string="Specification"
+                           readonly="1"
+                           groups="printing_core.group_printing_user"/>
+                    <field name="job_spec_brief" readonly="1"
+                           invisible="not job_spec_brief"/>
+                </group>
+                <group string="Progress">
+                    <field name="job_progress" string="Operations"
+                           invisible="not job_progress"/>
+                    <field name="job_short_note" string="Missing"
+                           invisible="not job_short_note"/>
+                    <field name="job_delivery_count" string="Deliveries"/>
+                    <field name="job_invoice_count" string="Invoices"/>
+                    <field name="outsource_po_count"
+                           string="Outsourced Orders"
+                           invisible="outsource_po_count == 0"/>
+                </group>
+                <group string="Approvals" invisible="not artwork_required">
+                    <div colspan="2" class="alert alert-warning mb-0"
+                         role="status"
+                         invisible="artwork_approved or state in ('done', 'cancel')">
+                        Production cannot start until the artwork is approved.
+                    </div>
+                    <field name="artwork_approved" readonly="1"/>
+                    <field name="artwork_approved_by"
+                           invisible="not artwork_approved"/>
+                    <field name="artwork_approved_at"
+                           invisible="not artwork_approved"/>
+                </group>
+            </group>
+            <notebook groups="printing_core.group_printing_estimator">
+                <!-- The same page as in mrp_production_form_printing -->
+                <page string="Job Cost" name="printing_job_cost"
+                      groups="printing_core.group_printing_estimator"
+                      invisible="not is_printing_job">
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="status"
+                         invisible="job_is_invoiced">
+                        This job is not invoiced yet (a down payment does not
+                        count): the actual margin appears once its invoice is
+                        posted.
+                    </div>
+                    <field name="job_is_invoiced" invisible="1"/>
+                    <field name="job_short_quantity" invisible="1"/>
+                    <div class="alert alert-warning" role="status"
+                         invisible="not job_short_quantity">
+                        <field name="job_short_note" readonly="1" nolabel="1"/>.
+                        The plan covers the full order, so a lower cost here
+                        is not a saving.
+                    </div>
+                    <group string="Result" class="prentiq_jobcost_summary">
+                        <group>
+                            <field name="actual_revenue"/>
+                            <field name="planned_total_cost"/>
+                            <field name="actual_total_cost"/>
+                            <field name="cost_variance"/>
+                            <field name="cost_variance_label" nolabel="1"
+                                   colspan="2" class="fw-bold"/>
+                        </group>
+                        <group>
+                            <field name="planned_margin" class="fw-bold"/>
+                            <field name="planned_margin_pct" widget="float"
+                                   digits="[16,1]"/>
+                            <field name="actual_margin" class="fw-bold"
+                                   invisible="not job_is_invoiced"
+                                   decoration-danger="actual_margin &lt; 0"/>
+                            <field name="actual_margin_pct" widget="float"
+                                   digits="[16,1]"
+                                   invisible="not job_is_invoiced"/>
+                            <field name="variance_driver"
+                                   invisible="not variance_driver"/>
+                        </group>
+                    </group>
+                    <field name="job_cost_table_html" readonly="1" nolabel="1"/>
+                    <div class="text-muted">
+                        Actuals come from raw material moves, work-order time,
+                        scrap, job-linked vendor bills and posted customer
+                        invoices. Overhead is a managerial policy allocation,
+                        not an accounting entry.
+                    </div>
+                </page>
+            </notebook>
+            </sheet>
+            <chatter/>
+            </form>
+        </field>
+    </record>
+
     <!-- Jobs list -->
     <record id="mrp_production_list_printing" model="ir.ui.view">
         <field name="name">mrp.production.list.printing</field>
@@ -293,6 +448,33 @@
             <xpath expr="//list" position="attributes">
                 <attribute name="create">0</attribute>
                 <attribute name="default_order">date_deadline, id</attribute>
+            </xpath>
+            <!-- Stock and planning are for manufacturing users: the others
+                 may not read lots and moves, and the list would refuse to
+                 open for them. -->
+            <xpath expr="//list/header/button[@name='button_plan']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/header/button[@name='action_assign']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/header/button[@name='action_cancel']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='lot_producing_ids']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='components_availability_state']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='components_availability']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='delay_alert_date']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='json_popover']" position="attributes">
+                <attribute name="groups">mrp.group_mrp_user</attribute>
             </xpath>
             <xpath expr="//list/field[@name='name']" position="attributes">
                 <attribute name="optional">hide</attribute>

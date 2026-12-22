@@ -44,6 +44,8 @@ class MrpProduction(models.Model):
 
     job_title = fields.Char(
         related='printing_spec_id.title', string='Job Title')
+    job_order_name = fields.Char(
+        related='sale_line_id.order_id.name', string='Job Order')
     job_status_label = fields.Char(
         compute='_compute_job_status_label', string='Job Status')
     job_quantity_display = fields.Char(
@@ -254,6 +256,34 @@ class MrpProduction(models.Model):
         for production in self:
             production.outsource_po_count = len(
                 production.outsource_po_line_ids.order_id)
+
+    # ------------------------------------------------------------------
+    # Which form opens a print job
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _get_printing_job_view_id(self, view_id):
+        """The Print Job form is built on the manufacturing form, which reads
+        capacities, transfers, lots... Whoever has no manufacturing rights
+        gets the read-only summary instead, wherever a job is opened."""
+        ref = self.env['ir.model.data']._xmlid_to_res_id
+        if (view_id
+                and view_id == ref('printing_production.printing_job_form')
+                and not self.env.user.has_group('mrp.group_mrp_user')):
+            return (ref('printing_production.printing_job_form_summary')
+                    or view_id)
+        return view_id
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        return super()._get_view(
+            self._get_printing_job_view_id(view_id), view_type, **options)
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        # The cache is shared by all users: key on the view really served.
+        return super()._get_view_cache_key(
+            self._get_printing_job_view_id(view_id), view_type, **options)
 
     def _compute_sale_order_count(self):
         # sudo: salespeople limited to their own orders open the jobs of

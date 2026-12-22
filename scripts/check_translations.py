@@ -120,10 +120,13 @@ EXTERNAL_FIELDS = {
         'Deadline',
         'Informative date allowing to define when the manufacturing order '
         'should be processed at the latest to fulfill delivery on time.'),
+    ('sale.order', 'name'): ('Order Reference', None),
 }
 
 # Standard relations that a related field of the addons goes through.
 EXTERNAL_RELATIONS = {
+    ('mrp.production', 'sale_line_id'): 'sale.order.line',
+    ('sale.order.line', 'order_id'): 'sale.order',
     ('mrp.workorder', 'production_id'): 'mrp.production',
     ('res.config.settings', 'company_id'): 'res.company',
 }

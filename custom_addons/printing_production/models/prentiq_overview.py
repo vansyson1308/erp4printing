@@ -43,6 +43,10 @@ class MrpProductionPrentiqOverview(models.Model):
         compute='_compute_job_spec_brief', string='Job Instructions',
         help="What to make, read from the specification: size, pages, paper, "
              "colours, finishing and notes.")
+    # compute_sudo: read by people without rights on work orders.
+    job_progress = fields.Char(
+        compute='_compute_job_progress', compute_sudo=True,
+        string='Job Progress')
 
     def _job_status_key(self):
         self.ensure_one()
@@ -190,6 +194,27 @@ class MrpProductionPrentiqOverview(models.Model):
                 "Next: %(operation)s · %(machine)s", operation=step.name,
                 machine=step.workcenter_id.name)
         return ''
+
+    @api.depends(
+        'state', 'artwork_required', 'artwork_approved',
+        'workorder_ids.state', 'workorder_ids.name',
+        'workorder_ids.workcenter_id.name')
+    @api.depends_context('lang')
+    def _compute_job_progress(self):
+        for production in self:
+            operations = production.workorder_ids.filtered(
+                lambda w: w.state != 'cancel')
+            if not operations:
+                production.job_progress = False
+                continue
+            done = operations.filtered(lambda w: w.state == 'done')
+            texts = [self.env._(
+                "%(done)s of %(total)s operations done",
+                done=len(done), total=len(operations))]
+            step = production._job_current_step()
+            if step:
+                texts.append(step)
+            production.job_progress = " — ".join(texts)
 
     # ------------------------------------------------------------------
     # Job ticket

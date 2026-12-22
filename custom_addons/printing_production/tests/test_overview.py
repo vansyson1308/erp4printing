@@ -429,6 +429,13 @@ class TestPrentiqOverview(TransactionCase):
         # Neither the tab nor the printed summary is offered to operators.
         self.assertIn('printing_job_cost', arch(self.estimator))
         self.assertNotIn('printing_job_cost', arch(self.operator))
+        # Whoever runs jobs on the manufacturing screens has the same limits.
+        press = new_test_user(
+            self.env, 'ovw_press',
+            'base.group_user,printing_core.group_printing_production,'
+            'mrp.group_mrp_user')
+        self.assertNotIn('actual_margin', arch(press))
+        self.assertNotIn('printing_job_cost', arch(press))
         report = self.env.ref('printing_production.action_report_job_cost')
 
         def printable(user):
@@ -438,7 +445,7 @@ class TestPrentiqOverview(TransactionCase):
         self.assertIn(report.id, printable(self.estimator))
         self.assertNotIn(report.id, printable(self.operator))
         # Withdrawing an approval is a production decision.
-        self.assertIn('action_revoke_artwork', arch(self.operator))
+        self.assertIn('action_revoke_artwork', arch(press))
         self.assertNotIn('action_revoke_artwork', arch(self.estimator))
         # Every link to a job opens the Print Job form.
         job = self._job()
@@ -686,6 +693,10 @@ class TestOverviewCompanyCurrency(PrintingProductionCommon):
             lambda production: {
                 'material': 100000.0, 'machine': 0.0, 'finishing': 0.0,
                 'outsource': 0.0, 'waste': 50000.0, 'revenue': 900000.0})
+        # The margin counts from the invoice of the job on, not from revenue.
+        self.patch(
+            self.env.registry['mrp.production'], '_is_job_invoiced',
+            lambda production: True)
         job.invalidate_recordset()
         currency = self.main_company.currency_id
 

@@ -36,6 +36,10 @@ in the menu: they show prices and margins (see
 [SECURITY.md](../SECURITY.md)). Jobs, Work Orders and Estimates open filtered on what is open now;
 remove the filter to see the rest.
 
+People without manufacturing rights (sales, estimating, management) get a
+read-only summary wherever the Print Job form opens. It needs no rights on
+work centers, transfers or lots.
+
 ## Business language layer
 
 The **Print Job** is a primary view over the standard manufacturing

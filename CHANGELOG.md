@@ -35,9 +35,10 @@
   the cancelled rest is created.
 - Vendor work already received or billed for a cancelled job is requested
   again instead of being reused; a reused vendor order names the new job.
-- Estimators and salespeople can open a print job without purchasing,
-  inventory or manufacturing rights. They get read access to the records
-  its form shows (material moves, lots, logged times).
+- Estimators, salespeople and managers without manufacturing rights can open
+  the print jobs. The Print Job form shows them a read-only summary: status,
+  progress, due date, artwork, order and, for estimators, the job cost. They
+  get no additional access rights.
 
 ### Vietnamese
 

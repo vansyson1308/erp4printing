@@ -5,9 +5,3 @@ access_mrp_bom_printing_user,mrp.bom printing read,mrp.model_mrp_bom,printing_co
 access_mrp_bom_line_printing_user,mrp.bom.line printing read,mrp.model_mrp_bom_line,printing_core.group_printing_user,1,0,0,0
 access_stock_scrap_printing_user,stock.scrap printing read,stock.model_stock_scrap,printing_core.group_printing_user,1,0,0,0
 access_mrp_workcenter_printing_user,mrp.workcenter printing read,mrp.model_mrp_workcenter,printing_core.group_printing_user,1,0,0,0
-access_mrp_production_group_printing_user,mrp.production.group printing read,mrp.model_mrp_production_group,printing_core.group_printing_user,1,0,0,0
-access_mrp_unbuild_printing_user,mrp.unbuild printing read,mrp.model_mrp_unbuild,printing_core.group_printing_user,1,0,0,0
-access_mrp_routing_workcenter_printing_user,mrp.routing.workcenter printing read,mrp.model_mrp_routing_workcenter,printing_core.group_printing_user,1,0,0,0
-access_mrp_productivity_printing_user,mrp.workcenter.productivity printing read,mrp.model_mrp_workcenter_productivity,printing_core.group_printing_user,1,0,0,0
-access_stock_lot_printing_user,stock.lot printing read,stock.model_stock_lot,printing_core.group_printing_user,1,0,0,0
-access_stock_move_printing_estimator,stock.move printing read,stock.model_stock_move,printing_core.group_printing_estimator,1,0,0,0

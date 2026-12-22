@@ -48,6 +48,12 @@ msgstr "%(count)s lệnh đã xuất hóa đơn · tháng trước %(amount)s"
 
 #. module: printing_production
 #. odoo-python
+#: code:addons/printing_production/models/prentiq_overview.py:0
+msgid "%(done)s of %(total)s operations done"
+msgstr "Đã xong %(done)s/%(total)s công đoạn"
+
+#. module: printing_production
+#. odoo-python
 #: code:addons/printing_production/models/mrp_production.py:0
 msgid "%(missing)s of %(ordered)s not produced"
 msgstr "%(missing)s trên %(ordered)s chưa sản xuất"
@@ -100,6 +106,7 @@ msgstr "'Phiếu sản xuất - %s' % (object.job_code or object.name)"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid ""
 ".\n"
 "                        The plan covers the full order, so a lower cost here\n"
@@ -158,6 +165,7 @@ msgstr "<i class=\"fa fa-play me-1\" title=\"Bắt đầu\"/> <span>Bắt đầu
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid ""
 "<span class=\"badge rounded-pill text-bg-danger ms-2 fs-5\" invisible=\"not "
 "date_deadline or date_deadline &gt;= now or state in ('done', "
@@ -169,16 +177,19 @@ msgstr ""
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "<span class=\"d-block text-muted\">Customer</span>"
 msgstr "<span class=\"d-block text-muted\">Khách hàng</span>"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "<span class=\"d-block text-muted\">Due Date</span>"
 msgstr "<span class=\"d-block text-muted\">Hạn giao</span>"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid ""
 "<span class=\"d-block text-muted\">Due Date</span>\n"
 "                        <span class=\"fw-bold text-warning-emphasis\">No due date</span>"
@@ -188,11 +199,13 @@ msgstr ""
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "<span class=\"d-block text-muted\">Quantity</span>"
 msgstr "<span class=\"d-block text-muted\">Số lượng</span>"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "<span class=\"d-block text-muted\">Responsible</span>"
 msgstr "<span class=\"d-block text-muted\">Phụ trách</span>"
 
@@ -347,6 +360,7 @@ msgstr ""
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid ""
 "Actuals come from raw material moves, work-order time,\n"
 "                        scrap, job-linked vendor bills and posted customer\n"
@@ -388,6 +402,7 @@ msgstr "Áp dụng cho"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Approvals"
 msgstr "Duyệt mẫu"
 
@@ -576,6 +591,7 @@ msgstr "Khai báo dòng sản phẩm"
 #. module: printing_production
 #. odoo-python
 #: code:addons/printing_production/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Deliveries"
 msgstr "Phiếu giao hàng"
 
@@ -811,6 +827,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/printing_production/models/mrp_production.py:0
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Invoices"
 msgstr "Hóa đơn"
 
@@ -833,6 +850,7 @@ msgstr "Người xuất / giờ"
 #: model:ir.model.fields,field_description:printing_production.field_mrp_workorder__job_code
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_workorder_view_search
 msgid "Job"
 msgstr "Lệnh sản xuất"
@@ -859,6 +877,7 @@ msgstr "Mã lệnh"
 #: model:ir.actions.act_window,name:printing_production.action_printing_job_cost
 #: model:ir.ui.menu,name:printing_production.menu_printing_job_cost
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Job Cost"
 msgstr "Giá vốn lệnh sản xuất"
 
@@ -907,6 +926,16 @@ msgstr "Số hóa đơn bán hàng"
 #: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_is_invoiced
 msgid "Job Invoiced"
 msgstr "Đã xuất hóa đơn"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_order_name
+msgid "Job Order"
+msgstr "Đơn hàng của lệnh sản xuất"
+
+#. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_progress
+msgid "Job Progress"
+msgstr "Tiến độ lệnh sản xuất"
 
 #. module: printing_production
 #: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_quantity_display
@@ -1033,6 +1062,11 @@ msgstr "Thiếu vật tư"
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
 msgid "Materials"
 msgstr "Vật tư"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
+msgid "Missing"
+msgstr "Còn thiếu"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_view_search
@@ -1174,6 +1208,7 @@ msgstr "Công đoạn / Máy"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Operations"
 msgstr "Công đoạn"
 
@@ -1183,6 +1218,7 @@ msgid "Operator"
 msgstr "Người làm"
 
 #. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 #: model_terms:ir.ui.view,arch_db:printing_production.printing_job_view_search
 #: model_terms:ir.ui.view,arch_db:printing_production.report_job_ticket
 msgid "Order"
@@ -1238,6 +1274,11 @@ msgstr "Dòng đơn gia công ngoài"
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
 msgid "Outsourced"
 msgstr "Gia công ngoài"
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
+msgid "Outsourced Orders"
+msgstr "Đơn gia công ngoài"
 
 #. module: printing_production
 #. odoo-python
@@ -1420,6 +1461,7 @@ msgstr "Prentiq"
 
 #. module: printing_production
 #: model:ir.model.fields,field_description:printing_production.field_purchase_order_line__printing_job_id
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Print Job"
 msgstr "Lệnh sản xuất"
 
@@ -1527,9 +1569,8 @@ msgstr "Kế hoạch sản xuất"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
-msgid ""
-"Production cannot start until the artwork is\n"
-"                            approved."
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
+msgid "Production cannot start until the artwork is approved."
 msgstr "Chỉ được sản xuất sau khi mẫu đã duyệt."
 
 #. module: printing_production
@@ -1549,6 +1590,11 @@ msgstr "Lệnh sản xuất %(job)s đã hoàn thành."
 #: code:addons/printing_production/models/printing_estimate_option.py:0
 msgid "Production job %(job)s created."
 msgstr "Đã tạo lệnh sản xuất %(job)s."
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
+msgid "Progress"
+msgstr "Tiến độ"
 
 #. module: printing_production
 #: model:ir.model,name:printing_production.model_purchase_order
@@ -1611,6 +1657,7 @@ msgstr "Phụ trách"
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Result"
 msgstr "Kết quả"
 
@@ -1715,6 +1762,7 @@ msgstr ""
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid "Specification"
 msgstr "Quy cách"
 
@@ -1837,6 +1885,7 @@ msgstr ""
 
 #. module: printing_production
 #: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+#: model_terms:ir.ui.view,arch_db:printing_production.printing_job_form_summary
 msgid ""
 "This job is not invoiced yet (a down payment does not\n"
 "                        count): the actual margin appears once its invoice is\n"
