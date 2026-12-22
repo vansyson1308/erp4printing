@@ -796,6 +796,30 @@ class MrpProduction(models.Model):
         # A credit note made by hand does not name its invoice.
         return posted.browse() if is_credited(standing) else standing
 
+    def _get_invoiced_copies(self):
+        """Copies on the standing invoices, in the unit of the product.
+
+        A credit note at the invoiced price takes copies back, e.g. to invoice
+        them again corrected. Any other one is a discount: it lowers the
+        amount, not the number of invoiced copies.
+        """
+        self.ensure_one()
+        uom = self.product_id.uom_id
+        lines = [
+            (line.move_id.move_type, line.currency_id, abs(line.amount_currency),
+             line.product_uom_id._compute_quantity(line.quantity, uom))
+            for line in self._get_job_invoice_lines() if line.quantity]
+        invoices = [line for line in lines if line[0] == 'out_invoice']
+        copies = sum(quantity for _type, _cur, _amount, quantity in invoices)
+        for move_type, currency, credit, quantity in lines:
+            if move_type == 'out_refund' and any(
+                    invoiced_in == currency and abs(
+                        credit - amount / invoiced * quantity)
+                    <= currency.rounding
+                    for _type, invoiced_in, amount, invoiced in invoices):
+                copies -= quantity
+        return max(copies, 0.0)
+
     def _get_revenue_share(self):
         """(part of the invoiced revenue that belongs to this MO, whether its
         copies are invoiced so that a result can be read).
@@ -803,15 +827,11 @@ class MrpProduction(models.Model):
         Once the whole job is invoiced, revenue is shared like the cost.
         Before that, the invoiced copies are those of the completed parts,
         oldest first: spread over parts still to be made, 40% of the price
-        would become 16% next to 40% of the cost. Other credit notes lower
-        the amount, not the number of invoiced copies.
+        would become 16% next to 40% of the cost.
         """
         self.ensure_one()
         uom = self.product_id.uom_id
-        invoiced = sum(
-            line.product_uom_id._compute_quantity(line.quantity, uom)
-            for line in self._get_job_invoice_lines()
-            if line.move_id.move_type == 'out_invoice')
+        invoiced = self._get_invoiced_copies()
         if not invoiced:
             return self._get_job_share(), False
         job = self._origin or self
@@ -823,7 +843,8 @@ class MrpProduction(models.Model):
                 move.state in ('done', 'cancel')
                 for move in sale_line.move_ids):
             # A few copies less were delivered and no more will follow.
-            expected = min(expected, sale_line.qty_delivered)
+            expected = min(expected, sale_line.product_uom_id._compute_quantity(
+                sale_line.qty_delivered, uom))
         if uom.compare(invoiced, expected) >= 0:
             return self._get_job_share(), True
         left = invoiced

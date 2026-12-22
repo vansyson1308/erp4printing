@@ -1,4 +1,5 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -53,6 +54,27 @@ class TestJobSplitCosts(PrintingProductionCommon):
         self.assertAlmostEqual(job.actual_revenue, price * 0.4, delta=1)
         self.assertAlmostEqual(backorder.actual_revenue, price * 0.6, delta=1)
         self.assertTrue(backorder.job_is_invoiced)
+
+    def test_corrected_partial_invoice(self):
+        """An invoice credited by hand and issued again is not counted twice."""
+        _spec, _estimate, order, job = self._confirmed_job()
+        price = order.order_line.price_subtotal
+        backorder = self._split_job(job, 2000)
+        invoice = order._create_invoices()
+        invoice.invoice_line_ids.quantity = 2000
+        invoice.action_post()
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.reversed_entry_id = False
+        refund.action_post()
+        self.assertFalse(job.job_is_invoiced)
+        corrected = order._create_invoices()
+        corrected.invoice_line_ids.quantity = 2000
+        corrected.action_post()
+        self.assertAlmostEqual(job.actual_revenue, price * 0.4, delta=1)
+        self.assertTrue(job.job_is_invoiced)
+        self.assertEqual(backorder.actual_revenue, 0.0)
+        self.assertFalse(backorder.job_is_invoiced)
 
     def test_cancelled_backorder_carries_nothing(self):
         _spec, estimate, _order, job = self._confirmed_job(with_foil=True)

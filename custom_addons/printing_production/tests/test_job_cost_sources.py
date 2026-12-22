@@ -177,6 +177,19 @@ class TestJobCostSources(PrintingProductionCommon):
         self.assertTrue(job.job_is_invoiced)
         self.assertAlmostEqual(job.actual_revenue, revenue / 2, delta=1)
 
+    def test_credited_copies_are_not_invoiced(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        invoice = order._create_invoices()
+        invoice.action_post()
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.invoice_line_ids.quantity = 3000
+        refund.action_post()
+        self.assertFalse(job.job_is_invoiced)
+        self.assertAlmostEqual(
+            job.actual_revenue, job.sale_line_id.price_subtotal * 0.4,
+            delta=1)
+
     def test_partly_invoiced_job_has_no_result_yet(self):
         _spec, _estimate, order, job = self._confirmed_job()
         invoice = order._create_invoices()

@@ -32,8 +32,9 @@ made. A later rate does not move the plan.
 A posted down payment is revenue, but no result: screens, the Overview and
 the printed report show the actual margin only once the copies of the job
 are on posted invoices (`job_is_invoiced`). An invoice credited in full, in
-its own currency, does not count, whatever the exchange rate did since. Any
-other credit note lowers the revenue, not the number of invoiced copies.
+its own currency, does not count, whatever the exchange rate did since. A
+credit note for some copies at the invoiced price takes these copies back; a
+discount lowers the revenue, not the number of invoiced copies.
 Invoiced copies also suffice when they equal what was delivered and no
 delivery is open.
 
