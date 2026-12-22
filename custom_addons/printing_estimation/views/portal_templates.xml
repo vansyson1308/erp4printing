@@ -9,6 +9,18 @@
                position="replace"/>
         <xpath expr="//div[@id='sale_portal_connect_software_modal']"
                position="replace"/>
+        <!-- A blocked quotation loses its Sign, Pay and Reject buttons: say
+             why instead of leaving the customer to search for them. -->
+        <xpath expr="//div[@id='portal_sale_content']" position="before">
+            <t t-set="printing_notice"
+               t-value="sale_order._printing_revision_notice()"/>
+            <div t-if="printing_notice" id="printing_revision_notice"
+                 class="alert alert-warning d-print-none" role="status">
+                <i class="fa fa-info-circle me-1"/>
+                <a role="button" href="#discussion" class="alert-link"
+                   t-out="printing_notice"/>
+            </div>
+        </xpath>
     </template>
 
     <!-- Frontend/browser tab identity: pages without an explicit title show

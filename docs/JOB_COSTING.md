@@ -25,6 +25,14 @@ Analytic accounting is **not required** for job margin. It can still be
 layered on for cross-document reporting (native `project_mrp_account`
 pattern) without changing this model.
 
+Planned figures of an estimate in another currency are converted to the
+company currency at the rate of the order date, the day the commitment was
+made. A later rate does not move the plan.
+
+A posted down payment is revenue, but no result: screens, the Overview and
+the printed report show the actual margin only once the job itself is on a
+posted invoice that was not credited in full (`job_is_invoiced`).
+
 A credit note lowers the vendor cost and does not re-open the billed
 quantity as a commitment.
 

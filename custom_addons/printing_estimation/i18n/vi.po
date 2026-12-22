@@ -981,11 +981,12 @@ msgstr ""
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid ""
 "No exchange rate is configured for %(currency)s, so the price cannot be "
-"converted from %(estimate_currency)s to %(target)s. Add a rate, or use a pricelist in "
-"%(estimate_currency)s."
+"converted from %(estimate_currency)s to %(target)s. Add a rate, or use a "
+"pricelist in %(estimate_currency)s."
 msgstr ""
-"Chưa khai báo tỷ giá của %(currency)s nên không đổi được giá từ %(estimate_currency)s "
-"sang %(target)s. Hãy thêm tỷ giá, hoặc dùng bảng giá bằng %(estimate_currency)s."
+"Chưa khai báo tỷ giá của %(currency)s nên không đổi được giá từ "
+"%(estimate_currency)s sang %(target)s. Hãy thêm tỷ giá, hoặc dùng bảng giá "
+"bằng %(estimate_currency)s."
 
 #. module: printing_estimation
 #. odoo-python

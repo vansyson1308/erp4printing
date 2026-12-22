@@ -544,22 +544,22 @@ class MrpProductionPrentiqOverview(models.Model):
         }
 
     @api.model
-    def _overview_actual_amount(self, jobs, field):
-        """Sum of an actual cost figure over jobs of several companies.
-        Actuals are booked in the currency of the job's own company."""
+    def _overview_job_amount(self, jobs, field):
+        """Sum of a cost figure over jobs of several companies. Planned and
+        actual ones are in the currency of the job's own company."""
         return self._overview_company_amount(
             (job.sudo().company_id.currency_id, job[field]) for job in jobs)
 
     @api.model
     def _overview_month_result(self, jobs):
         """A completed job without a posted invoice has cost but no revenue
-        yet. Counting it would report every fresh delivery as a loss, so
-        margin covers invoiced jobs only."""
-        invoiced = jobs.filtered('actual_revenue')
+        yet, or only a down payment. Counting it would report every fresh
+        delivery as a loss, so margin covers invoiced jobs only."""
+        invoiced = jobs.filtered('job_is_invoiced')
         return {
             'invoiced': len(invoiced),
-            'margin': self._overview_actual_amount(invoiced, 'actual_margin'),
-            'waste': self._overview_actual_amount(jobs, 'actual_waste_cost'),
+            'margin': self._overview_job_amount(invoiced, 'actual_margin'),
+            'waste': self._overview_job_amount(jobs, 'actual_waste_cost'),
         }
 
     @api.model
@@ -571,12 +571,13 @@ class MrpProductionPrentiqOverview(models.Model):
         jobs = self.search(self._overview_job_domain([
             ('state', 'in', list(ACTIVE_STATES)),
             ('printing_estimate_option_id', '!=', False)])).sudo()
-        parts = [(job.printing_estimate_option_id, job._get_job_share())
+        parts = [(job.company_id.currency_id, job.printing_estimate_option_id,
+                  job._get_job_share() * job._get_planned_currency_rate())
                  for job in jobs]
         return tuple(
             self._overview_company_amount(
-                (option.currency_id, option[field] * share)
-                for option, share in parts)
+                (currency, option[field] * share)
+                for currency, option, share in parts)
             for field in ('price_total', 'margin_amount'))
 
     @api.model
@@ -635,13 +636,13 @@ class MrpProductionPrentiqOverview(models.Model):
 
         review = []
         for job in done:
-            if job.actual_revenue and job.actual_margin < 0:
+            if job.job_is_invoiced and job.actual_margin < 0:
                 review.append((job, _('lost %s', money(
-                    -self._overview_actual_amount(job, 'actual_margin')))))
+                    -self._overview_job_amount(job, 'actual_margin')))))
             elif (job.planned_total_cost and job.cost_variance
                     > OVERSPEND_RATIO * job.planned_total_cost):
                 review.append((job, _('cost %s over plan',
-                                      money(self._overview_actual_amount(
+                                      money(self._overview_job_amount(
                                           job, 'cost_variance')))))
         if review:
             title = _('Jobs that cost more than planned')
@@ -695,13 +696,12 @@ class MrpProductionPrentiqOverview(models.Model):
         _ = self.env._
         currency = self.env.company.currency_id
         if job.state != 'done':
-            planned = self._overview_company_amount(
-                [(job.currency_id, job.planned_margin)])
+            planned = self._overview_job_amount(job, 'planned_margin')
             return {'result': _('planned margin %s', format_amount(
                 self.env, planned, currency))}
-        if not job.actual_revenue:
+        if not job.job_is_invoiced:
             return {'result': _('no posted invoice yet')}
-        margin = self._overview_actual_amount(job, 'actual_margin')
+        margin = self._overview_job_amount(job, 'actual_margin')
         if margin < 0:
             return {'result': _('lost %s', format_amount(
                 self.env, -margin, currency)),

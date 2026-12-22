@@ -84,7 +84,8 @@ class PrintingProductionCommon(TransactionCase):
         """Hook: environment the whole shop is set up in."""
         return cls.env
 
-    def _quotation(self, quantity=5000, with_foil=False, others=()):
+    def _quotation(self, quantity=5000, with_foil=False, others=(),
+                   currency=None):
         finishing = [Command.create({'process_id': self.p_cut.id})]
         if with_foil:
             finishing.append(Command.create({'process_id': self.p_foil.id}))
@@ -100,7 +101,9 @@ class PrintingProductionCommon(TransactionCase):
             'quantity_ids': [Command.create({'quantity': value})
                              for value in (quantity, *others)],
         })
-        estimate = self.env['printing.estimate'].create({'spec_id': spec.id})
+        estimate = self.env['printing.estimate'].create({
+            'spec_id': spec.id,
+            **({'currency_id': currency.id} if currency else {})})
         estimate.action_compute()
         estimate.action_approve()
         estimate.selected_option_id.action_select()

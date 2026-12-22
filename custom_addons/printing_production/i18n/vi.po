@@ -904,6 +904,11 @@ msgid "Job Invoice Count"
 msgstr "Số hóa đơn bán hàng"
 
 #. module: printing_production
+#: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_is_invoiced
+msgid "Job Invoiced"
+msgstr "Đã xuất hóa đơn"
+
+#. module: printing_production
 #: model:ir.model.fields,field_description:printing_production.field_mrp_production__job_quantity_display
 msgid "Job Quantity"
 msgstr "Số lượng của lệnh"
@@ -1071,15 +1076,6 @@ msgstr "Chưa có số liệu giá vốn"
 #: model_terms:ir.actions.act_window,help:printing_production.action_printing_jobs
 msgid "No open print jobs"
 msgstr "Không có lệnh sản xuất nào đang mở"
-
-#. module: printing_production
-#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
-msgid ""
-"No posted customer invoice yet: the actual margin\n"
-"                        appears once the invoice is posted."
-msgstr ""
-"Chưa có hóa đơn bán hàng nào vào sổ: lợi nhuận thực tế sẽ hiện khi hóa đơn "
-"được vào sổ."
 
 #. module: printing_production
 #. odoo-python
@@ -1274,6 +1270,18 @@ msgid ""
 msgstr ""
 "Phần gia công ngoài vẫn đang đặt ở nhà cung cấp: %(orders)s. Bộ phận mua "
 "hàng cần hủy riêng."
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid ""
+"Outsourced work of the cancelled job was already received or billed "
+"(%(orders)s) and is requested again. Check with the vendor what can still be"
+" used."
+msgstr ""
+"Phần gia công ngoài của lệnh sản xuất đã hủy đã được nhận hoặc đã có hóa đơn"
+" (%(orders)s) nên được yêu cầu lại. Hãy hỏi nhà cung cấp xem còn dùng lại "
+"được phần nào."
 
 #. module: printing_production
 #. odoo-python
@@ -1788,6 +1796,15 @@ msgstr ""
 "cầu duyệt mẫu) được ghi khi xác nhận đơn hàng và không thay đổi được."
 
 #. module: printing_production
+#: model:ir.model.fields,help:printing_production.field_mrp_production__job_is_invoiced
+msgid ""
+"The job itself is on a posted customer invoice. A down payment is revenue, "
+"but no result can be read from it yet."
+msgstr ""
+"Chính lệnh sản xuất này đã có trên một hóa đơn bán hàng đã vào sổ. Tiền đặt "
+"cọc là doanh thu nhưng chưa cho biết kết quả lãi lỗ."
+
+#. module: printing_production
 #. odoo-python
 #: code:addons/printing_production/models/prentiq_overview.py:0
 msgid "The operations overview is reserved for printing users."
@@ -1817,6 +1834,26 @@ msgid ""
 msgstr ""
 "Lệnh này chạy trên phân hệ sản xuất chuẩn: kế hoạch sản xuất được tạo từ "
 "phương án đã chốt và đã khóa."
+
+#. module: printing_production
+#: model_terms:ir.ui.view,arch_db:printing_production.mrp_production_form_printing
+msgid ""
+"This job is not invoiced yet (a down payment does not\n"
+"                        count): the actual margin appears once its invoice is\n"
+"                        posted."
+msgstr ""
+"Lệnh sản xuất này chưa xuất hóa đơn (tiền đặt cọc không tính): lợi nhuận "
+"thực tế sẽ hiện khi hóa đơn được vào sổ."
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/printing_estimate_option.py:0
+msgid ""
+"This job produces the missing %(missing)s of %(ordered)s copies; the others "
+"come from job %(jobs)s."
+msgstr ""
+"Lệnh sản xuất này làm %(missing)s sản phẩm còn thiếu trên tổng số "
+"%(ordered)s; phần còn lại đã có từ lệnh sản xuất %(jobs)s."
 
 #. module: printing_production
 #: model_terms:ir.actions.act_window,help:printing_production.action_printing_workorders

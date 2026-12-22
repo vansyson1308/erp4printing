@@ -20,7 +20,24 @@
   did not exist when it was approved.
 - A quotation in a currency without an exchange rate is refused instead of
   being converted 1:1.
-- Salespeople without a printing role can commit a printing quotation.
+- Salespeople without a printing role can commit a printing quotation, and
+  confirming the order creates its print job.
+- The portal tells the customer that a blocked quotation is being revised;
+  before, the Sign, Pay and Reject buttons were just gone.
+
+### Production and job cost
+
+- A completed job with only a down payment invoiced is no longer reported as
+  a loss. Its margin counts once the job itself is on a posted invoice.
+- The plan of a job estimated in another currency is shown in company
+  currency, at the rate of the order date, like the actual cost.
+- When a partly completed order is cancelled and confirmed again, a job for
+  the cancelled rest is created.
+- Vendor work already received or billed for a cancelled job is requested
+  again instead of being reused; a reused vendor order names the new job.
+- Estimators and salespeople can open a print job without purchasing,
+  inventory or manufacturing rights. They get read access to the records
+  its form shows (material moves, lots, logged times).
 
 ### Vietnamese
 

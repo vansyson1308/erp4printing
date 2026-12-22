@@ -75,10 +75,12 @@
                       invisible="not is_printing_job">
                     <field name="currency_id" invisible="1"/>
                     <div class="alert alert-info" role="status"
-                         invisible="actual_revenue != 0">
-                        No posted customer invoice yet: the actual margin
-                        appears once the invoice is posted.
+                         invisible="job_is_invoiced">
+                        This job is not invoiced yet (a down payment does not
+                        count): the actual margin appears once its invoice is
+                        posted.
                     </div>
+                    <field name="job_is_invoiced" invisible="1"/>
                     <field name="job_short_quantity" invisible="1"/>
                     <div class="alert alert-warning" role="status"
                          invisible="not job_short_quantity">
@@ -100,11 +102,11 @@
                             <field name="planned_margin_pct" widget="float"
                                    digits="[16,1]"/>
                             <field name="actual_margin" class="fw-bold"
-                                   invisible="actual_revenue == 0"
+                                   invisible="not job_is_invoiced"
                                    decoration-danger="actual_margin &lt; 0"/>
                             <field name="actual_margin_pct" widget="float"
                                    digits="[16,1]"
-                                   invisible="actual_revenue == 0"/>
+                                   invisible="not job_is_invoiced"/>
                             <field name="variance_driver"
                                    invisible="not variance_driver"/>
                         </group>
@@ -380,10 +382,11 @@
                 <field name="job_short_quantity" column_invisible="1"/>
                 <field name="actual_revenue" sum="Total"/>
                 <field name="planned_margin" optional="show"/>
-                <!-- No revenue posted yet means no margin yet, not a loss;
+                <!-- Not invoiced yet means no margin yet, not a loss;
                      hence no column total either -->
+                <field name="job_is_invoiced" column_invisible="1"/>
                 <field name="actual_margin"
-                       invisible="actual_revenue == 0"
+                       invisible="not job_is_invoiced"
                        decoration-success="actual_margin &gt; 0"
                        decoration-danger="actual_margin &lt; 0"/>
             </list>

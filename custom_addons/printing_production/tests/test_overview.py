@@ -322,6 +322,43 @@ class TestPrentiqOverview(TransactionCase):
             self.env, abs(job.actual_margin), self.env.company.currency_id),
             card['result'])
 
+    def test_07b_down_payment_does_not_make_a_loss(self):
+        """A deposit below the cost, and the final invoice still to come."""
+        job = self._job()
+        order = job.sale_line_id.order_id
+        self.env['sale.advance.payment.inv'].with_context(
+            active_model='sale.order', active_ids=order.ids).create({
+                'advance_payment_method': 'percentage', 'amount': 10.0,
+            }).create_invoices()
+        order.invoice_ids.action_post()
+        job.action_approve_artwork()
+        job.action_assign()
+        job.qty_producing = job.product_qty
+        job.move_raw_ids.picked = True
+        job.button_mark_done()
+        self.assertEqual(job.state, 'done')
+        self.assertGreater(job.actual_revenue, 0)
+        self.assertLess(job.actual_margin, 0)
+
+        Production = self.env['mrp.production']
+        result = Production._overview_month_result(job)
+        self.assertEqual((result['invoiced'], result['margin']), (0, 0))
+        data = self._data(self.manager)
+        card = next(c for c in data['jobs'] if c['id'] == job.id)
+        self.assertEqual(card['result'], 'no posted invoice yet')
+        self.assertFalse(card.get('result_tone'))
+        groups = self._groups(data)
+        self.assertIn(job, Production.search(
+            groups['to_invoice']['action']['domain']))
+        if 'review' in groups:
+            self.assertNotIn(job, Production.search(
+                groups['review']['action']['domain']))
+
+        order._create_invoices(final=True).action_post()
+        result = Production._overview_month_result(job)
+        self.assertEqual(result['invoiced'], 1)
+        self.assertAlmostEqual(result['margin'], job.actual_margin)
+
     def test_08_foreign_currency_is_converted(self):
         """A quotation in dollars must not be added to dong as is."""
         foreign = self.env['res.currency'].create({

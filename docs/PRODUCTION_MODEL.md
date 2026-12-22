@@ -79,7 +79,14 @@ Cancelling the job itself treats its vendor requests the same way. An order
 set back to quotation and confirmed again gets a new job (new code and
 snapshot) from the same committed option. Vendor orders of the first job that
 are still standing move to the new job; only missing outsourced work is
-requested again.
+requested again. Work the vendor already delivered or billed was used by the
+first job and is requested again too, with a note on the new job.
+
+If a part of the job was completed before, the new job covers only the
+missing copies, provided a part was cancelled. Its snapshot is the full one,
+scaled to the quantity like a backorder, so the set-up waste is scaled too.
+The vendor request of the completed part covers the whole order and stays.
+A job that production closed short without a backorder is not topped up.
 
 ## Shop-floor reality (Community edition)
 
