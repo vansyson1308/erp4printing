@@ -577,7 +577,7 @@ class MrpProduction(models.Model):
         'printing_estimate_option_id.printing_job_ids.product_uom_qty',
         'printing_estimate_option_id.printing_job_ids.qty_produced',
         'printing_estimate_option_id.printing_job_ids.state',
-        'move_raw_ids.value', 'move_raw_ids.state',
+        'state', 'move_raw_ids.value', 'move_raw_ids.state',
         'workorder_ids.duration', 'workorder_ids.costs_hour',
         'workorder_ids.workcenter_id.costs_hour',
         'scrap_ids.state', 'scrap_ids.move_ids.value',
@@ -672,6 +672,11 @@ class MrpProduction(models.Model):
                     if production.cost_variance > 0 else
                     self.env._("Short quantity — %(short)s; cost is "
                                "%(pct)s%% under the full plan", **values))
+            elif production.cost_variance < 0 and production.state != 'done':
+                # Costs are still to come: nothing is saved yet.
+                production.cost_variance_label = self.env._(
+                    "Not completed — costs so far are %(pct)s%% under plan",
+                    pct=variance_pct)
             elif production.cost_variance < 0:
                 production.cost_variance_label = self.env._(
                     "Favorable — %(pct)s%% under plan", pct=variance_pct)
@@ -680,8 +685,10 @@ class MrpProduction(models.Model):
                     "Unfavorable — %(pct)s%% over plan", pct=variance_pct)
             else:
                 production.cost_variance_label = self.env._("On plan")
-            production.variance_driver = production._variance_driver(
-                planned, actual)
+            production.variance_driver = (
+                production._variance_driver(planned, actual)
+                if production.state == 'done' or production.cost_variance > 0
+                else '')
 
     def _variance_driver(self, planned, actual):
         """Category with the largest |actual − planned| gap (presentation)."""
@@ -699,7 +706,7 @@ class MrpProduction(models.Model):
             return ''
         return labels[driver]
 
-    @api.depends('planned_total_cost', 'job_short_quantity')
+    @api.depends('planned_total_cost', 'job_short_quantity', 'state')
     @api.depends_context('lang')
     def _compute_job_cost_table_html(self):
         from markupsafe import Markup, escape
@@ -709,8 +716,10 @@ class MrpProduction(models.Model):
             currency = production.currency_id or self.env.company.currency_id
             money = lambda v: format_amount(self.env, v, currency)  # noqa: E731
             rows = production.get_job_cost_rows()
-            # Spending less because less was printed is not a success.
-            saving = '' if production.job_short_quantity else 'text-success'
+            # Spending less because less was printed, or because the job is
+            # still running, is not a success.
+            saving = ('text-success' if production.state == 'done'
+                      and not production.job_short_quantity else '')
             body = Markup('').join(
                 Markup('<tr><td>%(name)s</td>'
                        '<td class="text-end">%(planned)s</td>'

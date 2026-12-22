@@ -556,7 +556,7 @@
                 <field name="actual_total_cost" sum="Total"/>
                 <field name="cost_variance" sum="Total"
                        decoration-danger="cost_variance &gt; 0"
-                       decoration-success="cost_variance &lt; 0 and not job_short_quantity"/>
+                       decoration-success="cost_variance &lt; 0 and state == 'done' and not job_short_quantity"/>
                 <field name="job_short_quantity" column_invisible="1"/>
                 <field name="actual_revenue" sum="Total"/>
                 <field name="planned_margin" optional="show"/>

@@ -125,6 +125,14 @@ class TestJobSplitCosts(PrintingProductionCommon):
         self.assertFalse((job + backorder).filtered('job_short_quantity'))
         self.assertFalse(job.job_short_note)
 
+    def test_running_job_has_saved_nothing_yet(self):
+        _spec, _estimate, _order, job = self._confirmed_job()
+        self.assertLess(job.cost_variance, 0)
+        self.assertNotIn('Favorable', job.cost_variance_label)
+        self.assertIn('Not completed', job.cost_variance_label)
+        self.assertFalse(job.variance_driver)
+        self.assertNotIn('text-success', job.job_cost_table_html)
+
     def test_unlogged_machine_time_is_not_booked_twice(self):
         _spec, _estimate, _order, job = self._confirmed_job()
         planned = sum(job.workorder_ids.mapped('duration_expected'))

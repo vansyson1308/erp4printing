@@ -727,6 +727,12 @@ msgstr ""
 #. module: printing_production
 #. odoo-python
 #: code:addons/printing_production/models/mrp_production.py:0
+msgid "Not completed — costs so far are %(pct)s%% under plan"
+msgstr "Chưa hoàn thành — chi phí đến nay thấp hơn kế hoạch %(pct)s%%"
+
+#. module: printing_production
+#. odoo-python
+#: code:addons/printing_production/models/mrp_production.py:0
 msgid "Favorable — %(pct)s%% under plan"
 msgstr "Tiết kiệm — thấp hơn kế hoạch %(pct)s%%"
 
