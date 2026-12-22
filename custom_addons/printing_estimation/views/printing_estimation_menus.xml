@@ -23,7 +23,7 @@
     <menuitem id="menu_printing_estimates" name="Estimates"
               parent="printing_core.menu_printing_sales" sequence="30"
               action="action_printing_estimate"
-              groups="printing_core.group_printing_user"/>
+              groups="printing_core.group_printing_estimator"/>
 
     <menuitem id="menu_printing_quotations" name="Quotations"
               parent="printing_core.menu_printing_sales" sequence="40"

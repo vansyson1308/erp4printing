@@ -7,7 +7,7 @@ Defined in `printing_core/security/printing_security.xml` under the
 
 | Group | Intended user | Rights on printing models |
 |---|---|---|
-| Printing User | anyone in the shop | read everything printing |
+| Printing User | anyone in the shop | read specifications, jobs, work orders and configuration; no estimates, no job costs |
 | Estimator / Sales | estimators, sales | create/edit specs, estimates, options, quotations |
 | Production User | shop floor | production flows (standard MRP rights still apply) |
 | Printing Manager | owner/manager | full printing configuration + delete rights |
@@ -15,6 +15,24 @@ Defined in `printing_core/security/printing_security.xml` under the
 Roles compose with standard Odoo groups (Sales, Manufacturing, Purchase,
 Accounting) — assign both sides per user. `mrp.group_mrp_routings` is
 required for work-order surfaces (seeded for demo users).
+
+## Who sees costs and prices
+
+| Data | Readable by |
+|---|---|
+| Estimates, options, cost lines (cost, markup, price) | Estimator / Sales, Printing Manager |
+| Planned and actual cost, revenue and margin of a job | Estimator / Sales, Printing Manager |
+| Sales and money part of the Overview | Estimator / Sales, Printing Manager; quotations also need Sales rights |
+| Rate cards of machines and vendors | every Printing User can read them, only managers have the menu |
+
+- Estimates are closed to operators by access rights, not only by hidden
+  menus: a read over RPC, an export or a report is refused as well. Producing,
+  splitting, completing and cancelling a job never needs them.
+- Integration users that read estimates or job costs need *Estimator / Sales*.
+- The quotation PDF shows quantities and selling prices to whoever may read
+  the order.
+- Work-center hourly costs, product costs and purchase prices follow the
+  standard Manufacturing, Inventory and Purchase rights.
 
 ## v0.1 policy decisions (explicit)
 
@@ -31,6 +49,12 @@ required for work-order surfaces (seeded for demo users).
 ## Invariants enforced in code (not only UI)
 
 - Approved/superseded estimates immutable (write guard, all users).
+- The state of an estimate or specification moves only through its methods
+  (`action_compute`, `action_approve`, `action_new_version`, ...), which carry
+  the checks. Writing `state` directly is refused for every user, over RPC and
+  import too.
+- Options computed from a specification or policy that has changed since
+  cannot be approved, quoted or ordered.
 - Committed options one-way and immutable; exactly one per estimate
   (constraint).
 - Locked specifications immutable outside controlled flows; components/

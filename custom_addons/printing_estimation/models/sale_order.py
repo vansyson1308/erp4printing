@@ -2,6 +2,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
+from odoo.tools.misc import formatLang
 
 
 class SaleOrderLine(models.Model):
@@ -25,7 +26,9 @@ class SaleOrderLine(models.Model):
 
     def write(self, vals):
         if set(vals) & self.COMMITTED_LINE_PROTECTED:
-            for line in self:
+            # sudo: whoever may edit the order must get this message, also
+            # without the right to read estimates.
+            for line in self.sudo():
                 option = line.printing_estimate_option_id
                 if option.is_committed:
                     raise UserError(self.env._(
@@ -41,10 +44,14 @@ class SaleOrderLine(models.Model):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
+    # Estimates carry costs. Without the groups every sales order would end
+    # in an access error for users who may not read them.
     printing_estimate_ids = fields.One2many(
-        'printing.estimate', 'sale_order_id')
+        'printing.estimate', 'sale_order_id',
+        groups='printing_core.group_printing_estimator')
     printing_estimate_count = fields.Integer(
-        compute='_compute_printing_estimate_count')
+        compute='_compute_printing_estimate_count',
+        groups='printing_core.group_printing_estimator')
 
     @api.depends('printing_estimate_ids')
     def _compute_printing_estimate_count(self):
@@ -170,8 +177,9 @@ class SaleOrder(models.Model):
                     "for %(priced)s. Select the option with the ordered "
                     "quantity, or add that quantity to the specification.",
                     order=self.name, name=estimate.name,
-                    ordered=f"{ordered:,.0f}",
-                    priced=f"{option.quantity:,.0f}")
+                    ordered=formatLang(
+                        self.env, ordered, digits=0),
+                    priced=formatLang(self.env, option.quantity, digits=0))
         return False
 
     def action_confirm(self):

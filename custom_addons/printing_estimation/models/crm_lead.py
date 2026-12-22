@@ -5,9 +5,14 @@ from odoo import api, fields, models
 class CrmLead(models.Model):
     _inherit = 'crm.lead'
 
-    printing_spec_ids = fields.One2many('printing.spec', 'lead_id')
+    # The groups keep opportunities readable for salespeople who have no
+    # printing role.
+    printing_spec_ids = fields.One2many(
+        'printing.spec', 'lead_id',
+        groups='printing_core.group_printing_user')
     printing_spec_count = fields.Integer(
-        compute='_compute_printing_spec_count')
+        compute='_compute_printing_spec_count',
+        groups='printing_core.group_printing_user')
 
     @api.depends('printing_spec_ids')
     def _compute_printing_spec_count(self):
@@ -44,8 +49,12 @@ class PrintingSpec(models.Model):
 
     lead_id = fields.Many2one('crm.lead', string='RFQ / Opportunity',
                               copy=False, index='btree_not_null')
-    estimate_ids = fields.One2many('printing.estimate', 'spec_id')
-    estimate_count = fields.Integer(compute='_compute_estimate_count')
+    estimate_ids = fields.One2many(
+        'printing.estimate', 'spec_id',
+        groups='printing_core.group_printing_estimator')
+    estimate_count = fields.Integer(
+        compute='_compute_estimate_count',
+        groups='printing_core.group_printing_estimator')
 
     @api.depends('estimate_ids')
     def _compute_estimate_count(self):

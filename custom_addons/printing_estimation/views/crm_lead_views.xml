@@ -8,6 +8,7 @@
             <div name="button_box" position="inside">
                 <button name="action_view_printing_specs" type="object"
                         class="oe_stat_button" icon="fa-file-text"
+                        groups="printing_core.group_printing_user"
                         invisible="printing_spec_count == 0">
                     <field name="printing_spec_count" widget="statinfo"
                            string="Specs"/>
@@ -15,7 +16,8 @@
             </div>
             <xpath expr="//header" position="inside">
                 <button name="action_new_printing_spec" type="object"
-                        string="New Print Spec" class="btn-secondary"/>
+                        string="New Print Spec" class="btn-secondary"
+                        groups="printing_core.group_printing_estimator"/>
             </xpath>
         </field>
     </record>
@@ -26,24 +28,33 @@
         <field name="model">printing.spec</field>
         <field name="inherit_id" ref="printing_core.printing_spec_view_form"/>
         <field name="arch" type="xml">
-            <sheet position="inside">
-                <div class="oe_button_box" name="button_box">
-                    <button name="action_view_estimates" type="object"
-                            class="oe_stat_button" icon="fa-calculator"
-                            invisible="estimate_count == 0">
-                        <field name="estimate_count" widget="statinfo"
-                               string="Estimates"/>
-                    </button>
-                </div>
-            </sheet>
+            <div name="button_box" position="inside">
+                <button name="action_view_estimates" type="object"
+                        class="oe_stat_button" icon="fa-calculator"
+                        groups="printing_core.group_printing_estimator"
+                        invisible="estimate_count == 0">
+                    <field name="estimate_count" widget="statinfo"
+                           string="Estimates"/>
+                </button>
+            </div>
             <field name="partner_id" position="after">
                 <field name="lead_id" invisible="not lead_id"/>
             </field>
-            <header position="inside">
+            <!-- Creating the estimate completes the specification by itself:
+                 it is the one suggested step until an estimate exists -->
+            <button name="action_mark_complete" position="attributes">
+                <attribute name="class">btn-secondary</attribute>
+            </button>
+            <button name="action_mark_complete" position="before">
                 <button name="action_new_estimate" type="object"
                         string="Create Estimate" class="oe_highlight"
-                        invisible="state == 'locked'"/>
-            </header>
+                        groups="printing_core.group_printing_estimator"
+                        invisible="state == 'locked' or estimate_count &gt; 0"/>
+                <button name="action_new_estimate" type="object"
+                        string="New Estimate"
+                        groups="printing_core.group_printing_estimator"
+                        invisible="state == 'locked' or estimate_count == 0"/>
+            </button>
         </field>
     </record>
 </odoo>

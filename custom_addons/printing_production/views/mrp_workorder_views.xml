@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Operator's work: find my machine, see the job, start, finish.
+         Community work-order cards and forms carry no Start/Finish buttons,
+         so on a phone upstream leaves the operator with nothing to press. -->
+    <record id="printing_workorder_view_search" model="ir.ui.view">
+        <field name="name">mrp.workorder.search.printing</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Work Orders">
+                <field name="job_code" string="Job, title or customer"
+                       filter_domain="['|', '|', ('production_id.job_code', 'ilike', self), ('production_id.printing_spec_id.title', 'ilike', self), ('production_id.printing_spec_id.partner_id', 'ilike', self)]"/>
+                <field name="workcenter_id" string="Machine"/>
+                <field name="name" string="Operation"/>
+                <filter name="ready" string="Can Start" domain="[('state', '=', 'ready')]"/>
+                <filter name="progress" string="In Progress" domain="[('state', '=', 'progress')]"/>
+                <filter name="blocked" string="Waiting For Previous Operation" domain="[('state', '=', 'blocked')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="late" string="Late"
+                        domain="[('job_deadline', '&lt;', 'now'), ('state', 'in', ('blocked', 'ready', 'progress'))]"/>
+                <filter name="due_week" string="Due In 7 Days"
+                        domain="[('job_deadline', '&gt;=', 'now'), ('job_deadline', '&lt;', 'now +7d'), ('state', 'in', ('blocked', 'ready', 'progress'))]"/>
+                <separator/>
+                <filter name="waiting_artwork" string="Waiting For Artwork"
+                        domain="[('production_id.artwork_required', '=', True), ('production_id.artwork_approved', '=', False), ('state', 'in', ('blocked', 'ready', 'progress'))]"/>
+                <group>
+                    <filter name="group_machine" string="Machine" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="group_job" string="Job" context="{'group_by': 'production_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+                <searchpanel>
+                    <field name="workcenter_id" string="Machine" icon="fa-cogs" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="printing_workorder_view_kanban" model="ir.ui.view">
+        <field name="name">mrp.workorder.kanban.printing</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <!-- What is running stays on top, then what can start, each by
+                 due date. -->
+            <kanban class="o_kanban_mobile prentiq_shopfloor" create="0"
+                    default_order="job_state_rank, job_deadline, sequence, id">
+                <field name="state"/>
+                <field name="production_state"/>
+                <field name="working_state"/>
+                <field name="is_user_working"/>
+                <field name="job_deadline"/>
+                <field name="job_artwork_waiting"/>
+                <field name="job_waiting_for"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start mb-1">
+                            <field name="job_code" class="fw-bolder fs-5"/>
+                            <field name="state" widget="badge" class="ms-auto"
+                                   decoration-warning="state == 'progress'"
+                                   decoration-success="state == 'done'"
+                                   decoration-info="state == 'ready'"
+                                   decoration-danger="state == 'cancel'"/>
+                        </div>
+                        <field name="job_title" class="fw-bold"/>
+                        <field name="job_partner_id"/>
+                        <div class="mt-1">
+                            <field name="name" class="fw-bold"/> ·
+                            <field name="workcenter_id"/>
+                        </div>
+                        <div class="d-flex mt-1">
+                            <span>
+                                <span class="text-muted me-1">Qty</span>
+                                <field name="qty_production" digits="[16,0]" class="fw-bold"/>
+                            </span>
+                            <div class="ms-auto d-flex" invisible="not job_deadline or state in ('done', 'cancel')">
+                                <span class="text-muted me-1">Due</span>
+                                <field name="job_deadline" widget="remaining_days" readonly="1"/>
+                            </div>
+                        </div>
+                        <div class="mt-1 fw-bold" invisible="not job_waiting_for">
+                            <i class="fa fa-pause-circle me-1" title="Waiting"/>
+                            Waiting for: <field name="job_waiting_for"/>
+                        </div>
+                        <div class="prentiq_touch_actions d-flex gap-2 mt-2"
+                             invisible="production_state in ('draft', 'done', 'cancel') or state not in ('ready', 'progress') or working_state == 'blocked' or job_artwork_waiting">
+                            <button name="button_start" type="object"
+                                    class="btn btn-primary flex-fill"
+                                    invisible="is_user_working">
+                                <i class="fa fa-play me-1" title="Start"/>
+                                <span>Start</span>
+                            </button>
+                            <button name="button_pending" type="object"
+                                    class="btn btn-secondary flex-fill"
+                                    invisible="not is_user_working">
+                                <i class="fa fa-pause me-1" title="Pause"/>
+                                <span>Pause</span>
+                            </button>
+                            <button name="button_finish" type="object"
+                                    class="btn btn-primary flex-fill"
+                                    invisible="not is_user_working"
+                                    confirm="Finish this operation? It leaves your list and the next operation can start."
+                                    confirm-label="Finish" cancel-label="Not yet">
+                                <i class="fa fa-check me-1" title="Finish"/>
+                                <span>Finish</span>
+                            </button>
+                        </div>
+                        <div class="mt-1 fw-bold" invisible="working_state != 'blocked' or state in ('done', 'cancel')">
+                            <i class="fa fa-ban me-1" title="Machine stopped"/>
+                            Machine is stopped
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="printing_workorder_view_list" model="ir.ui.view">
+        <field name="name">mrp.workorder.list.printing</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">job_state_rank, job_deadline, sequence, id</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="job_code" decoration-bf="1"/>
+                <field name="job_title"/>
+                <field name="job_partner_id" optional="hide"/>
+            </xpath>
+            <xpath expr="//list/field[@name='workcenter_id']" position="attributes">
+                <attribute name="string">Machine</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='qty_remaining']" position="after">
+                <field name="job_deadline" widget="remaining_days"
+                       invisible="state in ('done', 'cancel')"/>
+                <field name="job_waiting_for" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="printing_workorder_view_form" model="ir.ui.view">
+        <field name="name">mrp.workorder.form.printing</field>
+        <field name="model">mrp.workorder</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="button_start" type="object" string="Start"
+                        class="oe_highlight"
+                        invisible="production_state in ('draft', 'done', 'cancel') or state not in ('ready', 'progress') or working_state == 'blocked' or is_user_working or job_artwork_waiting"/>
+                <!-- Overlapping operations is a real practice: possible, but
+                     never the suggested step. -->
+                <button name="button_start" type="object" string="Start Anyway"
+                        confirm="The previous operation is not finished. Start this one now?"
+                        invisible="production_state in ('draft', 'done', 'cancel') or state != 'blocked' or working_state == 'blocked' or is_user_working or job_artwork_waiting"/>
+                <button name="button_finish" type="object" string="Finish"
+                        class="oe_highlight"
+                        confirm="Finish this operation? It leaves your list and the next operation can start."
+                        confirm-label="Finish" cancel-label="Not yet"
+                        invisible="production_state in ('draft', 'done', 'cancel') or working_state == 'blocked' or not is_user_working"/>
+                <button name="button_pending" type="object" string="Pause"
+                        invisible="production_state in ('draft', 'done', 'cancel') or working_state == 'blocked' or not is_user_working"/>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="before">
+                <field name="job_artwork_waiting" invisible="1"/>
+                <div class="oe_title">
+                    <h1><field name="job_code" readonly="1"/></h1>
+                    <h2><field name="job_title" readonly="1"/></h2>
+                </div>
+                <div class="alert alert-warning" role="status" invisible="not job_waiting_for">
+                    Waiting for: <field name="job_waiting_for" class="fw-bold oe_inline" readonly="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="job_partner_id" options="{'no_open': True}"/>
+                        <field name="job_deadline" widget="remaining_days" readonly="1"
+                               invisible="not job_deadline or state in ('done', 'cancel')"/>
+                    </group>
+                    <group>
+                        <field name="job_spec_brief" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_printing_workorders" model="ir.actions.act_window">
+        <field name="name">Work Orders</field>
+        <field name="res_model">mrp.workorder</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot</field>
+        <field name="mobile_view_mode">kanban</field>
+        <field name="search_view_id" ref="printing_workorder_view_search"/>
+        <field name="domain">[('production_id.is_printing_job', '=', True)]</field>
+        <field name="context">{'search_default_ready': 1, 'search_default_progress': 1}</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('printing_workorder_view_list')}),
+                      (0, 0, {'view_mode': 'kanban', 'view_id': ref('printing_workorder_view_kanban')}),
+                      (0, 0, {'view_mode': 'form', 'view_id': ref('printing_workorder_view_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing can start right now</p>
+            <p>This list shows operations that are running or can start.
+               Remove the filter to see the ones waiting for a previous
+               operation or for artwork approval.</p>
+        </field>
+    </record>
+</odoo>

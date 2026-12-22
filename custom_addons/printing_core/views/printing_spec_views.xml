@@ -6,18 +6,48 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
-                <field name="title"/>
+                <field name="title" decoration-bf="1"/>
                 <field name="partner_id"/>
                 <field name="family_id"/>
-                <field name="revision"/>
+                <field name="revision" optional="hide"/>
+                <field name="create_date" string="Created" widget="datetime" options="{'show_time': false}" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'complete'"
-                       decoration-warning="state == 'locked'"/>
+                       decoration-muted="state == 'locked'"/>
             </list>
         </field>
     </record>
 
+    <record id="printing_spec_view_kanban" model="ir.ui.view">
+        <field name="name">printing.spec.kanban</field>
+        <field name="model">printing.spec</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start mb-1">
+                            <field name="title" class="fw-bolder fs-5"/>
+                            <field name="state" widget="badge" class="ms-auto"
+                                   decoration-info="state == 'draft'"
+                                   decoration-success="state == 'complete'"
+                                   decoration-muted="state == 'locked'"/>
+                        </div>
+                        <field name="partner_id"/>
+                        <field name="summary" class="text-muted"/>
+                        <footer class="pt-1">
+                            <field name="name" class="text-muted"/>
+                            <field name="create_date" widget="datetime" options="{'show_time': false}" readonly="1" class="ms-auto text-muted"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Entry order follows the customer's request: what, for whom, which
+         family (fills in the rest), size, then paper, finishing and
+         quantities on one page, without switching tabs. -->
     <record id="printing_spec_view_form" model="ir.ui.view">
         <field name="name">printing.spec.form</field>
         <field name="model">printing.spec</field>
@@ -26,75 +56,122 @@
                 <header>
                     <button name="action_mark_complete" type="object"
                             string="Mark Complete" class="oe_highlight"
+                            help="Checks that nothing needed for an estimate is missing."
+                            groups="printing_core.group_printing_estimator"
                             invisible="state != 'draft'"/>
                     <button name="action_reset_draft" type="object"
-                            string="Back to Draft" invisible="state != 'complete'"/>
+                            string="Back to Draft" invisible="state != 'complete'"
+                            groups="printing_core.group_printing_estimator"/>
                     <button name="action_revise" type="object"
-                            string="New Revision" invisible="state != 'locked'"/>
+                            string="New Revision" class="oe_highlight"
+                            groups="printing_core.group_printing_estimator"
+                            invisible="state != 'locked'"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,complete,locked"/>
                 </header>
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="state != 'locked'">
+                    Locked: this specification is committed to a job. Create a
+                    new revision to change it.
+                </div>
                 <sheet>
+                    <div class="oe_button_box" name="button_box"/>
                     <div class="oe_title">
-                        <h1><field name="name" readonly="1"/></h1>
-                        <h2><field name="title" placeholder="e.g. Spring Catalogue 2026"/></h2>
+                        <label for="title" string="Job Title"/>
+                        <h1><field name="title" default_focus="1"
+                                   placeholder="e.g. Spring Catalogue 2026"
+                                   readonly="state == 'locked'"/></h1>
+                        <field name="name" readonly="1" class="text-muted"/>
                     </div>
                     <group>
                         <group string="Customer &amp; Family">
-                            <field name="partner_id"/>
-                            <field name="family_id"/>
-                            <field name="revision"/>
-                            <field name="parent_spec_id" invisible="not parent_spec_id"/>
+                            <field name="partner_id" readonly="state == 'locked'"/>
+                            <field name="family_id" options="{'no_create': True}"
+                                   readonly="state == 'locked'"/>
+                            <div colspan="2" class="text-muted"
+                                 invisible="family_id or state != 'draft'">
+                                Choose the product family first: it fills in
+                                the usual paper, colours, finishing and
+                                quantities below.
+                            </div>
+                            <field name="revision" invisible="revision &lt; 2"/>
+                            <field name="parent_spec_id" string="Previous Revision"
+                                   invisible="not parent_spec_id"/>
                             <field name="finished_product_id" invisible="not finished_product_id" groups="base.group_no_one"/>
                         </group>
                         <group string="Geometry">
                             <label for="finished_width_mm" string="Finished Size (W×H mm)"/>
                             <div class="o_row">
-                                <field name="finished_width_mm"/> ×
-                                <field name="finished_height_mm"/>
-                            </div>
-                            <label for="open_width_mm" string="Open Size (W×H mm)"/>
-                            <div class="o_row">
-                                <field name="open_width_mm"/> ×
-                                <field name="open_height_mm"/>
+                                <field name="finished_width_mm" digits="[16,1]" class="oe_inline"
+                                       readonly="state == 'locked'"/> ×
+                                <field name="finished_height_mm" digits="[16,1]" class="oe_inline"
+                                       readonly="state == 'locked'"/> mm
                             </div>
                             <field name="has_pages" invisible="1"/>
-                            <field name="pages" invisible="not has_pages" required="has_pages"/>
-                            <field name="bleed_mm"/>
+                            <field name="pages" invisible="not has_pages" required="has_pages"
+                                   readonly="state == 'locked'"/>
+                            <label for="open_width_mm" string="Open Size (W×H mm)"/>
+                            <div class="o_row">
+                                <field name="open_width_mm" digits="[16,1]" class="oe_inline"
+                                       readonly="state == 'locked'"/> ×
+                                <field name="open_height_mm" digits="[16,1]" class="oe_inline"
+                                       readonly="state == 'locked'"/> mm
+                                <span class="text-muted ms-2">folded products and covers only</span>
+                            </div>
+                            <label for="bleed_mm" string="Bleed (mm per edge)"/>
+                            <div class="o_row">
+                                <field name="bleed_mm" digits="[16,1]" class="oe_inline"
+                                       readonly="state == 'locked'"/> mm
+                            </div>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Components" name="components">
-                            <field name="component_ids">
+                        <page string="Paper, Finishing, Quantities" name="components">
+                            <separator string="Paper and Colours"/>
+                            <field name="component_ids" readonly="state == 'locked'">
                                 <list editable="bottom">
+                                    <control>
+                                        <create string="Add a component"/>
+                                    </control>
                                     <field name="sequence" widget="handle"/>
                                     <field name="role"/>
-                                    <field name="material_id"/>
-                                    <field name="colours_front"/>
-                                    <field name="colours_back"/>
-                                    <field name="notes" optional="hide"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Finishing" name="finishing">
-                            <field name="finishing_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="process_id"/>
-                                    <field name="apply_to"/>
+                                    <field name="material_id" options="{'no_create': True}"/>
+                                    <field name="colours_front" string="Colours Front"/>
+                                    <field name="colours_back" string="Colours Back"/>
                                     <field name="notes" optional="show"/>
                                 </list>
                             </field>
-                        </page>
-                        <page string="Quantities" name="quantities">
-                            <field name="quantity_ids">
-                                <list editable="bottom">
-                                    <field name="quantity"/>
-                                </list>
-                            </field>
+                            <group>
+                                <group string="Finishing" name="finishing">
+                                    <field name="finishing_ids" nolabel="1" colspan="2"
+                                           readonly="state == 'locked'">
+                                        <list editable="bottom">
+                                            <control>
+                                                <create string="Add an operation"/>
+                                            </control>
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="process_id" options="{'no_create': True}"/>
+                                            <field name="apply_to"/>
+                                            <field name="notes" optional="show"/>
+                                        </list>
+                                    </field>
+                                </group>
+                                <group string="Quantities to Quote" name="quantities">
+                                    <field name="quantity_ids" nolabel="1" colspan="2"
+                                           readonly="state == 'locked'">
+                                        <list editable="bottom">
+                                            <control>
+                                                <create string="Add a quantity"/>
+                                            </control>
+                                            <field name="quantity" digits="[16,0]"/>
+                                        </list>
+                                    </field>
+                                </group>
+                            </group>
                         </page>
                         <page string="Notes" name="notes">
-                            <field name="notes"/>
+                            <field name="notes" readonly="state == 'locked'"
+                                   placeholder="Instructions printed on the job ticket: Pantone references, folding, packing, delivery..."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -108,12 +185,18 @@
         <field name="model">printing.spec</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
-                <field name="title"/>
+                <field name="title" string="Title, code or customer"
+                       filter_domain="['|', '|', ('title', 'ilike', self), ('name', 'ilike', self), ('partner_id', 'ilike', self)]"/>
                 <field name="partner_id"/>
+                <field name="family_id"/>
+                <field name="component_ids" string="Paper"
+                       filter_domain="[('component_ids.material_id', 'ilike', self)]"/>
                 <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="filter_complete" string="Complete" domain="[('state', '=', 'complete')]"/>
                 <filter name="filter_locked" string="Locked" domain="[('state', '=', 'locked')]"/>
+                <separator/>
+                <filter name="my_specs" string="Created By Me" domain="[('create_uid', '=', uid)]"/>
+                <filter name="create_date" string="Created" date="create_date"/>
                 <group>
                     <filter name="group_family" string="Family" context="{'group_by': 'family_id'}"/>
                     <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
@@ -126,12 +209,13 @@
     <record id="action_printing_spec" model="ir.actions.act_window">
         <field name="name">Specifications</field>
         <field name="res_model">printing.spec</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="mobile_view_mode">kanban</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a printing specification</p>
-            <p>The specification is the single structured description of what
-               will be printed: geometry, components, materials, finishing and
-               quantity options.</p>
+            <p>Describe once what will be printed: size, paper, colours,
+               finishing and the quantities the customer asks for. Estimates,
+               quotations and jobs all read from it.</p>
         </field>
     </record>
 </odoo>

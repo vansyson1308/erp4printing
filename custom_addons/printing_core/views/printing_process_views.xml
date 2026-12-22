@@ -82,7 +82,10 @@
                             <field name="active" invisible="1"/>
                         </group>
                         <group string="Rates (estimating)">
-                            <field name="currency_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"
+                                   groups="!base.group_multi_currency"/>
+                            <field name="currency_id" options="{'no_create': True}"
+                                   groups="base.group_multi_currency"/>
                             <field name="setup_time_min"/>
                             <field name="setup_cost"/>
                             <field name="run_rate_basis"/>
@@ -132,7 +135,10 @@
                 <field name="waste_setup_sheets" optional="hide"/>
                 <field name="waste_run_pct" optional="hide"/>
                 <field name="is_preferred"/>
-                <field name="currency_id" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"
+                       groups="!base.group_multi_currency"/>
+                <field name="currency_id" optional="show"
+                       groups="base.group_multi_currency"/>
             </list>
         </field>
     </record>

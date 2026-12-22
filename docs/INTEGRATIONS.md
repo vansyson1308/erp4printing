@@ -22,6 +22,9 @@ user settings; interactive API docs at `/doc`). The stable operations:
 | Fetch job status | read `mrp.production` (job fields, `state`, workorders) |
 | Fetch job cost summary | `mrp.production.get_job_cost_rows` + cost fields |
 
+Reading estimates, options and job costs needs the *Estimator / Sales* role;
+*Printing User* is enough for specifications and job status.
+
 Guard rails: immutability and gate rules apply to RPC exactly as to the
 UI — integrations cannot mutate approved estimates or snapshots.
 

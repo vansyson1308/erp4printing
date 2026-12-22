@@ -8,6 +8,7 @@ Cost layers (kept deliberately distinct — docs/JOB_COSTING.md):
 * accounting     = native stock/MRP valuation (untouched here).
 """
 from odoo import api, fields, models
+from odoo.tools.misc import formatLang
 from odoo.exceptions import UserError
 
 MACHINE_SECTIONS = ('prepress', 'printing')
@@ -51,10 +52,11 @@ class MrpProduction(models.Model):
         compute='_compute_job_due_display', string='Job Due Date')
 
     @api.depends('product_qty')
+    @api.depends_context('lang')
     def _compute_job_quantity_display(self):
         for production in self:
-            production.job_quantity_display = (
-                f"{production.product_qty:,.0f}")
+            production.job_quantity_display = self._format_number(
+                production.product_qty)
 
     job_short_quantity = fields.Float(
         compute='_compute_job_short_quantity', digits='Product Unit',
@@ -69,6 +71,7 @@ class MrpProduction(models.Model):
         'printing_estimate_option_id.printing_job_ids.state',
         'printing_estimate_option_id.printing_job_ids.product_uom_qty',
         'printing_estimate_option_id.printing_job_ids.qty_produced')
+    @api.depends_context('lang')
     def _compute_job_short_quantity(self):
         for production in self:
             production.job_short_quantity = 0.0
@@ -92,10 +95,11 @@ class MrpProduction(models.Model):
                 production.job_short_quantity = short
                 production.job_short_note = self.env._(
                     "%(missing)s of %(ordered)s not produced",
-                    missing=f"{short:,.0f}",
-                    ordered=f"{option.quantity:,.0f}")
+                    missing=formatLang(self.env, short, digits=0),
+                    ordered=formatLang(self.env, option.quantity, digits=0))
 
     @api.depends('date_deadline')
+    @api.depends_context('lang', 'tz')
     def _compute_job_due_display(self):
         # Header presentation: a due DATE, not the scheduling timestamp
         # (the native datetime stays editable in the Job group below).
@@ -106,6 +110,7 @@ class MrpProduction(models.Model):
                 date_format='d MMM y') if production.date_deadline else ''
 
     @api.depends('state')
+    @api.depends_context('lang')
     def _compute_job_status_label(self):
         labels = self._job_status_labels()
         for production in self:
@@ -423,7 +428,7 @@ class MrpProduction(models.Model):
         done = self.filtered(lambda p: p.is_printing_job and p.state == 'done')
         done._archive_finished_snapshots()
         for production in done:
-            # sudo: operators complete jobs but only read estimates.
+            # sudo: operators complete jobs but cannot read estimates.
             production.sudo().printing_estimate_option_id.estimate_id \
                 ._fire_printing_event('printing.job.completed',
                                       {'job': production.job_code})

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_printing_jobs" model="ir.ui.view">
+        <field name="name">sale.order.form.printing.jobs</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_printing_jobs" type="object"
+                        class="oe_stat_button" icon="fa-print"
+                        groups="printing_core.group_printing_user"
+                        invisible="printing_job_count == 0">
+                    <field name="printing_job_count" widget="statinfo"
+                           string="Print Jobs"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- The same jobs behind a second button that opens the raw
+         manufacturing form: keep it only when the order also makes
+         something that is not a print job. -->
+    <record id="sale_order_form_hide_duplicate_mo" model="ir.ui.view">
+        <field name="name">sale.order.form.printing.duplicate.mo</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_mrp.sale_order_form_mrp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_mrp_production']" position="attributes">
+                <attribute name="invisible">mrp_production_count == 0 or mrp_production_count &lt;= printing_job_count</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

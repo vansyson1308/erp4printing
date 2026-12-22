@@ -16,7 +16,7 @@
          inheritance; upstream attribution elsewhere remains intact. -->
     <template id="web_layout_company_title" inherit_id="web.layout">
         <xpath expr="//title" position="replace">
-            <title t-esc="title or (res_company and res_company.name) or 'Odoo'"/>
+            <title t-esc="title or (res_company and res_company.name) or 'Prentiq'"/>
         </xpath>
     </template>
 </odoo>

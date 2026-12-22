@@ -3,10 +3,13 @@
 vendor prices, company isolation and quotation versions."""
 from datetime import timedelta
 
+from lxml import etree
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.module import load_script
 from odoo.tests import new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import EstimateCase
 
@@ -127,6 +130,37 @@ class TestEstimatePolicies(EstimateCase):
     # ------------------------------------------------------------------
     # Outdated options
     # ------------------------------------------------------------------
+
+    def test_form_highlights_one_step(self):
+        """The suggested button follows the state; an outdated estimate must
+        not suggest a step that is refused."""
+        arch = etree.fromstring(self.env['printing.estimate'].get_view(
+            self.env.ref('printing_estimation.printing_estimate_view_form').id,
+            'form')['arch'])
+        buttons = [button for button in arch.findall('.//header/button')
+                   if 'oe_highlight' in button.get('class', '')]
+
+        def suggested(estimate):
+            values = {name: bool(estimate[name]) for name in (
+                'is_outdated', 'sale_order_id', 'committed_option_id')}
+            values['state'] = estimate.state
+            return [button.get('name') for button in buttons
+                    if not safe_eval(button.get('invisible'), values)]
+        estimate = self.env['printing.estimate'].create(
+            {'spec_id': self.spec.id})
+        self.assertEqual(suggested(estimate), ['action_compute'])
+        estimate.action_compute()
+        self.assertEqual(suggested(estimate), ['action_approve'])
+        estimate.margin_pct = 45
+        self.assertEqual(suggested(estimate), ['action_compute'])
+        estimate.action_compute()
+        estimate.action_approve()
+        self.assertEqual(suggested(estimate), ['action_generate_quotation'])
+        self.spec.bleed_mm += 1
+        self.assertEqual(suggested(estimate), ['action_new_version'])
+        self.spec.bleed_mm -= 1
+        estimate.action_generate_quotation()
+        self.assertEqual(suggested(estimate), ['action_view_sale_order'])
 
     def test_policy_change_after_compute_blocks_approval(self):
         estimate = self._computed_estimate()
@@ -254,6 +288,19 @@ class TestEstimatePolicies(EstimateCase):
         estimate = self._computed_estimate()
         with self.assertRaises(AccessError):
             estimate.with_user(reader).action_approve()
+
+    def test_costs_are_for_estimators(self):
+        """A press operator reads specifications, never prices or costs."""
+        reader = new_test_user(
+            self.env, 'flow_operator',
+            groups='base.group_user,printing_core.group_printing_production')
+        estimate = self._computed_estimate()
+        for record in (estimate, estimate.option_ids,
+                       estimate.option_ids.line_ids):
+            record.with_user(self.estimator).check_access('read')
+            with self.assertRaises(AccessError):
+                record.with_user(reader).check_access('read')
+        self.spec.with_user(reader).check_access('read')
 
     def test_spec_state_moves_only_through_methods(self):
         with self.assertRaises(UserError):
@@ -414,6 +461,39 @@ class TestEstimatePolicies(EstimateCase):
         self.assertEqual(line.description, 'Old text')
         self.assertEqual(line.uom_display, 'reams')
         self.assertEqual(line.rate_source_display, 'legacy')
+
+    def test_breakdown_report_reads_like_the_screen(self):
+        estimate = self._computed_estimate()
+        content = self.env['ir.actions.report']._render_qweb_html(
+            'printing_estimation.report_printing_estimate',
+            estimate.ids)[0].decode()
+        self.assertIn('50,000 setup', content)
+        self.assertIn('Rate card, per sheet', content)
+        self.assertNotIn('resource:per_sheet', content)
+        self.assertIn('% markup', content)
+        self.assertIn('23.1', content)
+        self.assertNotIn('% margin)', content)
+
+    def test_large_quantity_is_written_out(self):
+        self.spec.quantity_ids[1].quantity = 1234567
+        self.r_press.copy({'max_sheet_width_mm': 330,
+                           'max_sheet_height_mm': 488})
+        estimate = self._computed_estimate()
+        self.assertIn('1,234,567', estimate.skipped_routes)
+        self.assertNotIn('e+06', estimate.skipped_routes)
+        lang = self.env['res.lang']._activate_lang('vi_VN')
+        option = estimate.option_ids.filtered(
+            lambda o: o.quantity == 1234567)[:1]
+        self.assertIn('1,234,567', option.display_name)
+        self.assertIn(
+            '1.234.567', option.with_context(lang=lang.code).display_name)
+
+    def test_specification_is_found_by_title_and_customer(self):
+        Spec = self.env['printing.spec']
+        for text in ('Flow Flyer Job', 'Flow Customer', self.spec.name):
+            self.assertIn(self.spec.id,
+                          [found for found, _name in Spec.name_search(text)])
+        self.assertIn('Flow Flyer Job', self.spec.display_name)
 
     def test_excluded_route_stored_without_message(self):
         estimate = self._computed_estimate()

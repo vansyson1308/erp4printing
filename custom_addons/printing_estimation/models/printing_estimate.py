@@ -1,13 +1,14 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import formatLang
 
 from ..engine import pipeline
 from ..engine.inputs import (
     ComponentInput, EngineConfig, FinishingInput, MaterialInput,
     ResourceInput, SpecInput, fingerprint, fingerprint_differs,
 )
-from ..engine.messages import message
+from ..engine.messages import format_number, message
 from .engine_text import engine_text, rate_source_text
 
 # Fields writable on non-draft estimates (audit/communication/links).
@@ -41,6 +42,7 @@ class PrintingEstimate(models.Model):
     spec_id = fields.Many2one(
         'printing.spec', required=True, tracking=True,
         domain=[('state', '!=', 'locked')])
+    spec_title = fields.Char(related='spec_id.title', string='Job Title')
     partner_id = fields.Many2one(related='spec_id.partner_id', store=True)
     family_id = fields.Many2one(related='spec_id.family_id', store=True)
     company_id = fields.Many2one(
@@ -186,7 +188,8 @@ class PrintingEstimate(models.Model):
             cards = []
             for (resource, process, reason), quantities in grouped.items():
                 qty_text = " · ".join(
-                    f"{quantity:,.0f}" for quantity in sorted(set(quantities)))
+                    formatLang(self.env, quantity, digits=0)
+                    for quantity in sorted(set(quantities)))
                 cards.append(Markup(
                     '<div class="card mb-2"><div class="card-body py-2">'
                     '<div class="d-flex align-items-center mb-1">'
@@ -345,8 +348,9 @@ class PrintingEstimate(models.Model):
             estimate.write({
                 'skipped_route_data': skipped,
                 'skipped_routes': "\n".join(
-                    f"{entry['resource']} @ qty {entry['quantity']:g}: "
-                    f"{entry['reason']}" for entry in skipped),
+                    f"{entry['resource']} @ qty "
+                    f"{format_number(entry['quantity'])}: {entry['reason']}"
+                    for entry in skipped),
                 'input_fingerprint': estimate._current_fingerprint(),
             })
             estimate._set_state('computed')
@@ -764,7 +768,8 @@ class PrintingEstimate(models.Model):
             lines.append(self.env._(
                 "Finishing: %(ops)s", ops=", ".join(finishing)))
         lines.append(self.env._(
-            "Quantity: %(qty)s", qty=f"{option.quantity:,.0f}"))
+            "Quantity: %(qty)s",
+            qty=formatLang(self.env, option.quantity, digits=0)))
         return "\n".join(lines)
 
     def _prepare_sale_line_vals(self, product, option, currency=None):
@@ -846,10 +851,11 @@ class PrintingEstimateOption(models.Model):
                 if option.price_total else 0.0)
 
     @api.depends('quantity', 'route_name')
+    @api.depends_context('lang')
     def _compute_display_name(self):
         for option in self:
-            option.display_name = (
-                f"{option.quantity:,.0f} × {option.route_name}")
+            quantity = formatLang(self.env, option.quantity, digits=0)
+            option.display_name = f"{quantity} × {option.route_name}"
 
     def _check_estimate_open(self):
         for option in self:

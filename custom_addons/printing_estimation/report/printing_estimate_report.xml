@@ -9,6 +9,7 @@
         <field name="print_report_name">'Estimate - %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_printing_estimate"/>
         <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('printing_core.group_printing_estimator'))]"/>
     </record>
 
     <template id="report_printing_estimate">
@@ -26,7 +27,7 @@
                             <div class="col-6">
                                 <strong>Status:</strong> <span t-field="doc.state"/><br/>
                                 <strong>Cost Basis:</strong> <span t-field="doc.cost_basis"/><br/>
-                                <strong>Margin:</strong> <span t-esc="'{:g}%'.format(doc.margin_pct)"/>
+                                <strong>Markup on cost:</strong> <span t-out="doc.margin_pct" t-options="{'widget': 'float', 'precision': 0 if doc.margin_pct == int(doc.margin_pct) else 2}"/>%
                             </div>
                         </div>
                         <t t-foreach="doc.option_ids" t-as="option">
@@ -50,12 +51,15 @@
                                 <tbody>
                                     <tr t-foreach="option.line_ids" t-as="line">
                                         <td><span t-field="line.section"/></td>
-                                        <td><span t-field="line.name"/></td>
+                                        <td><span t-field="line.description"/></td>
                                         <td class="text-end">
-                                            <span t-esc="'{:g}'.format(line.quantity)"/>
-                                            <span t-field="line.uom_label"/>
+                                            <span t-out="line.quantity" t-options="{'widget': 'float', 'precision': 0 if line.quantity == int(line.quantity) else 2}"/>
+                                            <span t-field="line.uom_display"/>
                                         </td>
-                                        <td class="text-end"><span t-esc="'{:,.0f}'.format(line.rate)"/></td>
+                                        <td class="text-end">
+                                            <span t-out="line.rate" t-options="{'widget': 'float', 'precision': 0 if line.rate == int(line.rate) else 2}"/>
+                                            <div class="text-muted small" t-field="line.rate_source_display"/>
+                                        </td>
                                         <td class="text-end"><span t-field="line.amount"
                                             t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
                                     </tr>
@@ -67,7 +71,7 @@
                                             t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></th>
                                     </tr>
                                     <tr>
-                                        <th colspan="4" class="text-end">Selling Price (<span t-esc="'{:g}%'.format(option.margin_pct)"/> margin)</th>
+                                        <th colspan="4" class="text-end">Selling Price (<span t-out="option.margin_pct" t-options="{'widget': 'float', 'precision': 0 if option.margin_pct == int(option.margin_pct) else 2}"/>% markup, <span t-out="option.margin_on_price_pct" t-options="{'widget': 'float', 'precision': 1}"/>% margin on price)</th>
                                         <th class="text-end"><span t-field="option.price_total"
                                             t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></th>
                                     </tr>
@@ -88,12 +92,42 @@
     <template id="report_saleorder_printing_options"
               inherit_id="sale.report_saleorder_document">
         <xpath expr="//div[@id='total']" position="after">
-            <t t-set="printing_estimates"
-               t-value="doc.order_line.printing_estimate_id.filtered(lambda e: e.state == 'approved')"/>
-            <div t-if="printing_estimates" class="mt-4">
+            <!-- sudo: whoever may print the order prints the whole offer; only
+                 quantities and selling prices are shown. A superseded version
+                 is the offer the customer still holds until the new version
+                 updates the quotation. With a single quantity there is
+                 nothing to compare. -->
+            <t t-set="printing_lines"
+               t-value="doc.order_line.sudo().filtered(lambda l: l.printing_estimate_id.state in ('approved', 'superseded') and len(set(l.printing_estimate_id.option_ids.mapped('quantity'))) &gt; 1)"/>
+            <!-- Lines that still sell the quantity of their option. After a
+                 change by hand no row of the table is what is quoted. -->
+            <t t-set="printing_quoted_lines"
+               t-value="printing_lines.filtered(lambda l: l.product_uom_qty == l.printing_estimate_option_id.quantity and l.product_uom_id == l.product_id.uom_id)"/>
+            <div t-if="printing_lines" class="mt-4" name="printing_quantity_options">
                 <h4>Quantity Options</h4>
-                <p class="text-muted">These quantity alternatives are for your consideration; the order above reflects the selected option.</p>
-                <t t-foreach="printing_estimates" t-as="estimate">
+                <p>
+                    Prices for other quantities of the same product.
+                    <t t-if="printing_quoted_lines">
+                        The quantity marked "Selected" is the one quoted above.
+                    </t>
+                    <t t-if="doc.validity_date and doc.state in ('draft', 'sent')">
+                        These prices are valid until
+                        <strong t-field="doc.validity_date"/>.
+                    </t>
+                </p>
+                <t t-foreach="printing_lines" t-as="printing_line">
+                    <t t-set="estimate" t-value="printing_line.printing_estimate_id"/>
+                    <t t-set="chosen" t-value="printing_line.printing_estimate_option_id"/>
+                    <!-- An estimate holds one option per quantity AND machine.
+                         The customer must see one price per quantity: the
+                         chosen option, else the lowest price. -->
+                    <t t-set="ranked"
+                       t-value="estimate.option_ids.sorted(lambda o: (o.quantity, o != chosen, o.price_total))"/>
+                    <t t-set="offered"
+                       t-value="[option for index, option in enumerate(ranked) if index == 0 or ranked[index - 1].quantity != option.quantity]"/>
+                    <!-- Several products on one quotation: say which table is
+                         whose -->
+                    <strong t-if="len(printing_lines) &gt; 1" t-field="estimate.spec_id.title"/>
                     <table class="table table-sm">
                         <thead>
                             <tr>
@@ -104,23 +138,41 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr t-foreach="estimate.option_ids" t-as="option">
+                            <tr t-foreach="offered" t-as="option">
+                                <t t-set="is_quoted"
+                                   t-value="option == chosen and printing_line in printing_quoted_lines"/>
+                                <!-- The quoted row repeats the order line, with
+                                     its discount or agreed price; the others are
+                                     brought to the currency of the order. -->
+                                <t t-set="tax_included"
+                                   t-value="bool(printing_line.tax_ids.filtered('price_include'))"/>
+                                <t t-if="is_quoted">
+                                    <t t-set="offer_unit" t-value="printing_line.price_reduce_taxinc if tax_included else printing_line.price_reduce_taxexcl"/>
+                                    <t t-set="offer_total" t-value="printing_line.price_total if tax_included else printing_line.price_subtotal"/>
+                                </t>
+                                <t t-else="">
+                                    <t t-set="offer_unit" t-value="option._sale_line_amounts(doc.currency_id)['price_unit']"/>
+                                    <t t-set="offer_total" t-value="offer_unit * option.quantity"/>
+                                </t>
                                 <td>
-                                    Option <span t-esc="option_index + 1"/>
+                                    Option <span t-out="option_index + 1"/>
                                     <!-- wkhtmltopdf drops badge backgrounds in print;
                                          a bordered dark-text pill stays visible. -->
-                                    <span t-if="option.is_selected"
+                                    <span t-if="is_quoted"
                                           style="border: 1px solid #212529; border-radius: 4px; padding: 0 6px; font-weight: 600;">Selected</span>
                                 </td>
-                                <td class="text-end"><span t-esc="'{:,.0f}'.format(option.quantity)"/></td>
-                                <td class="text-end"><span t-field="option.price_unit"
-                                    t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
-                                <td class="text-end"><span t-field="option.price_total"
-                                    t-options='{"widget": "monetary", "display_currency": option.currency_id}'/></td>
+                                <td class="text-end"><span t-out="option.quantity" t-options='{"widget": "integer"}'/></td>
+                                <td class="text-end"><span t-out="offer_unit"
+                                    t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                <td class="text-end"><span t-out="offer_total"
+                                    t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
                             </tr>
                         </tbody>
                     </table>
                 </t>
+                <p t-if="doc.order_line.tax_ids and not doc.order_line.tax_ids.filtered('price_include')">
+                    Prices in this table are before tax.
+                </p>
             </div>
         </xpath>
     </template>

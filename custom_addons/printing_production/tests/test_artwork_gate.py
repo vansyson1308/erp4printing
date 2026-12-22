@@ -71,7 +71,7 @@ class TestArtworkGate(PrintingProductionCommon):
             job.with_user(sales).action_revoke_artwork()
 
     def test_operator_completes_job(self):
-        """Operators only read BoMs and estimates; closing the job must
+        """Operators only read BoMs and never estimates; closing the job must
         still archive the snapshot and log the event."""
         _spec, _estimate, _order, job = self._confirmed_job()
         job.action_approve_artwork()

@@ -1,0 +1,13 @@
+// Work-order cards are used with gloves on, on a phone or a shared tablet:
+// buttons get a full finger of height wherever the pointer is a finger.
+.prentiq_touch_actions .btn {
+    min-height: 2.75rem; // 44px
+    font-weight: 600;
+}
+
+@media (pointer: coarse) {
+    .prentiq_touch_actions .btn {
+        min-height: 3.5rem;
+        font-size: 1.1rem;
+    }
+}

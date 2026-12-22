@@ -31,11 +31,80 @@
         </field>
     </record>
 
+    <!-- Paper is chosen by grammage, sheet size and what is in stock; the
+         stock product list shows none of them. -->
+    <record id="printing_material_view_list" model="ir.ui.view">
+        <field name="name">product.template.list.printing.material</field>
+        <field name="model">product.template</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="default_code" optional="hide"/>
+                <field name="material_type"/>
+                <field name="gsm" string="gsm" digits="[16,0]" invisible="not gsm"/>
+                <field name="sheet_width_mm" string="Width (mm)" digits="[16,0]"
+                       invisible="not sheet_width_mm"/>
+                <field name="sheet_height_mm" string="Height (mm)" digits="[16,0]"
+                       invisible="not sheet_height_mm"/>
+                <field name="coating" optional="show"/>
+                <field name="is_storable" column_invisible="1"/>
+                <field name="qty_available" string="In Stock" digits="[16,0]"
+                       invisible="not is_storable"
+                       decoration-danger="qty_available &lt;= 0"/>
+                <field name="virtual_available" string="Forecast" digits="[16,0]"
+                       invisible="not is_storable" optional="show"
+                       decoration-danger="virtual_available &lt; 0"/>
+                <field name="uom_id" string="Unit" optional="show"
+                       groups="uom.group_uom"/>
+                <field name="printing_estimating_rate" optional="show"
+                       groups="printing_core.group_printing_estimator"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="printing_material_view_search" model="ir.ui.view">
+        <field name="name">product.template.search.printing.material</field>
+        <field name="model">product.template</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Materials">
+                <field name="name" string="Material"
+                       filter_domain="['|', ('name', 'ilike', self), ('default_code', 'ilike', self)]"/>
+                <field name="gsm" string="Grammage (gsm)"/>
+                <field name="sheet_width_mm"/>
+                <filter name="sheets" string="Paper and Board"
+                        domain="[('material_type', 'in', ('paper', 'board'))]"/>
+                <filter name="consumables" string="Other Materials"
+                        domain="[('material_type', 'not in', ('paper', 'board'))]"/>
+                <separator/>
+                <filter name="out_of_stock" string="Out Of Stock"
+                        domain="[('is_storable', '=', True), ('qty_available', '&lt;=', 0)]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Material Type" context="{'group_by': 'material_type'}"/>
+                    <filter name="group_gsm" string="Coating" context="{'group_by': 'coating'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_printing_materials" model="ir.actions.act_window">
         <field name="name">Materials</field>
         <field name="res_model">product.template</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="printing_material_view_search"/>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('printing_material_view_list')})]"/>
         <field name="domain">[('is_printing_material', '=', True)]</field>
         <field name="context">{'default_is_printing_material': True, 'default_type': 'consu', 'default_is_storable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first paper</p>
+            <p>Create one product per sheet size and grammage, for example
+               "Couche 150 gsm, 650×920 mm". Estimates use its size to lay out
+               the job and its rate to price it.</p>
+        </field>
     </record>
 </odoo>
