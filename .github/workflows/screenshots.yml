@@ -1,0 +1,107 @@
+name: Screenshots
+
+# Pictures of the real application for every change that can alter a
+# screen, plus two hard checks: no browser console error, and no sideways
+# scrolling on a phone. The pictures are in the run's "screenshots"
+# artifact; the measurements are in the log and on the summary page.
+#
+# Do not make this a required check: it does not run for changes that
+# touch none of the paths below.
+on:
+  workflow_dispatch:
+    inputs:
+      log_pictures:
+        description: "Also print pictures whose name matches this regex into the log"
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "custom_addons/*/views/**"
+      - "custom_addons/*/static/**"
+      - "custom_addons/*/report/**"
+      - "custom_addons/*/controllers/**"
+      - "custom_addons/*/i18n/**"
+      - "custom_addons/printing_production/models/prentiq_overview.py"
+      - "scripts/demo_seed.py"
+      - "scripts/ui_smoke.py"
+      - "scripts/ui_screenshots.py"
+      - ".github/actions/setup-runtime/**"
+      - ".github/workflows/screenshots.yml"
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Real screens, desktop and phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          # Throwaway server inside the runner: no password at all.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      ODOO_DB: ci_demo
+      ODOO_DATA_DIR: ${{ github.workspace }}/.runtime-data
+      LOG_PICTURES: ${{ inputs.log_pictures }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-runtime
+
+      # Own environment: Playwright and the runtime pin different versions
+      # of the same library.
+      - name: Install the browser
+        run: |
+          python -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/browser/bin/playwright" install --with-deps chromium
+
+      - name: Install the addons
+        run: bash docker/entrypoint.sh init
+
+      - name: Capture the empty database
+        run: |
+          "$RUNNER_TEMP/browser/bin/python" scripts/ui_screenshots.py \
+            --stage empty --out screenshots --serve server-empty.log \
+            --log-pictures "$LOG_PICTURES"
+
+      - name: Seed the demo and smoke-test every screen
+        if: ${{ !cancelled() }}
+        run: bash docker/entrypoint.sh bootstrap-demo
+
+      - name: Capture the demo company
+        if: ${{ !cancelled() }}
+        run: |
+          "$RUNNER_TEMP/browser/bin/python" scripts/ui_screenshots.py \
+            --stage demo --out screenshots --serve server-demo.log \
+            --log-pictures "$LOG_PICTURES"
+
+      - name: Server warnings and errors
+        if: ${{ !cancelled() }}
+        run: grep -hE ' (WARNING|ERROR|CRITICAL) ' server-*.log | tail -n 100 || true
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: |
+            screenshots/
+            server-*.log
+          retention-days: 14

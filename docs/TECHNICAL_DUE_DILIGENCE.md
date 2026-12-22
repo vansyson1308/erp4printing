@@ -2,9 +2,10 @@
 
 For technically sophisticated client reviewers. Ten minutes of reading.
 
-**Foundation.** Upstream Odoo 19.0 Community (LGPL-3), vendored intact at
-the repo root. **Zero upstream Python/JS modifications** — verifiable:
-`git diff 446ef988 -- odoo addons` is empty. All product code is three
+**Foundation.** Upstream Odoo 19.0 Community (LGPL-3), fetched unmodified
+at the commit pinned in `runtime.lock` and never committed here. **Zero
+upstream Python/JS modifications** — verifiable: the `Dockerfile` unpacks
+the official archive and patches nothing. All product code is three
 addons under `custom_addons/` using standard extension mechanisms.
 
 **Module boundaries.** `printing_core` (master data + specification
@@ -17,7 +18,7 @@ product Python + views/tests.
 materialize as generated job-specific BoM snapshots feeding the standard
 Manufacturing Order pipeline — selected over BoM-less MOs by a 24/24-green
 runtime spike against both candidates
-(`custom_addons/docs/CP1_MRP_SPIKE_DECISION.md`), retained as a
+(`docs/decisions/CP1_MRP_SPIKE_DECISION.md`), retained as a
 regression suite.
 
 **Determinism & immutability.** The estimator is a side-effect-free
@@ -25,15 +26,14 @@ Python package (golden unit tests, no DB needed). Approved estimates,
 committed options, their cost lines, locked specifications and generated
 BoM snapshots are write-guarded at the ORM layer — enforced identically
 over RPC, and adversarially re-tested (write/unlink/create attacks,
-rate-card mutation, resource archiving; see
-`docs/audit/FINAL_ACCEPTANCE_FINDINGS.md`).
+rate-card mutation, resource archiving).
 
 **Job costing.** Relational-first: the MO owns its actuals (valued raw
 moves, work-order minutes × work-center rates split by semantic process,
 scrap, job-linked vendor bills, posted-invoice revenue in company
 currency). Managerial overhead is a labelled policy allocation; native
 accounting valuation is untouched and deliberately distinct. Demo Job A
-reconciles to the đồng (`docs/audit/JOB_COST_RECONCILIATION.md`).
+reconciles to the đồng.
 
 **Test strategy.** 27 product tests (engine goldens, lifecycle,
 integration incl. backorder propagation and gate authorization) + 24

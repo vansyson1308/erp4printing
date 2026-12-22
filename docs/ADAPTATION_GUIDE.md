@@ -53,7 +53,7 @@ systems) or **New feature** (scope decision).
 13. **Migrate master/open data** *(Import)* — customers, vendors, open
     orders; use Odoo import + `scripts/` patterns.
 14. **Train users** — estimator, production, manager role walk-throughs
-    (roles in [SECURITY.md](SECURITY.md)).
+    (roles in [SECURITY.md](../SECURITY.md)).
 15. **Parallel-run** — estimate real jobs in both systems; compare via
     the estimate breakdown report until tolerances hold.
 16. **Cutover** — freeze legacy quoting, go live, keep the legacy system

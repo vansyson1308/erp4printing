@@ -18,7 +18,7 @@ generates (see `printing_production/models/printing_estimate_option.py`):
    each PO line carrying `printing_job_id` (the relational cost link).
 
 The A-vs-B decision evidence lives in
-[../custom_addons/docs/CP1_MRP_SPIKE_DECISION.md](../custom_addons/docs/CP1_MRP_SPIKE_DECISION.md).
+[decisions/CP1_MRP_SPIKE_DECISION.md](decisions/CP1_MRP_SPIKE_DECISION.md).
 
 ## Snapshot integrity
 

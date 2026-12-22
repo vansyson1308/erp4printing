@@ -1,0 +1,36 @@
+name: Set up pinned runtime
+description: >-
+  Fetch the ERP runtime pinned in runtime.lock into the workspace and
+  install its Python dependencies. PostgreSQL comes from the calling job.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: System build dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          build-essential libpq-dev libxml2-dev libxslt1-dev \
+          libldap2-dev libsasl2-dev libjpeg-dev zlib1g-dev \
+          postgresql-client
+
+    - name: Fetch pinned runtime
+      shell: bash
+      run: bash scripts/fetch_runtime.sh
+
+    - name: Cache pip
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: pip-${{ runner.os }}-${{ hashFiles('runtime.lock') }}
+
+    - name: Python dependencies
+      shell: bash
+      run: |
+        pip install -r requirements.txt
+        pip install libsass lxml_html_clean rl-renderPM==4.0.3

@@ -43,7 +43,9 @@ RUN sha="$(grep '^runtime_commit_sha=' runtime.lock | cut -d= -f2 | tr -d ' \r')
          /tmp/runtime/requirements.txt ./ \
     && rm -rf /tmp/runtime /tmp/runtime.tar.gz
 
-RUN pip install -r requirements.txt && pip install libsass lxml_html_clean
+# rl-renderPM draws barcodes; the runtime lists it for Windows only because
+# Debian ships it inside its reportlab package.
+RUN pip install -r requirements.txt && pip install libsass lxml_html_clean rl-renderPM==4.0.3
 
 # Prentiq product layer.
 COPY custom_addons ./custom_addons

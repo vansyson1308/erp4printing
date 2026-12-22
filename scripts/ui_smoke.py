@@ -7,7 +7,10 @@ report rendering (HTML pass). Run via:
 
     python odoo-bin shell -d <db> --addons-path=addons,custom_addons \
         --no-http < scripts/ui_smoke.py
+
+Exits with status 1 when any check fails, so CI and the demo reset stop.
 """
+import sys
 
 failures = []
 
@@ -28,6 +31,8 @@ ACTIONS = [
     'printing_core.action_printing_product_family',
     'printing_core.action_printing_materials',
     'printing_core.action_printing_workcenters',
+    'printing_core.action_printing_vendors',
+    'printing_estimation.action_printing_rfqs',
     'printing_estimation.action_printing_estimate',
     'printing_production.action_printing_jobs',
     'printing_production.action_printing_workorders',
@@ -64,6 +69,14 @@ def check_menus():
 
 
 check("menu tree contains Printing app", check_menus)
+
+
+def check_overview():
+    data = env['mrp.production'].get_prentiq_overview_data()
+    assert data, "overview returned no data"
+
+
+check("Overview dashboard data", check_overview)
 
 
 def check_report(report_xmlid, records):
@@ -111,3 +124,5 @@ check("job cost summary numbers", check_job_cost_numbers)
 
 print(f"[ui_smoke] {'PASSED' if not failures else 'FAILED'} — "
       f"{len(failures)} failure(s)")
+if failures:
+    sys.exit(1)

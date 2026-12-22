@@ -1,21 +1,54 @@
 name: Integration
 
+# Runs before a merge as well as after it: the engine tests in ci.yml cover
+# the calculations only, everything that touches the ERP is tested here.
+#
+# Documentation-only changes skip the whole workflow. That is done with a
+# trigger filter on purpose, not with an `if:` on the job: GitHub reports a
+# job skipped by `if:` as successful, while a workflow that never started
+# reports nothing. If this check is made required, such a pull request waits
+# visibly instead of showing a green tick for tests that did not run.
+#
+# The filter lists what may be ignored rather than what to test, so a new
+# folder is tested until someone decides otherwise. The Markdown and
+# presentation files below are read by no test.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "presentation/**"
+      - "LICENSE"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "presentation/**"
+      - "LICENSE"
   workflow_dispatch:
+
+# A new push to a pull request makes the running result worthless; on main
+# every merged commit keeps its own result.
+concurrency:
+  group: integration-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   product-tests:
     name: Product test suite (pinned runtime)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_USER: odoo
-          POSTGRES_PASSWORD: odoo
+          # Throwaway server inside the runner: no password at all.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: postgres
         ports:
           - 5432:5432
@@ -24,41 +57,32 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+    env:
+      # Settings of docker/entrypoint.sh, which is used here so that the
+      # script customers run is tested too.
+      DB_HOST: 127.0.0.1
+      ODOO_DATA_DIR: ${{ github.workspace }}/.runtime-data
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: System build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential libpq-dev libxml2-dev libxslt1-dev \
-            libldap2-dev libsasl2-dev libjpeg-dev zlib1g-dev
-
-      - name: Fetch pinned runtime
-        run: bash scripts/fetch_runtime.sh
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-${{ hashFiles('runtime.lock') }}
-
-      - name: Python dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install libsass lxml_html_clean
+      - uses: ./.github/actions/setup-runtime
 
       - name: Run the Prentiq product test suite
+        shell: bash
+        env:
+          ODOO_DB: ci_demo
+          TEST_LOG_LEVEL: warn
         run: |
-          python odoo-bin -d ci_prentiq \
-            --addons-path=addons,custom_addons \
-            --db_host=127.0.0.1 --db_user=odoo --db_password=odoo \
-            --http-interface=127.0.0.1 --http-port=8069 \
-            -i printing_core,printing_estimation,printing_production \
-            --test-enable \
-            --test-tags=/printing_core,/printing_estimation,/printing_production \
-            --stop-after-init --log-level=warn
+          bash docker/entrypoint.sh test 2>&1 | tee "$RUNNER_TEMP/test.log"
+          # The runtime also succeeds when it finds no test at all.
+          if ! grep -qE '0 failed, 0 error\(s\) of [1-9][0-9]* tests' \
+              "$RUNNER_TEMP/test.log"; then
+            echo "::error::no test result found in the log"; exit 1
+          fi
+
+      # The tests roll back, so the same database takes the demo company
+      # without a second installation.
+      - name: Seed the demo and smoke-test every screen
+        env:
+          ODOO_DB: ci_demo_test
+        run: bash docker/entrypoint.sh bootstrap-demo

@@ -26,6 +26,8 @@ shared environment**).
 Other container modes:
 
 ```bash
+docker compose run --rm app init        # install without any demo data
+docker compose run --rm app upgrade     # apply a new product version
 docker compose run --rm app test        # full product test suite
 docker compose run --rm app shell       # odoo shell on the demo DB
 # Deterministic demo reset (drop + re-seed + smoke), then restart:
@@ -61,11 +63,15 @@ only supported presentation environment.
 ## C. Verifying an installation
 
 ```bash
+# Without Docker, runtime or database (seconds):
+python3 scripts/check_repo.py
+python3 scripts/run_engine_tests.py
+
 # Full product test suite in the container (fresh test DB):
 docker compose run --rm app test
 
 # Headless UI smoke on the demo DB:
-docker compose run --rm app shell < scripts/ui_smoke.py
+docker compose run --rm -T app shell < scripts/ui_smoke.py
 
 # Demo environment health (HTTP + PDF engine + real quotation PDF):
 bash scripts/demo_healthcheck.sh
