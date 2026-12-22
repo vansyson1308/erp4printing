@@ -147,9 +147,11 @@ class TestVietnamese(PrintingProductionCommon):
             ' '.join(estimate.message_ids.mapped('body')))
         # Decimal comma, on screen and on paper.
         self.assertRegex(job.with_env(self.vi).cost_variance_label,
-                         r'^Tiết kiệm — thấp hơn kế hoạch \d+,\d%$')
+                         r'^Chưa hoàn thành — chi phí đến nay thấp hơn '
+                         r'kế hoạch \d+,\d%$')
         self.assertRegex(job.cost_variance_label,
-                         r'^Favorable — \d+\.\d% under plan$')
+                         r'^Not completed — costs so far are \d+\.\d% under '
+                         r'plan$')
 
     def test_machines_are_named_in_the_readers_language(self):
         self.p_print.with_env(self.vi).name = 'In thử'

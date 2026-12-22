@@ -104,6 +104,125 @@ class TestJobCostSources(PrintingProductionCommon):
         self.assertEqual(job.actual_waste_cost, 0.0)
         self.assertAlmostEqual(job.actual_total_cost, before, delta=1)
 
+    def test_plan_in_another_currency(self):
+        """Actual costs are in company currency, so the plan has to be."""
+        Production = self.env['mrp.production']
+        in_hand, in_hand_margin = Production._overview_in_hand()
+        _spec, estimate, order = self._quotation(currency=self.foreign)
+        order.action_confirm()
+        job = self._live_job(estimate)
+        option = estimate.committed_option_id
+        self.assertEqual(option.currency_id, self.foreign)
+        self.assertGreater(option.planned_cost, 0)
+        # 2 PQF are worth 1 in company currency.
+        self.assertAlmostEqual(
+            job.planned_total_cost, option.planned_cost / 2, delta=1)
+        self.assertAlmostEqual(
+            job.planned_revenue, option.price_total / 2, delta=1)
+        self.assertAlmostEqual(
+            sum(row['planned'] for row in job.get_job_cost_rows()),
+            option.planned_cost / 2, delta=2)
+        after, after_margin = Production._overview_in_hand()
+        self.assertAlmostEqual(
+            after - in_hand, option.price_total / 2, delta=1)
+        self.assertAlmostEqual(
+            after_margin - in_hand_margin, option.margin_amount / 2, delta=1)
+        # At the rate of the order date: the plan does not move afterwards.
+        order.date_order = '2019-06-01 08:00:00'
+        self.foreign.rate_ids = [Command.create(
+            {'name': '2020-01-01', 'rate': 4.0})]
+        self.env.invalidate_all()
+        self.assertAlmostEqual(
+            job.planned_total_cost, option.planned_cost / 2, delta=1)
+
+    def test_credited_job_is_not_invoiced(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        self.assertFalse(job.job_is_invoiced)
+        invoice = order._create_invoices()
+        self.assertFalse(job.job_is_invoiced, "still a draft")
+        invoice.action_post()
+        self.assertTrue(job.job_is_invoiced)
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.action_post()
+        self.assertAlmostEqual(job.actual_revenue, 0.0, places=2)
+        self.assertFalse(job.job_is_invoiced)
+
+    def test_credit_at_another_rate_leaves_nothing(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        invoice = order._create_invoices()
+        invoice.currency_id = self.foreign
+        invoice.action_post()
+        self.assertTrue(job.job_is_invoiced)
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.invoice_currency_rate = invoice.invoice_currency_rate * 2
+        refund.action_post()
+        lines = job.sale_line_id.invoice_lines
+        self.assertEqual(len(lines), 2)
+        self.assertGreater(
+            abs(sum(lines.mapped('balance'))), 1, "residue of the rate")
+        self.assertFalse(job.job_is_invoiced)
+        self.assertEqual(job.actual_revenue, 0.0)
+
+    def test_price_credit_keeps_the_job_invoiced(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        invoice = order._create_invoices()
+        invoice.action_post()
+        revenue = job.actual_revenue
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.invoice_line_ids.price_unit /= 2
+        refund.action_post()
+        self.assertTrue(job.job_is_invoiced)
+        self.assertAlmostEqual(job.actual_revenue, revenue / 2, delta=1)
+
+    def test_credited_copies_are_not_invoiced(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        invoice = order._create_invoices()
+        invoice.action_post()
+        refund = invoice._reverse_moves(
+            [{'invoice_date': fields.Date.today()}])
+        refund.invoice_line_ids.quantity = 3000
+        refund.action_post()
+        self.assertFalse(job.job_is_invoiced)
+        self.assertAlmostEqual(
+            job.actual_revenue, job.sale_line_id.price_subtotal * 0.4,
+            delta=1)
+
+    def test_partly_invoiced_job_has_no_result_yet(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        invoice = order._create_invoices()
+        invoice.invoice_line_ids.quantity = 2000
+        invoice.action_post()
+        self.assertAlmostEqual(
+            job.actual_revenue, job.sale_line_id.price_subtotal * 0.4,
+            delta=1)
+        self.assertFalse(job.job_is_invoiced)
+
+    def test_short_delivery_is_invoiced_in_full(self):
+        """5,000 made, 4,950 delivered and invoiced, nothing to follow."""
+        _spec, _estimate, order, job = self._confirmed_job()
+        job.action_approve_artwork()
+        job.action_assign()
+        job.qty_producing = job.product_qty
+        job.move_raw_ids.picked = True
+        job.button_mark_done()
+        delivery = order.picking_ids.filtered(
+            lambda p: p.picking_type_code == 'outgoing')
+        delivery.action_assign()
+        delivery.move_ids.quantity = 4950
+        delivery.move_ids.picked = True
+        delivery.with_context(
+            skip_backorder=True, picking_ids_not_to_backorder=delivery.ids
+        ).button_validate()
+        self.assertEqual(delivery.state, 'done')
+        self.assertEqual(job.sale_line_id.qty_delivered, 4950)
+        invoice = order._create_invoices()
+        invoice.invoice_line_ids.quantity = 4950
+        invoice.action_post()
+        self.assertTrue(job.job_is_invoiced)
+
     def test_down_payment_is_revenue_until_deducted(self):
         _spec, _estimate, order, job = self._confirmed_job()
         price = job.sale_line_id.price_subtotal
@@ -119,8 +238,10 @@ class TestJobCostSources(PrintingProductionCommon):
         self.assertEqual(job.actual_revenue, 0.0, "still a draft")
         deposit.action_post()
         self.assertAlmostEqual(job.actual_revenue, price * 0.3, delta=1)
+        self.assertFalse(job.job_is_invoiced)
         self.assertEqual(job.job_invoice_ids, deposit)
         final = order._create_invoices(final=True)
         final.action_post()
         self.assertAlmostEqual(job.actual_revenue, price, delta=1)
+        self.assertTrue(job.job_is_invoiced)
         self.assertEqual(job.job_invoice_ids, deposit + final)

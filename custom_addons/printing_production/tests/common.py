@@ -84,7 +84,8 @@ class PrintingProductionCommon(TransactionCase):
         """Hook: environment the whole shop is set up in."""
         return cls.env
 
-    def _quotation(self, quantity=5000, with_foil=False, others=()):
+    def _quotation(self, quantity=5000, with_foil=False, others=(),
+                   currency=None):
         finishing = [Command.create({'process_id': self.p_cut.id})]
         if with_foil:
             finishing.append(Command.create({'process_id': self.p_foil.id}))
@@ -100,7 +101,9 @@ class PrintingProductionCommon(TransactionCase):
             'quantity_ids': [Command.create({'quantity': value})
                              for value in (quantity, *others)],
         })
-        estimate = self.env['printing.estimate'].create({'spec_id': spec.id})
+        estimate = self.env['printing.estimate'].create({
+            'spec_id': spec.id,
+            **({'currency_id': currency.id} if currency else {})})
         estimate.action_compute()
         estimate.action_approve()
         estimate.selected_option_id.action_select()
@@ -128,6 +131,16 @@ class PrintingProductionCommon(TransactionCase):
         wizard = Form.from_action(self.env, job.button_mark_done()).save()
         wizard.action_backorder()
         return job.production_group_id.production_ids - job
+
+    def _close_short(self, job, quantity):
+        """Complete `quantity` and give up the rest without a backorder."""
+        job.action_approve_artwork()
+        job.action_assign()
+        job.qty_producing = quantity
+        job.move_raw_ids.picked = True
+        self.env.flush_all()
+        wizard = Form.from_action(self.env, job.button_mark_done()).save()
+        wizard.action_close_mo()
 
     def _user(self, login, *groups):
         return self.env['res.users'].create({

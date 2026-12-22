@@ -66,8 +66,11 @@
                                     <td>Margin</td>
                                     <td class="text-end"><span t-field="doc.planned_margin"
                                         t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
-                                    <td class="text-end"><span t-field="doc.actual_margin"
-                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                    <!-- Before the invoice there is no result, not a loss -->
+                                    <td class="text-end"><span t-if="doc.job_is_invoiced"
+                                        t-field="doc.actual_margin"
+                                        t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        <t t-else="">–</t></td>
                                     <td class="text-end"/>
                                 </tr>
                             </tfoot>

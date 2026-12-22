@@ -1,6 +1,24 @@
 # Changelog
 
-## v0.2.0 — unreleased
+## v0.2.0 — 2026-12-22
+
+### Screens
+
+- New Overview: late, due and waiting jobs first, then money, a job board
+  sorted by due date and, on an empty system, five steps to the first job.
+- Work orders, jobs, estimates and quotations are readable on a phone.
+- One-page A4 job ticket with barcode, QR code and a sign-off column for each
+  operation.
+- The Overview no longer returns quotes and margins to users without a
+  printing role; before, any signed-in user could ask for them.
+
+### Running it
+
+- Every pull request runs the full suite on the real runtime and photographs
+  the screens of each demo persona.
+- The database manager is closed and the master password has no default.
+  Backup and restore scripts, a health check, and a demo reset that refuses
+  a database with real users.
 
 ### Estimation
 
@@ -20,7 +38,30 @@
   did not exist when it was approved.
 - A quotation in a currency without an exchange rate is refused instead of
   being converted 1:1.
-- Salespeople without a printing role can commit a printing quotation.
+- Salespeople without a printing role can commit a printing quotation, and
+  confirming the order creates its print job.
+- The portal tells the customer that a blocked quotation is being revised;
+  before, the Sign, Pay and Reject buttons were just gone.
+
+### Production and job cost
+
+- A completed job with only a down payment or a part of it invoiced is no
+  longer reported as a loss. Its margin counts once all its copies are on
+  posted invoices. Partial invoices belong to the completed parts first.
+- An invoice in a foreign currency that was credited in full counts as
+  credited, also when the exchange rate has changed since.
+- The plan of a job estimated in another currency is shown in company
+  currency, at the rate of the order date, like the actual cost.
+- When a partly completed order is cancelled and confirmed again, a job for
+  the cancelled rest is created. Copies that production closed short on
+  purpose are not made again.
+- Vendor work already received or billed for a cancelled job is requested
+  again, and so is what a reduced vendor order no longer covers. The open
+  rest of an order is reused and names the new job.
+- Estimators, salespeople and managers without manufacturing rights can open
+  the print jobs. The Print Job form shows them a read-only summary: status,
+  progress, due date, artwork, order and, for estimators, the job cost. They
+  get no additional access rights.
 
 ### Vietnamese
 

@@ -44,6 +44,8 @@ class MrpProduction(models.Model):
 
     job_title = fields.Char(
         related='printing_spec_id.title', string='Job Title')
+    job_order_name = fields.Char(
+        related='sale_line_id.order_id.name', string='Job Order')
     job_status_label = fields.Char(
         compute='_compute_job_status_label', string='Job Status')
     job_quantity_display = fields.Char(
@@ -85,12 +87,7 @@ class MrpProduction(models.Model):
                 lambda p: p.state != 'cancel')
             if parts and (job._origin or job) not in parts:
                 continue  # cancelled part; the others carry the job
-            covered = sum(
-                part.product_uom_id._compute_quantity(
-                    part.qty_produced, part.product_id.uom_id)
-                if part.state == 'done' else part.product_uom_qty
-                for part in parts)
-            short = option.quantity - covered
+            short = option._get_uncovered_quantity()
             if job.product_id.uom_id.compare(short, 0.0) > 0:
                 production.job_short_quantity = short
                 production.job_short_note = self.env._(
@@ -135,10 +132,11 @@ class MrpProduction(models.Model):
 
     outsource_po_line_ids = fields.One2many(
         'purchase.order.line', 'printing_job_id')
+    # compute_sudo: people open jobs without rights on the documents behind
+    # them (estimators on purchase orders, operators on invoices). Counting
+    # or assigning those records as them refused the whole form.
     outsource_po_count = fields.Integer(
-        compute='_compute_outsource_po_count')
-    # compute_sudo: operators open jobs without rights on deliveries and
-    # invoices; assigning those records as them refused the whole form.
+        compute='_compute_outsource_po_count', compute_sudo=True)
     job_delivery_ids = fields.Many2many(
         'stock.picking', compute='_compute_job_document_counts',
         compute_sudo=True)
@@ -222,6 +220,12 @@ class MrpProduction(models.Model):
     actual_revenue = fields.Monetary(
         compute='_compute_job_costs', groups=JOB_COST_GROUPS,
         string='Revenue (posted invoices)')
+    job_is_invoiced = fields.Boolean(
+        compute='_compute_job_costs', groups=JOB_COST_GROUPS,
+        string='Job Invoiced',
+        help="All copies of the job are on posted customer invoices. A down "
+             "payment, or an invoice for a part of them, is revenue, but no "
+             "result can be read from it yet.")
     planned_margin = fields.Monetary(
         compute='_compute_job_costs', groups=JOB_COST_GROUPS)
     actual_margin = fields.Monetary(
@@ -253,6 +257,40 @@ class MrpProduction(models.Model):
         for production in self:
             production.outsource_po_count = len(
                 production.outsource_po_line_ids.order_id)
+
+    # ------------------------------------------------------------------
+    # Which form opens a print job
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _get_printing_job_view_id(self, view_id):
+        """The Print Job form is built on the manufacturing form, which reads
+        capacities, transfers, lots... Whoever has no manufacturing rights
+        gets the read-only summary instead, wherever a job is opened."""
+        ref = self.env['ir.model.data']._xmlid_to_res_id
+        if (view_id
+                and view_id == ref('printing_production.printing_job_form')
+                and not self.env.user.has_group('mrp.group_mrp_user')):
+            return (ref('printing_production.printing_job_form_summary')
+                    or view_id)
+        return view_id
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        return super()._get_view(
+            self._get_printing_job_view_id(view_id), view_type, **options)
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        # The cache is shared by all users: key on the view really served.
+        return super()._get_view_cache_key(
+            self._get_printing_job_view_id(view_id), view_type, **options)
+
+    def _compute_sale_order_count(self):
+        # sudo: salespeople limited to their own orders open the jobs of
+        # others too; upstream reads the order of the job as them.
+        return super(
+            MrpProduction, self.sudo())._compute_sale_order_count()
 
     # ------------------------------------------------------------------
     # Gates
@@ -497,6 +535,22 @@ class MrpProduction(models.Model):
     # Job cost summary
     # ------------------------------------------------------------------
 
+    def _get_job_quantity(self):
+        """Copies this part made or is going to make, in the product's unit."""
+        self.ensure_one()
+        if self.state == 'done':
+            return self.product_uom_id._compute_quantity(
+                self.qty_produced, self.product_id.uom_id)
+        return self.product_uom_qty
+
+    def _get_live_job_parts(self):
+        """The MOs that carry the job: without the cancelled ones, if any
+        other is left. Empty when not generated from an estimate."""
+        self.ensure_one()
+        parts = (self._origin or self).printing_estimate_option_id \
+            .printing_job_ids
+        return parts.filtered(lambda p: p.state != 'cancel') or parts
+
     def _get_job_share(self):
         """Part of the committed job this MO stands for (0.0 to 1.0).
 
@@ -508,8 +562,7 @@ class MrpProduction(models.Model):
         """
         self.ensure_one()
         job = self._origin or self
-        siblings = job.printing_estimate_option_id.printing_job_ids
-        siblings = siblings.filtered(lambda p: p.state != 'cancel') or siblings
+        siblings = self._get_live_job_parts()
         if not siblings:
             return 1.0  # not generated from an estimate
         if job not in siblings:
@@ -519,9 +572,12 @@ class MrpProduction(models.Model):
 
     @api.depends(
         'printing_estimate_option_id.line_ids.amount',
+        'printing_estimate_option_id.currency_id',
+        'company_id.currency_id', 'sale_line_id.order_id.date_order',
         'printing_estimate_option_id.printing_job_ids.product_uom_qty',
+        'printing_estimate_option_id.printing_job_ids.qty_produced',
         'printing_estimate_option_id.printing_job_ids.state',
-        'move_raw_ids.value', 'move_raw_ids.state',
+        'state', 'move_raw_ids.value', 'move_raw_ids.state',
         'workorder_ids.duration', 'workorder_ids.costs_hour',
         'workorder_ids.workcenter_id.costs_hour',
         'scrap_ids.state', 'scrap_ids.move_ids.value',
@@ -541,6 +597,9 @@ class MrpProduction(models.Model):
         '.outsource_po_line_ids.invoice_lines.quantity',
         'sale_line_id.invoice_lines.parent_state',
         'sale_line_id.invoice_lines.balance',
+        'sale_line_id.invoice_lines.amount_currency',
+        'sale_line_id.invoice_lines.quantity',
+        'sale_line_id.qty_delivered', 'sale_line_id.move_ids.state',
         'sale_line_id.price_subtotal',
         'sale_line_id.order_id.amount_untaxed',
         'sale_line_id.order_id.order_line.is_downpayment',
@@ -558,6 +617,7 @@ class MrpProduction(models.Model):
             actual = privileged._actual_cost_by_bucket()
             option = privileged.printing_estimate_option_id
             share = privileged._get_job_share()
+            rate = privileged._get_planned_currency_rate()
             overhead_pct = (option.estimate_id.overhead_pct
                             if option else 0.0)
             actual_subtotal = (actual['material'] + actual['machine']
@@ -571,9 +631,9 @@ class MrpProduction(models.Model):
             production.planned_outsource_cost = planned['outsource']
             production.planned_overhead_cost = planned['overhead']
             production.planned_total_cost = (
-                option.planned_cost * share if option else 0.0)
+                option.planned_cost * share * rate if option else 0.0)
             production.planned_revenue = (
-                option.price_total * share if option else 0.0)
+                option.price_total * share * rate if option else 0.0)
             production.actual_material_cost = actual['material']
             production.actual_machine_cost = actual['machine']
             production.actual_finishing_cost = actual['finishing']
@@ -582,6 +642,7 @@ class MrpProduction(models.Model):
             production.actual_overhead_cost = actual_overhead
             production.actual_total_cost = actual_subtotal + actual_overhead
             production.actual_revenue = actual['revenue']
+            production.job_is_invoiced = privileged._is_job_invoiced()
             production.planned_margin = (
                 production.planned_revenue - production.planned_total_cost)
             production.actual_margin = (
@@ -611,6 +672,11 @@ class MrpProduction(models.Model):
                     if production.cost_variance > 0 else
                     self.env._("Short quantity — %(short)s; cost is "
                                "%(pct)s%% under the full plan", **values))
+            elif production.cost_variance < 0 and production.state != 'done':
+                # Costs are still to come: nothing is saved yet.
+                production.cost_variance_label = self.env._(
+                    "Not completed — costs so far are %(pct)s%% under plan",
+                    pct=variance_pct)
             elif production.cost_variance < 0:
                 production.cost_variance_label = self.env._(
                     "Favorable — %(pct)s%% under plan", pct=variance_pct)
@@ -619,8 +685,10 @@ class MrpProduction(models.Model):
                     "Unfavorable — %(pct)s%% over plan", pct=variance_pct)
             else:
                 production.cost_variance_label = self.env._("On plan")
-            production.variance_driver = production._variance_driver(
-                planned, actual)
+            production.variance_driver = (
+                production._variance_driver(planned, actual)
+                if production.state == 'done' or production.cost_variance > 0
+                else '')
 
     def _variance_driver(self, planned, actual):
         """Category with the largest |actual − planned| gap (presentation)."""
@@ -638,7 +706,7 @@ class MrpProduction(models.Model):
             return ''
         return labels[driver]
 
-    @api.depends('planned_total_cost', 'job_short_quantity')
+    @api.depends('planned_total_cost', 'job_short_quantity', 'state')
     @api.depends_context('lang')
     def _compute_job_cost_table_html(self):
         from markupsafe import Markup, escape
@@ -648,8 +716,10 @@ class MrpProduction(models.Model):
             currency = production.currency_id or self.env.company.currency_id
             money = lambda v: format_amount(self.env, v, currency)  # noqa: E731
             rows = production.get_job_cost_rows()
-            # Spending less because less was printed is not a success.
-            saving = '' if production.job_short_quantity else 'text-success'
+            # Spending less because less was printed, or because the job is
+            # still running, is not a success.
+            saving = ('text-success' if production.state == 'done'
+                      and not production.job_short_quantity else '')
             body = Markup('').join(
                 Markup('<tr><td>%(name)s</td>'
                        '<td class="text-end">%(planned)s</td>'
@@ -695,11 +765,116 @@ class MrpProduction(models.Model):
                     'additional recorded scrap only (no double counting).'),
             }
 
+    def _get_planned_currency_rate(self):
+        """Factor from the currency of the estimate to the company currency,
+        in which the actual costs and the revenue are booked.
+
+        At the rate of the order date: that day the commitment was made, and
+        a plan that moved with the daily rate could not be compared with.
+        """
+        self.ensure_one()
+        currency = self.printing_estimate_option_id.currency_id
+        company = self.company_id
+        if not currency or currency == company.currency_id:
+            return 1.0
+        ordered = (self.sale_line_id.order_id.date_order
+                   or self.create_date or fields.Datetime.now())
+        return currency._get_conversion_rate(
+            currency, company.currency_id, company, ordered.date())
+
+    def _get_job_invoice_lines(self):
+        """Posted customer invoice and credit note lines of the job, without
+        the invoices that were credited in full again."""
+        self.ensure_one()
+        posted = self.sale_line_id.invoice_lines.filtered(
+            lambda l: l.parent_state == 'posted'
+            and l.move_id.move_type in ('out_invoice', 'out_refund'))
+
+        def is_credited(lines):
+            # In the currency of the invoice: at another rate the credit
+            # note leaves a residue in company currency.
+            return ('out_refund' in lines.move_id.mapped('move_type')
+                    and lines.currency_id[:1].is_zero(
+                        sum(lines.mapped('amount_currency'))))
+
+        standing = posted.browse()
+        for lines in posted.grouped(
+                lambda l: l.move_id.reversed_entry_id or l.move_id).values():
+            if not is_credited(lines):
+                standing |= lines
+        # A credit note made by hand does not name its invoice.
+        return posted.browse() if is_credited(standing) else standing
+
+    def _get_invoiced_copies(self):
+        """Copies on the standing invoices, in the unit of the product.
+
+        A credit note at the invoiced price takes copies back, e.g. to invoice
+        them again corrected. Any other one is a discount: it lowers the
+        amount, not the number of invoiced copies.
+        """
+        self.ensure_one()
+        uom = self.product_id.uom_id
+        lines = [
+            (line.move_id.move_type, line.currency_id, abs(line.amount_currency),
+             line.product_uom_id._compute_quantity(line.quantity, uom))
+            for line in self._get_job_invoice_lines() if line.quantity]
+        invoices = [line for line in lines if line[0] == 'out_invoice']
+        copies = sum(quantity for _type, _cur, _amount, quantity in invoices)
+        for move_type, currency, credit, quantity in lines:
+            if move_type == 'out_refund' and any(
+                    invoiced_in == currency and abs(
+                        credit - amount / invoiced * quantity)
+                    <= currency.rounding
+                    for _type, invoiced_in, amount, invoiced in invoices):
+                copies -= quantity
+        return max(copies, 0.0)
+
+    def _get_revenue_share(self):
+        """(part of the invoiced revenue that belongs to this MO, whether its
+        copies are invoiced so that a result can be read).
+
+        Once the whole job is invoiced, revenue is shared like the cost.
+        Before that, the invoiced copies are those of the completed parts,
+        oldest first: spread over parts still to be made, 40% of the price
+        would become 16% next to 40% of the cost.
+        """
+        self.ensure_one()
+        uom = self.product_id.uom_id
+        invoiced = self._get_invoiced_copies()
+        if not invoiced:
+            return self._get_job_share(), False
+        job = self._origin or self
+        parts = self._get_live_job_parts() or job
+        expected = min(sum(part._get_job_quantity() for part in parts),
+                       self.printing_estimate_option_id.quantity)
+        sale_line = self.sale_line_id
+        if sale_line.qty_delivered and all(
+                move.state in ('done', 'cancel')
+                for move in sale_line.move_ids):
+            # A few copies less were delivered and no more will follow.
+            expected = min(expected, sale_line.product_uom_id._compute_quantity(
+                sale_line.qty_delivered, uom))
+        if uom.compare(invoiced, expected) >= 0:
+            return self._get_job_share(), True
+        left = invoiced
+        for part in parts.sorted(lambda p: (p.state != 'done', p.id)):
+            quantity = part._get_job_quantity()
+            covered = min(quantity, left)
+            if part == job:
+                return covered / invoiced, uom.compare(covered, quantity) >= 0
+            left -= covered
+        return 0.0, False  # cancelled part
+
+    def _is_job_invoiced(self):
+        """Whether the copies of this MO, not just a down payment or a part
+        of them, are on posted customer invoices."""
+        return self._get_revenue_share()[1]
+
     def _planned_cost_by_bucket(self):
         self.ensure_one()
         buckets = {'material': 0.0, 'machine': 0.0, 'finishing': 0.0,
                    'outsource': 0.0, 'overhead': 0.0}
-        share = self._get_job_share()
+        share = self._get_job_share() * self._get_planned_currency_rate()
         for line in self.printing_estimate_option_id.line_ids:
             if line.section == 'material':
                 buckets['material'] += line.amount * share
@@ -755,12 +930,10 @@ class MrpProduction(models.Model):
         # Revenue: posted customer invoice/refund lines of the linked sale
         # line, in COMPANY currency (accounting balance; income is credit,
         # hence the sign flip). Costs above are company-currency too.
-        for invoice_line in self.sale_line_id.invoice_lines:
-            if (invoice_line.parent_state == 'posted'
-                    and invoice_line.move_id.move_type in
-                    ('out_invoice', 'out_refund')):
-                buckets['revenue'] -= invoice_line.balance * share
-        buckets['revenue'] += self._get_job_down_payment() * share
+        buckets['revenue'] = (
+            self._get_job_down_payment() * share
+            - sum(self._get_job_invoice_lines().mapped('balance'))
+            * self._get_revenue_share()[0])
         return buckets
 
     def _get_job_down_payment(self):

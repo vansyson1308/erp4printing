@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from odoo import Command, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import formatLang
 
 from odoo.addons.printing_estimation.models.engine_text import engine_text
 
@@ -17,6 +18,9 @@ from .mrp_bom import SNAPSHOT_GENERATOR
 # Estimate line sections that become BoM operations when they carry an
 # internal work center.
 OPERATION_SECTIONS = ('prepress', 'printing', 'finishing', 'packing')
+
+# Vendor orders keep two decimals: a smaller gap is rounding, not missing work.
+QUANTITY_ROUNDING = 0.01
 
 
 class PrintingEstimate(models.Model):
@@ -39,26 +43,65 @@ class PrintingEstimateOption(models.Model):
         help="Every manufacturing order of this commitment: the original, "
              "its backorders, and jobs of earlier cancelled confirmations.")
 
-    def _generate_production_job(self, sale_line):
-        """Create the job BoM snapshot and its Manufacturing Order."""
+    def _get_uncovered_quantity(self):
+        """Ordered copies that no job has produced or is going to."""
         self.ensure_one()
+        return self.quantity - sum(
+            part._get_job_quantity()
+            for part in self.printing_job_ids if part.state != 'cancel')
+
+    def _get_quantity_to_produce(self):
+        """Copies a confirmation of the order has to put into production.
+
+        Closing a job short is a decision of production. Next to completed
+        parts only cancelled copies are made again, and only those of the
+        latest job: it replaced all that was cancelled before it.
+        """
+        self.ensure_one()
+        missing = self._get_uncovered_quantity()
+        jobs = self.printing_job_ids
+        cancelled = jobs.filtered(lambda j: j.state == 'cancel')
+        if cancelled == jobs:
+            return missing
+        latest = jobs.sorted('id')[-1:].job_code
+        return min(missing, sum(cancelled.filtered(
+            lambda j: j.job_code == latest).mapped('product_uom_qty')))
+
+    def _generate_production_job(self, sale_line):
+        """Create the job BoM snapshot and its Manufacturing Order.
+
+        When the order is confirmed again after a part of the job was
+        completed, only the copies of its cancelled rest are produced.
+        """
+        self.ensure_one()
+        # sudo: a consequence of the order, which may be confirmed by
+        # salespeople who cannot read estimates. The acting user stays the
+        # author in the chatter.
         # Everything below (BoM, MO, PO, sequence, warehouse, currency)
         # belongs to the company that sold the job, not to the active one.
-        self = self.with_company(sale_line.company_id)
+        self = self.sudo().with_company(sale_line.company_id)
         if not self.is_committed:
             raise UserError(self.env._(
                 "Only a committed option can generate a production job."))
-        existing = self.env['mrp.production'].sudo().search(
-            [('printing_estimate_option_id', '=', self.id),
-             ('state', '!=', 'cancel')], limit=1)
-        if existing:
-            return existing
+        existing = self.printing_job_ids.filtered(
+            lambda j: j.state != 'cancel')
+        quantity = self._get_quantity_to_produce()
+        if existing and sale_line.product_id.uom_id.compare(
+                quantity, 0.0) <= 0:
+            return existing[:1]
         bom = self._generate_bom_snapshot(sale_line.product_id)
-        job = self._generate_manufacturing_order(sale_line, bom)
+        job = self._generate_manufacturing_order(sale_line, bom, quantity)
         job.message_post(body=self.env._(
             "Production job %(code)s created from confirmed quotation "
             "%(order)s.", code=job.job_code,
             order=sale_line.order_id.name))
+        if existing:
+            job.message_post(body=self.env._(
+                "This job produces the missing %(missing)s of %(ordered)s "
+                "copies; the others come from job %(jobs)s.",
+                missing=formatLang(self.env, quantity, digits=0),
+                ordered=formatLang(self.env, self.quantity, digits=0),
+                jobs=", ".join(dict.fromkeys(existing.mapped('job_code')))))
         self._generate_outsource_purchase_orders(job)
         self.estimate_id._fire_printing_event(
             'printing.job.created', {'job': job.job_code})
@@ -121,12 +164,14 @@ class PrintingEstimateOption(models.Model):
                 or self.env.ref('printing_production.seq_printing_job')
                 .sudo().next_by_id())
 
-    def _generate_manufacturing_order(self, sale_line, bom):
+    def _generate_manufacturing_order(self, sale_line, bom, quantity):
         self.ensure_one()
         spec = self.estimate_id.spec_id
         job = self.env['mrp.production'].sudo().create({
             'product_id': sale_line.product_id.id,
-            'product_qty': self.quantity,
+            # Less than the snapshot for the rest of a job: materials and
+            # machine time follow, as for a backorder.
+            'product_qty': quantity,
             'bom_id': bom.id,
             'origin': sale_line.order_id.name,
             'is_printing_job': True,
@@ -145,29 +190,69 @@ class PrintingEstimateOption(models.Model):
 
         Cancelling an order leaves confirmed vendor orders standing. When the
         order is confirmed again they serve the new job, otherwise the same
-        work would be bought twice.
+        work would be bought twice. What was already delivered or billed went
+        into the cancelled job: that much has to be ordered again. The request
+        of a completed part normally covers the whole order. It stays with
+        that part, and what the part does not need serves the new job.
 
-        :return: the estimate lines that need no new request
+        :return: dict, the quantity still to be requested per estimate line
         """
         # sudo: see _generate_bom_snapshot.
-        previous = (self.sudo().printing_job_ids - job).filtered(
-            lambda j: j.state == 'cancel')
+        siblings = self.sudo().printing_job_ids - job
+        live = siblings.filtered(lambda j: j.state != 'cancel')
         # Purchasing also cancels single lines by setting their quantity to 0.
-        available = previous.outsource_po_line_ids.filtered(
+        standing = siblings.outsource_po_line_ids.filtered(
             lambda l: l.order_id.state != 'cancel' and l.product_qty > 0)
-        reused = available.browse()
-        covered = outsource_lines.browse()
+        kept = standing.filtered(lambda l: l.printing_job_id in live)
+        used = (standing - kept).filtered(
+            lambda l: l._get_open_quantity() < l.product_uom_qty)
+        by_work = standing.grouped(
+            lambda l: (l.order_id.partner_id, l.product_id))
+        spare = {work: sum((lines & kept).mapped('product_uom_qty'))
+                 for work, lines in by_work.items()}
+        share = job.product_qty / self.quantity
+        live_share = (
+            sum(part._get_job_quantity() for part in live) / self.quantity)
+        reused = too_small = standing.browse()
+        missing = {}
         for line in outsource_lines:
             resource = line.resource_id
-            match = (available - reused).filtered(
-                lambda l: l.order_id.partner_id == resource.vendor_id
-                and l.product_id == resource.service_product_id)[:1]
-            if match:
-                reused |= match
-                covered |= line
+            work = (resource.vendor_id, resource.service_product_id)
+            same_work = by_work.get(work, standing.browse())
+            ordered = line.quantity or 1.0
+            # What the completed parts leave, then the cancelled jobs' orders.
+            available = max(spare.get(work, 0.0) - ordered * live_share, 0.0)
+            quantity = ordered * share - available
+            spare[work] = max(-quantity, 0.0)
+            for candidate in same_work - kept - reused:
+                open_quantity = candidate._get_open_quantity()
+                if quantity > QUANTITY_ROUNDING and open_quantity:
+                    reused |= candidate
+                    quantity -= open_quantity
+            if quantity > QUANTITY_ROUNDING:
+                missing[line] = quantity
+                too_small |= same_work & (kept | reused)
+        too_small -= used
+        if too_small:
+            job.message_post(body=self.env._(
+                "Vendor order %(orders)s does not cover all outsourced work "
+                "of this job. The missing quantity is requested on a new "
+                "order.",
+                orders=", ".join(too_small.order_id.mapped('name'))))
+        if used and missing:
+            job.message_post(body=self.env._(
+                "Outsourced work of the cancelled job was already received "
+                "or billed (%(orders)s) and is requested again. Check with "
+                "the vendor what can still be used.",
+                orders=", ".join(used.order_id.mapped('name'))))
         for order in reused.order_id:
             lines = order.order_line & reused
             old_codes = lines.printing_job_id.mapped('job_code')
+            for line in lines:
+                line.name = (line.name or '').replace(
+                    f"[{line.printing_job_id.job_code}]", f"[{job.job_code}]")
+            if order.origin in old_codes:
+                order.origin = job.job_code
             lines.printing_job_id = job
             # The request to cancel this order with the vendor is void.
             order.activity_ids.filtered(lambda a: any(
@@ -181,16 +266,16 @@ class PrintingEstimateOption(models.Model):
             job.message_post(body=self.env._(
                 "Outsourced work already on order is reused: %(orders)s.",
                 orders=", ".join(reused.order_id.mapped('name'))))
-        return covered
+        return missing
 
     def _generate_outsource_purchase_orders(self, job):
         """One draft PO per vendor for outsourced estimate lines."""
         self.ensure_one()
         outsource_lines = self.line_ids.filtered(
             lambda l: l.section == 'outsource' and l.resource_id.vendor_id)
-        outsource_lines -= self._reuse_outsourced_work(job, outsource_lines)
+        missing = self._reuse_outsourced_work(job, outsource_lines)
         by_vendor = defaultdict(lambda: self.env['printing.estimate.line'])
-        for line in outsource_lines:
+        for line in missing:
             by_vendor[line.resource_id.vendor_id] |= line
         # sudo on the empty set too: a union keeps the environment of its left
         # side, and salespeople have no rights on purchase orders.
@@ -204,19 +289,23 @@ class PrintingEstimateOption(models.Model):
                         "Outsourced capability %(resource)s needs a service "
                         "product to generate purchase orders.",
                         resource=line.resource_id.display_name))
-                quantity = line.quantity or 1.0
+                # Less than estimated for the rest of an order.
+                quantity = missing[line]
+                estimated = line.quantity or 1.0
                 # The vendor reads this, and the ticket repeats it: say it in
                 # the vendor's language, without our notes on the price.
                 vendor_env = self.with_context(
                     lang=vendor.lang or self.env.lang).env
-                work = engine_text(
-                    vendor_env, (line.description_data or [None])[0],
-                    line.name)
+                message = (line.description_data or [None])[0]
+                if message and quantity != estimated:
+                    message = {**message, 'params': {
+                        **message['params'], 'quantity': quantity}}
+                work = engine_text(vendor_env, message, line.name)
                 order_lines.append(Command.create({
                     'product_id': product.id,
                     'name': f"[{job.job_code}] {work}",
                     'product_qty': quantity,
-                    'price_unit': line.amount / quantity,
+                    'price_unit': line.amount / estimated,
                     'printing_job_id': job.id,
                 }))
             orders |= orders.create({

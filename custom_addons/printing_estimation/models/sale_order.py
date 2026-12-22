@@ -84,14 +84,26 @@ class SaleOrder(models.Model):
     def _printing_blocked(self):
         return bool(self._printing_confirmation_error())
 
+    def _printing_revision_notice(self):
+        """What the customer reads on the portal in place of the buttons that
+        sign, pay or reject a blocked quotation; False when it is open."""
+        self.ensure_one()
+        if (self.state not in ('draft', 'sent') or self.is_expired
+                or not self._printing_blocked()):
+            return False
+        return self._printing_revision_text()
+
+    def _printing_revision_text(self):
+        # No internal references: a customer reads this.
+        return self.env._(
+            "This quotation is being revised. Please contact us for the "
+            "updated offer.")
+
     def _printing_blocked_message(self):
         """Why the quotation cannot be accepted, worded for the reader."""
         error = self._printing_confirmation_error()
         if error and not self.env.user._is_internal():
-            # A customer accepting online: no internal references.
-            return self.env._(
-                "This quotation is being revised. Please contact us for the "
-                "updated offer.")
+            return self._printing_revision_text()  # accepting online
         return error
 
     def _check_printing_payable(self):

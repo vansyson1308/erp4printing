@@ -301,7 +301,7 @@ class TestPrentiqOverview(TransactionCase):
         data = self._data(self.manager)
         self.assertIn('to_invoice', self._groups(data))
         card = next(c for c in data['jobs'] if c['id'] == job.id)
-        self.assertEqual(card['result'], 'no posted invoice yet')
+        self.assertEqual(card['result'], 'not fully invoiced yet')
         self.assertFalse(card['result_tone'])
 
         waiting = int(self._groups(data)['to_invoice']['count'])
@@ -321,6 +321,43 @@ class TestPrentiqOverview(TransactionCase):
         self.assertIn(format_amount(
             self.env, abs(job.actual_margin), self.env.company.currency_id),
             card['result'])
+
+    def test_07b_down_payment_does_not_make_a_loss(self):
+        """A deposit below the cost, and the final invoice still to come."""
+        job = self._job()
+        order = job.sale_line_id.order_id
+        self.env['sale.advance.payment.inv'].with_context(
+            active_model='sale.order', active_ids=order.ids).create({
+                'advance_payment_method': 'percentage', 'amount': 10.0,
+            }).create_invoices()
+        order.invoice_ids.action_post()
+        job.action_approve_artwork()
+        job.action_assign()
+        job.qty_producing = job.product_qty
+        job.move_raw_ids.picked = True
+        job.button_mark_done()
+        self.assertEqual(job.state, 'done')
+        self.assertGreater(job.actual_revenue, 0)
+        self.assertLess(job.actual_margin, 0)
+
+        Production = self.env['mrp.production']
+        result = Production._overview_month_result(job)
+        self.assertEqual((result['invoiced'], result['margin']), (0, 0))
+        data = self._data(self.manager)
+        card = next(c for c in data['jobs'] if c['id'] == job.id)
+        self.assertEqual(card['result'], 'not fully invoiced yet')
+        self.assertFalse(card.get('result_tone'))
+        groups = self._groups(data)
+        self.assertIn(job, Production.search(
+            groups['to_invoice']['action']['domain']))
+        if 'review' in groups:
+            self.assertNotIn(job, Production.search(
+                groups['review']['action']['domain']))
+
+        order._create_invoices(final=True).action_post()
+        result = Production._overview_month_result(job)
+        self.assertEqual(result['invoiced'], 1)
+        self.assertAlmostEqual(result['margin'], job.actual_margin)
 
     def test_08_foreign_currency_is_converted(self):
         """A quotation in dollars must not be added to dong as is."""
@@ -392,6 +429,13 @@ class TestPrentiqOverview(TransactionCase):
         # Neither the tab nor the printed summary is offered to operators.
         self.assertIn('printing_job_cost', arch(self.estimator))
         self.assertNotIn('printing_job_cost', arch(self.operator))
+        # Whoever runs jobs on the manufacturing screens has the same limits.
+        press = new_test_user(
+            self.env, 'ovw_press',
+            'base.group_user,printing_core.group_printing_production,'
+            'mrp.group_mrp_user')
+        self.assertNotIn('actual_margin', arch(press))
+        self.assertNotIn('printing_job_cost', arch(press))
         report = self.env.ref('printing_production.action_report_job_cost')
 
         def printable(user):
@@ -401,7 +445,7 @@ class TestPrentiqOverview(TransactionCase):
         self.assertIn(report.id, printable(self.estimator))
         self.assertNotIn(report.id, printable(self.operator))
         # Withdrawing an approval is a production decision.
-        self.assertIn('action_revoke_artwork', arch(self.operator))
+        self.assertIn('action_revoke_artwork', arch(press))
         self.assertNotIn('action_revoke_artwork', arch(self.estimator))
         # Every link to a job opens the Print Job form.
         job = self._job()
@@ -649,6 +693,10 @@ class TestOverviewCompanyCurrency(PrintingProductionCommon):
             lambda production: {
                 'material': 100000.0, 'machine': 0.0, 'finishing': 0.0,
                 'outsource': 0.0, 'waste': 50000.0, 'revenue': 900000.0})
+        # The margin counts from the invoice of the job on, not from revenue.
+        self.patch(
+            self.env.registry['mrp.production'], '_is_job_invoiced',
+            lambda production: True)
         job.invalidate_recordset()
         currency = self.main_company.currency_id
 

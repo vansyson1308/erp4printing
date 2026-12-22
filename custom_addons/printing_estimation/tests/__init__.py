@@ -5,3 +5,4 @@ from . import test_engine_release
 from . import test_estimate_flow
 from . import test_estimate_policies
 from . import test_order_guards
+from . import test_portal_quotation
