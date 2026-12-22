@@ -20,8 +20,8 @@ Lan Trần (production manager), Quang Phạm (operator).
 
 ---
 
-**Scene 1 — Management overview.** Prentiq ▸ Overview: jobs grouped by
-status. Prentiq ▸ Job Cost: the completed catalogue with planned vs
+**Scene 1 — Management overview.** Prentiq ▸ Overview: what is late, what is
+due, what waits for whom, and the job board. Prentiq ▸ Job Cost: the completed catalogue with planned vs
 actual margin. Message: *the ERP already runs the whole chain.*
 
 **Scene 2 — Customer RFQ.** Prentiq ▸ RFQs / Opportunities: the Aurora
@@ -52,6 +52,9 @@ spec, committed option; the generated **BoM snapshot** (components incl.
 spoilage allowance, operations with dependencies); for the catalogue —
 the draft **outsourced foil PO**. Message: *commitment generates
 production; nothing is retyped.*
+
+*Jobs lists open on open jobs: remove the "Open" filter to find the
+completed Job A, or open it from the Overview board.*
 
 **Scene 7 — Production.** On Job B (in progress): work orders with the
 dependency chain, expected durations from the estimate, material

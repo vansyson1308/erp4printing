@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Print jobs: search, phone cards. One search box finds a job by what
+         people actually know: its code, title or customer. -->
+    <record id="printing_job_view_search" model="ir.ui.view">
+        <field name="name">mrp.production.search.printing.job</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Print Jobs">
+                <field name="job_code" string="Job, title or customer"
+                       filter_domain="['|', '|', '|', ('job_code', 'ilike', self), ('printing_spec_id.title', 'ilike', self), ('printing_spec_id.partner_id', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="job_partner_id"/>
+                <field name="workorder_ids" string="Machine"
+                       filter_domain="[('workorder_ids.workcenter_id', 'ilike', self)]"/>
+                <field name="origin" string="Order"/>
+                <field name="user_id"/>
+                <filter name="open" string="Open"
+                        domain="[('state', 'in', ('draft', 'confirmed', 'progress', 'to_close'))]"/>
+                <filter name="in_production" string="In Production"
+                        domain="[('state', 'in', ('progress', 'to_close'))]"/>
+                <filter name="completed" string="Completed"
+                        domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="late" string="Late"
+                        domain="[('date_deadline', '&lt;', 'now'), ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close'))]"/>
+                <filter name="due_week" string="Due In 7 Days"
+                        domain="[('date_deadline', '&gt;=', 'now'), ('date_deadline', '&lt;', 'now +7d'), ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close'))]"/>
+                <filter name="no_due_date" string="No Due Date"
+                        domain="[('date_deadline', '=', False), ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close'))]"/>
+                <separator/>
+                <filter name="waiting_artwork" string="Waiting For Artwork"
+                        domain="[('artwork_required', '=', True), ('artwork_approved', '=', False), ('state', 'in', ('draft', 'confirmed', 'progress', 'to_close'))]"/>
+                <filter name="waiting_material" string="Material Missing"
+                        domain="[('reservation_state', '=', 'confirmed'), ('state', 'in', ('confirmed', 'progress'))]"/>
+                <separator/>
+                <filter name="my_jobs" string="My Jobs"
+                        domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="date_deadline" string="Due Date" date="date_deadline"/>
+                <filter name="date_finished" string="Completion Date" date="date_finished"/>
+                <group>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'job_partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_responsible" string="Responsible" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_due" string="Due Date" context="{'group_by': 'date_deadline:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="printing_job_view_kanban" model="ir.ui.view">
+        <field name="name">mrp.production.kanban.printing.job</field>
+        <field name="model">mrp.production</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="0" default_order="date_deadline, id">
+                <field name="state"/>
+                <field name="date_deadline"/>
+                <field name="artwork_required"/>
+                <field name="artwork_approved"/>
+                <field name="job_due_display"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start mb-1">
+                            <field name="job_code" class="fw-bolder fs-5"/>
+                            <field name="job_status_label" widget="badge" class="ms-auto"
+                                   decoration-success="state == 'done'"
+                                   decoration-warning="state in ('progress', 'to_close')"
+                                   decoration-danger="state == 'cancel'"
+                                   decoration-info="state == 'confirmed'"/>
+                        </div>
+                        <field name="job_title" class="fw-bold"/>
+                        <field name="job_partner_id"/>
+                        <div invisible="not artwork_required or artwork_approved or state in ('done', 'cancel')"
+                             class="mt-1 fw-bold">
+                            <i class="fa fa-pause-circle me-1" title="Waiting for artwork approval"/>
+                            Waiting for artwork approval
+                        </div>
+                        <footer class="pt-1">
+                            <span>
+                                <span class="text-muted me-1">Qty</span>
+                                <field name="job_quantity_display" class="fw-bold"/>
+                            </span>
+                            <div class="ms-auto d-flex" invisible="not date_deadline">
+                                <span class="text-muted me-1">Due</span>
+                                <field name="date_deadline" widget="remaining_days" readonly="1"
+                                       invisible="state in ('done', 'cancel')"/>
+                                <field name="job_due_display" invisible="state not in ('done', 'cancel')"/>
+                            </div>
+                            <span class="ms-auto fw-bold"
+                                  invisible="date_deadline or state in ('done', 'cancel')">No due date</span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

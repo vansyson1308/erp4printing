@@ -1,8 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_printing_estimate_user,printing.estimate user,model_printing_estimate,printing_core.group_printing_user,1,0,0,0
 access_printing_estimate_estimator,printing.estimate estimator,model_printing_estimate,printing_core.group_printing_estimator,1,1,1,0
 access_printing_estimate_manager,printing.estimate manager,model_printing_estimate,printing_core.group_printing_manager,1,1,1,1
-access_printing_estimate_option_user,printing.estimate.option user,model_printing_estimate_option,printing_core.group_printing_user,1,0,0,0
 access_printing_estimate_option_estimator,printing.estimate.option estimator,model_printing_estimate_option,printing_core.group_printing_estimator,1,1,1,1
-access_printing_estimate_line_user,printing.estimate.line user,model_printing_estimate_line,printing_core.group_printing_user,1,0,0,0
 access_printing_estimate_line_estimator,printing.estimate.line estimator,model_printing_estimate_line,printing_core.group_printing_estimator,1,1,1,1

@@ -9,7 +9,15 @@
             <header position="inside">
                 <button name="action_approve_artwork" type="object"
                         string="Approve Artwork" class="oe_highlight"
-                        invisible="not is_printing_job or not artwork_required or artwork_approved"/>
+                        groups="printing_core.group_printing_production"
+                        invisible="not is_printing_job or not artwork_required or artwork_approved or state in ('done', 'cancel')"/>
+                <button name="action_revoke_artwork" type="object"
+                        string="Withdraw Approval"
+                        help="The customer sent new files: hold the job until the new artwork is approved."
+                        confirm="Withdraw the artwork approval? The job cannot start until the artwork is approved again."
+                        confirm-label="Withdraw" cancel-label="Keep Approval"
+                        groups="printing_core.group_printing_production"
+                        invisible="not is_printing_job or not artwork_approved or state not in ('draft', 'confirmed')"/>
             </header>
             <div name="button_box" position="inside">
                 <button name="action_view_outsource_pos" type="object"
@@ -40,9 +48,17 @@
                         <field name="job_partner_id"/>
                         <field name="printing_spec_id" string="Specification"/>
                         <field name="date_deadline" string="Due Date"
-                               widget="date"/>
+                               widget="datetime" options="{'show_time': false}"/>
+                        <field name="job_spec_brief" readonly="1"
+                               invisible="not job_spec_brief"/>
                     </group>
-                    <group string="Approvals">
+                    <group string="Approvals" invisible="not artwork_required">
+                        <div colspan="2" class="alert alert-warning mb-0"
+                             role="status"
+                             invisible="artwork_approved or state in ('done', 'cancel')">
+                            Production cannot start until the artwork is
+                            approved.
+                        </div>
                         <field name="artwork_approved" readonly="1"
                                invisible="not artwork_required"/>
                         <field name="artwork_approved_by"
@@ -53,9 +69,23 @@
                 </group>
             </xpath>
             <notebook position="inside">
+                <!-- Prices and margins are for estimators and managers -->
                 <page string="Job Cost" name="printing_job_cost"
+                      groups="printing_core.group_printing_estimator"
                       invisible="not is_printing_job">
                     <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="status"
+                         invisible="actual_revenue != 0">
+                        No posted customer invoice yet: the actual margin
+                        appears once the invoice is posted.
+                    </div>
+                    <field name="job_short_quantity" invisible="1"/>
+                    <div class="alert alert-warning" role="status"
+                         invisible="not job_short_quantity">
+                        <field name="job_short_note" readonly="1" nolabel="1"/>.
+                        The plan covers the full order, so a lower cost here
+                        is not a saving.
+                    </div>
                     <group string="Result" class="prentiq_jobcost_summary">
                         <group>
                             <field name="actual_revenue"/>
@@ -69,9 +99,12 @@
                             <field name="planned_margin" class="fw-bold"/>
                             <field name="planned_margin_pct" widget="float"
                                    digits="[16,1]"/>
-                            <field name="actual_margin" class="fw-bold"/>
+                            <field name="actual_margin" class="fw-bold"
+                                   invisible="actual_revenue == 0"
+                                   decoration-danger="actual_margin &lt; 0"/>
                             <field name="actual_margin_pct" widget="float"
-                                   digits="[16,1]"/>
+                                   digits="[16,1]"
+                                   invisible="actual_revenue == 0"/>
                             <field name="variance_driver"
                                    invisible="not variance_driver"/>
                         </group>
@@ -96,6 +129,12 @@
         <field name="priority">100</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
+            <!-- Jobs come from confirmed quotations: a hand-made or duplicated
+                 one would be a plain manufacturing order without a job -->
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="duplicate">0</attribute>
+            </xpath>
             <!-- Job identity dominates; MO reference moves to Technical -->
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
                 <div class="d-flex align-items-center">
@@ -104,7 +143,13 @@
                                placeholder="Job"/>
                     </h1>
                     <field name="job_status_label" readonly="1" nolabel="1"
-                           class="badge text-bg-info ms-3 fs-5"/>
+                           widget="badge" class="ms-3 fs-5 w-auto"
+                           decoration-success="state == 'done'"
+                           decoration-warning="state in ('progress', 'to_close')"
+                           decoration-danger="state == 'cancel'"
+                           decoration-info="state == 'confirmed'"/>
+                    <span class="badge rounded-pill text-bg-danger ms-2 fs-5"
+                          invisible="not date_deadline or date_deadline &gt;= now or state in ('done', 'cancel')">Late</span>
                 </div>
                 <h2 class="text-muted">
                     <field name="job_title" readonly="1" nolabel="1"/>
@@ -112,22 +157,27 @@
                 <!-- 5-second business context: customer / qty / due / owner -->
                 <div class="d-flex flex-wrap column-gap-5 row-gap-1 mt-2 mb-1">
                     <div>
-                        <span class="text-muted me-1">Customer</span>
+                        <span class="d-block text-muted">Customer</span>
                         <field name="job_partner_id" readonly="1" nolabel="1"
                                class="fw-bold"/>
                     </div>
                     <div>
-                        <span class="text-muted me-1">Quantity</span>
+                        <span class="d-block text-muted">Quantity</span>
                         <field name="job_quantity_display" readonly="1"
                                nolabel="1" class="fw-bold"/>
                     </div>
                     <div invisible="not job_due_display">
-                        <span class="text-muted me-1">Due Date</span>
+                        <span class="d-block text-muted">Due Date</span>
                         <field name="job_due_display" readonly="1" nolabel="1"
-                               class="fw-bold"/>
+                               class="fw-bold"
+                               decoration-danger="date_deadline and date_deadline &lt; now and state not in ('done', 'cancel')"/>
+                    </div>
+                    <div invisible="date_deadline or state in ('done', 'cancel')">
+                        <span class="d-block text-muted">Due Date</span>
+                        <span class="fw-bold text-warning-emphasis">No due date</span>
                     </div>
                     <div invisible="not user_id">
-                        <span class="text-muted me-1">Responsible</span>
+                        <span class="d-block text-muted">Responsible</span>
                         <field name="user_id" readonly="1" nolabel="1"
                                widget="many2one_avatar_user"/>
                     </div>
@@ -185,11 +235,24 @@
                    position="attributes">
                 <attribute name="groups">printing_core.group_printing_manager</attribute>
             </xpath>
+            <!-- One suggested step: approving the artwork while it is missing,
+                 completing production afterwards; planning is never it -->
+            <xpath expr="//button[@name='button_mark_done'][1]" position="attributes">
+                <attribute name="invisible" add="(artwork_required and not artwork_approved)" separator=" or "/>
+            </xpath>
             <xpath expr="//button[@name='button_mark_done'][2]" position="attributes">
                 <attribute name="string">Complete Production</attribute>
+                <attribute name="invisible" add="(artwork_required and not artwork_approved)" separator=" or "/>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][3]" position="attributes">
+                <attribute name="invisible" add="(artwork_required and not artwork_approved)" separator=" or "/>
             </xpath>
             <xpath expr="//button[@name='button_mark_done'][4]" position="attributes">
                 <attribute name="string">Complete Production</attribute>
+                <attribute name="invisible" add="(artwork_required and not artwork_approved)" separator=" or "/>
+            </xpath>
+            <xpath expr="//button[@name='button_plan']" position="attributes">
+                <attribute name="class">btn-secondary</attribute>
             </xpath>
             <!-- Technical references for consultants/admins -->
             <xpath expr="//page[@name='miscellaneous']" position="after">
@@ -225,11 +288,47 @@
         <field name="mode">primary</field>
         <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
         <field name="arch" type="xml">
-            <field name="name" position="after">
-                <field name="job_code"/>
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="default_order">date_deadline, id</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute name="string">Technical Reference</attribute>
+                <attribute name="decoration-bf"/>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="job_code" decoration-bf="1"
+                       decoration-danger="date_deadline and date_deadline &lt; now and state not in ('done', 'cancel')"/>
+                <field name="job_title"/>
                 <field name="job_partner_id"/>
-                <field name="artwork_approved" optional="hide"/>
-            </field>
+            </xpath>
+            <xpath expr="//list/field[@name='date_deadline']" position="replace">
+                <field name="date_deadline" string="Due" widget="remaining_days"
+                       readonly="1" invisible="state in ('done', 'cancel')"/>
+                <field name="artwork_required" column_invisible="1"/>
+                <field name="artwork_approved" string="Artwork Approved"
+                       readonly="1" optional="show"
+                       invisible="not artwork_required"/>
+            </xpath>
+            <xpath expr="//list/field[@name='date_start']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='product_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <!-- Business status; the raw state stays available but hidden -->
+            <xpath expr="//list/field[@name='state']" position="before">
+                <field name="job_status_label" string="Status" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state in ('progress', 'to_close')"
+                       decoration-info="state == 'confirmed'"
+                       decoration-danger="state == 'cancel'"/>
+            </xpath>
+            <xpath expr="//list/field[@name='state']" position="attributes">
+                <attribute name="optional">hide</attribute>
+                <attribute name="string">Technical State</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -237,23 +336,21 @@
         <field name="name">Print Jobs</field>
         <field name="res_model">mrp.production</field>
         <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
+        <field name="mobile_view_mode">kanban</field>
+        <field name="search_view_id" ref="printing_job_view_search"/>
+        <field name="context">{'search_default_open': 1, 'create': False}</field>
         <field name="domain">[('is_printing_job', '=', True)]</field>
         <field name="view_ids"
                eval="[(5, 0, 0),
                       (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_printing')}),
+                      (0, 0, {'view_mode': 'kanban', 'view_id': ref('printing_job_view_kanban')}),
                       (0, 0, {'view_mode': 'form', 'view_id': ref('printing_job_form')})]"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">No print jobs yet</p>
-            <p>Jobs are created automatically when a quotation with a
-               committed estimate option is confirmed.</p>
+            <p class="o_view_nocontent_smiling_face">No open print jobs</p>
+            <p>A job is created automatically when a quotation made from an
+               estimate is confirmed. Remove the "Open" filter to see
+               completed jobs.</p>
         </field>
-    </record>
-
-    <record id="action_printing_workorders" model="ir.actions.act_window">
-        <field name="name">Work Orders</field>
-        <field name="res_model">mrp.workorder</field>
-        <field name="view_mode">list,kanban,form,calendar,pivot</field>
-        <field name="domain">[('production_id.is_printing_job', '=', True)]</field>
     </record>
 
     <!-- Dedicated Job Cost list: the load-bearing management screen -->
@@ -264,17 +361,29 @@
             <list create="false" delete="false" default_order="id desc">
                 <field name="job_code"/>
                 <field name="job_partner_id"/>
-                <field name="printing_spec_id"/>
-                <field name="state" widget="badge"/>
+                <field name="job_title"/>
+                <field name="printing_spec_id" optional="hide"/>
+                <field name="date_finished" string="Completed" widget="datetime" options="{'show_time': false}"
+                       invisible="state != 'done'" optional="show"/>
+                <field name="state" column_invisible="1"/>
+                <field name="job_status_label" string="Status" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state in ('progress', 'to_close')"
+                       decoration-info="state == 'confirmed'"
+                       decoration-danger="state == 'cancel'"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="planned_total_cost" sum="Total"/>
                 <field name="actual_total_cost" sum="Total"/>
                 <field name="cost_variance" sum="Total"
                        decoration-danger="cost_variance &gt; 0"
-                       decoration-success="cost_variance &lt; 0"/>
+                       decoration-success="cost_variance &lt; 0 and not job_short_quantity"/>
+                <field name="job_short_quantity" column_invisible="1"/>
                 <field name="actual_revenue" sum="Total"/>
                 <field name="planned_margin" optional="show"/>
-                <field name="actual_margin" sum="Total"
+                <!-- No revenue posted yet means no margin yet, not a loss;
+                     hence no column total either -->
+                <field name="actual_margin"
+                       invisible="actual_revenue == 0"
                        decoration-success="actual_margin &gt; 0"
                        decoration-danger="actual_margin &lt; 0"/>
             </list>
@@ -289,6 +398,8 @@
                eval="[(5, 0, 0),
                       (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_job_cost')}),
                       (0, 0, {'view_mode': 'form', 'view_id': ref('printing_job_form')})]"/>
+        <field name="mobile_view_mode">list</field>
+        <field name="search_view_id" ref="printing_job_view_search"/>
         <field name="domain">[('is_printing_job', '=', True)]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">

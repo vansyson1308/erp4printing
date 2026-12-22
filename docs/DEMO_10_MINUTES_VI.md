@@ -8,10 +8,14 @@ màn hình **Overview**. (Toàn bộ dữ liệu minh họa là giả lập.)
 
 Đứng yên ở màn hình đầu tiên.
 
-- Chỉ 4 KPI: báo giá đang mở, job đang sản xuất, job trễ, estimate chờ duyệt.
-- Hàng dưới: giá trị báo giá, planned margin, actual margin, chi phí hao hụt.
-- **Attention Needed**: hệ thống tự nêu việc cần xử lý.
-- **Recent Jobs**: JOB/26/0001 (hoàn thành) và JOB/26/0002 (đang in).
+- Hàng **Production**: job trễ, job đến hạn trong 7 ngày, job chờ duyệt
+  artwork, job đang mở.
+- Hàng **Sales and Money**: báo giá đang mở, estimate chờ duyệt, giá trị đơn
+  đang làm, margin thực tế và hao hụt tháng này so với tháng trước.
+- **Attention Needed**: việc cần xử lý, nhóm theo người phải làm; job chưa có
+  hạn giao cũng được nêu tên ở nhóm **No due date**.
+- **Job Board**: job gần hạn nhất trước, rồi job vừa xong: JOB/26/0002
+  (đang in) và JOB/26/0001 (hoàn thành).
 
 Một câu: *"Toàn bộ nhà máy trên một màn hình — số liệu thật, không phải mockup."*
 
@@ -21,7 +25,8 @@ Một câu: *"Toàn bộ nhà máy trên một màn hình — số liệu thật
 **Compute Options**.
 
 - Tab **Options**: mỗi số lượng là một phương án — route, planned cost,
-  đơn giá, tổng, **Margin (%)**, badge phương án đã chọn.
+  đơn giá, tổng, **Markup (%)** (cộng trên giá thành), **Margin on Price
+  (%)** (lãi trên giá bán), badge phương án đã chọn.
 - Mở một dòng option → **Cost Buildup**: từng dòng chi phí (giấy gồm hao
   hụt, kẽm, công đoạn in setup/chạy máy) kèm đơn giá và **nguồn đơn giá**.
 
@@ -47,7 +52,9 @@ cứng trong code."*
 
 ## 5. Print Job (≈2 phút)
 
-**Production ▸ Jobs ▸ JOB/26/0001 — Mekong Foods Spring Catalogue**.
+Trên **Overview**, bấm thẻ **JOB/26/0001 — Mekong Foods Spring Catalogue**.
+(Trong **Production ▸ Jobs**, danh sách mặc định chỉ hiện job đang mở: bỏ bộ
+lọc **Open** để thấy job đã hoàn thành.)
 
 - Danh tính job dẫn đầu: mã job + trạng thái **Completed**, tên sản phẩm,
   khách hàng, số lượng 5,000, hạn giao, người phụ trách.

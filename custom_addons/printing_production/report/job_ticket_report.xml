@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Narrow margins, no letterhead: the ticket travels with the pallet and
+         an ordinary job must fit on one A4 page. -->
+    <record id="paperformat_job_ticket" model="report.paperformat">
+        <field name="name">Job Ticket A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
     <record id="action_report_job_ticket" model="ir.actions.report">
         <field name="name">Job Ticket</field>
         <field name="model">mrp.production</field>
@@ -7,6 +23,7 @@
         <field name="report_name">printing_production.report_job_ticket</field>
         <field name="report_file">printing_production.report_job_ticket</field>
         <field name="print_report_name">'Job Ticket - %s' % (object.job_code or object.name)</field>
+        <field name="paperformat_id" ref="paperformat_job_ticket"/>
         <field name="binding_model_id" ref="mrp.model_mrp_production"/>
         <field name="binding_type">report</field>
     </record>
@@ -14,90 +31,201 @@
     <template id="report_job_ticket">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="web.external_layout">
-                    <div class="page">
-                        <h2>Job Ticket <span t-esc="doc.job_code or doc.name"/></h2>
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <strong>Customer:</strong> <span t-field="doc.job_partner_id"/><br/>
-                                <strong>Sales Order:</strong> <span t-esc="doc.sale_line_id.order_id.name"/><br/>
-                                <strong>Quantity:</strong> <span t-esc="'{:,.0f}'.format(doc.product_qty)"/><br/>
-                                <strong>Deadline:</strong> <span t-field="doc.date_deadline"/>
-                            </div>
-                            <div class="col-6">
-                                <strong>Specification:</strong> <span t-field="doc.printing_spec_id.summary"/><br/>
-                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
-                                <strong>Artwork:</strong>
-                                <t t-if="doc.artwork_approved">
-                                    Approved (<span t-field="doc.artwork_approved_by"/>,
-                                    <span t-field="doc.artwork_approved_at"/>)
-                                </t>
-                                <t t-elif="doc.artwork_required">PENDING APPROVAL</t>
-                                <t t-else="">not required</t>
-                            </div>
+                <!-- Labels only: a press operator has no rights on orders or
+                     purchases, and must still be able to print the ticket. -->
+                <t t-set="job" t-value="doc.sudo()"/>
+                <t t-set="spec" t-value="job.printing_spec_id"/>
+                <div class="footer">
+                    <div class="text-center" style="font-size: 11px;">
+                        <span t-out="doc.job_code or doc.name"/> ·
+                        <span class="page"/> / <span class="topage"/>
+                    </div>
+                </div>
+                <div class="article" t-att-data-oe-model="doc._name"
+                     t-att-data-oe-id="doc.id"
+                     t-att-data-oe-lang="doc.env.context.get('lang')">
+                    <div class="page" style="font-size: 13px;">
+                        <table style="width: 100%;" class="mb-2">
+                            <tr>
+                                <td style="vertical-align: top;">
+                                    <div>Job Ticket</div>
+                                    <div style="font-size: 34px; font-weight: 700; line-height: 1.1;"
+                                         t-out="doc.job_code or doc.name"/>
+                                    <div style="font-size: 18px; font-weight: 700;"
+                                         t-out="spec.title or job.product_id.name"/>
+                                    <div t-out="job.job_partner_id.name"/>
+                                </td>
+                                <td style="width: 260px; vertical-align: top; text-align: right;">
+                                    <!-- Scanner: the job code, for the search box -->
+                                    <div t-if="doc.job_code" t-out="doc.job_code"
+                                         t-options="{'widget': 'barcode', 'width': 600, 'height': 100, 'img_style': 'width:240px;height:50px'}"/>
+                                </td>
+                                <td style="width: 100px; vertical-align: top; text-align: right;">
+                                    <!-- Phone camera: opens this job in Prentiq -->
+                                    <div t-out="doc.get_job_ticket_url()"
+                                         t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:90px;height:90px'}"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div t-if="doc.artwork_required and not doc.artwork_approved"
+                             name="artwork_missing"
+                             style="border: 4px solid #000; padding: 6px 10px; font-size: 18px; font-weight: 700;"
+                             class="mb-2">
+                            DO NOT PRINT: artwork not approved
                         </div>
 
-                        <h5>Components</h5>
-                        <table class="table table-sm">
+                        <table class="table table-sm table-bordered mb-2">
+                            <tr>
+                                <td style="width: 25%;">Quantity<br/>
+                                    <span style="font-size: 20px; font-weight: 700;" t-out="doc.product_qty"
+                                          t-options='{"widget": "integer"}'/></td>
+                                <td style="width: 25%;">Due<br/>
+                                    <span t-if="doc.date_deadline" style="font-size: 20px; font-weight: 700;"
+                                          t-field="doc.date_deadline" t-options='{"widget": "date"}'/>
+                                    <span t-else="">not set</span></td>
+                                <td style="width: 25%;">Finished size<br/>
+                                    <span style="font-size: 16px; font-weight: 700;"
+                                          t-out="doc._format_size(spec.finished_width_mm, spec.finished_height_mm)"/></td>
+                                <td style="width: 25%;">Open size<br/>
+                                    <span style="font-size: 16px; font-weight: 700;"
+                                          t-out="doc._format_size(spec.open_width_mm, spec.open_height_mm) or '–'"/></td>
+                            </tr>
+                            <tr>
+                                <td>Pages<br/>
+                                    <strong t-out="spec.pages or '–'"/></td>
+                                <td>Bleed<br/>
+                                    <strong><span t-out="spec.bleed_mm" t-options='{"widget": "float", "precision": 1}'/> mm</strong></td>
+                                <td>Artwork<br/>
+                                    <strong>
+                                        <t t-if="doc.artwork_approved">
+                                            Approved <span t-field="doc.artwork_approved_at" t-options='{"widget": "date"}'/>
+                                        </t>
+                                        <t t-elif="doc.artwork_required">NOT APPROVED</t>
+                                        <t t-else="">Not required</t>
+                                    </strong>
+                                    <div t-if="doc.artwork_approved" t-out="job.artwork_approved_by.name"/></td>
+                                <td>Order / Specification<br/>
+                                    <strong><span t-out="job.sale_line_id.order_id.name"/>
+                                        <br/><span t-out="spec.name"/>
+                                        <t t-if="spec.revision &gt; 1">rev. <span t-out="spec.revision"/></t></strong></td>
+                            </tr>
+                        </table>
+
+                        <t t-set="components" t-value="doc.get_job_ticket_components()"/>
+                        <t t-set="show_sheets" t-value="any(row['total_sheets'] for row in components)"/>
+                        <strong>Paper and colours</strong>
+                        <table class="table table-sm table-bordered mb-2" name="components">
                             <thead><tr>
-                                <th>Role</th><th>Material</th><th>Colours</th>
+                                <th>Part</th><th>Paper</th><th>Sheet</th>
+                                <th class="text-center">Colours</th>
+                                <t t-if="show_sheets">
+                                    <th class="text-end">Up</th>
+                                    <th class="text-end">Good sheets</th>
+                                    <th class="text-end">Overs</th>
+                                    <th class="text-end">Sheets to print</th>
+                                </t>
                             </tr></thead>
                             <tbody>
-                                <tr t-foreach="doc.printing_spec_id.component_ids" t-as="component">
+                                <tr t-foreach="components" t-as="row">
+                                    <t t-set="component" t-value="row['component']"/>
                                     <td><span t-field="component.role"/></td>
-                                    <td><span t-field="component.material_id"/></td>
-                                    <td><span t-esc="'%s/%s' % (component.colours_front, component.colours_back)"/></td>
+                                    <td><span t-out="component.material_id.name"/>
+                                        <div t-if="component.notes" t-out="component.notes"/></td>
+                                    <td class="text-nowrap"><span t-out="row['sheet_size']"/></td>
+                                    <td class="text-center text-nowrap"><strong><span t-out="component.colours_front"/>/<span t-out="component.colours_back"/></strong></td>
+                                    <t t-if="show_sheets">
+                                        <td class="text-end"><span t-out="row['ups'] or 0" t-options='{"widget": "integer"}'/></td>
+                                        <td class="text-end"><span t-out="row['net_sheets'] or 0" t-options='{"widget": "integer"}'/></td>
+                                        <td class="text-end"><span t-out="row['waste_sheets'] or 0" t-options='{"widget": "integer"}'/></td>
+                                        <td class="text-end"><strong t-out="row['total_sheets'] or 0" t-options='{"widget": "integer"}'/></td>
+                                    </t>
                                 </tr>
                             </tbody>
                         </table>
 
-                        <h5>Materials</h5>
-                        <table class="table table-sm">
-                            <thead><tr>
-                                <th>Product</th><th class="text-end">Quantity</th>
-                            </tr></thead>
-                            <tbody>
-                                <tr t-foreach="doc.move_raw_ids" t-as="move">
-                                    <td><span t-field="move.product_id"/></td>
-                                    <td class="text-end"><span t-esc="'{:,.0f}'.format(move.product_uom_qty)"/></td>
-                                </tr>
-                            </tbody>
-                        </table>
-
-                        <h5>Operations</h5>
-                        <table class="table table-sm">
-                            <thead><tr>
-                                <th>#</th><th>Operation</th><th>Work Center</th>
-                                <th class="text-end">Expected (min)</th><th>Status</th>
-                            </tr></thead>
-                            <tbody>
-                                <tr t-foreach="doc.workorder_ids" t-as="workorder">
-                                    <td><span t-esc="workorder_index + 1"/></td>
-                                    <td><span t-field="workorder.name"/></td>
-                                    <td><span t-field="workorder.workcenter_id"/></td>
-                                    <td class="text-end"><span t-esc="'%.0f' % workorder.duration_expected"/></td>
-                                    <td><span t-field="workorder.state"/></td>
-                                </tr>
-                            </tbody>
-                        </table>
-
-                        <t t-if="doc.outsource_po_line_ids">
-                            <h5>Outsourced Work</h5>
-                            <table class="table table-sm">
+                        <t t-if="spec.finishing_ids">
+                            <strong>Finishing</strong>
+                            <table class="table table-sm table-bordered mb-2" name="finishing">
                                 <thead><tr>
-                                    <th>Vendor</th><th>Description</th><th>Order</th>
+                                    <th>Operation</th><th>Applies to</th><th>Notes</th>
                                 </tr></thead>
                                 <tbody>
-                                    <tr t-foreach="doc.outsource_po_line_ids" t-as="po_line">
-                                        <td><span t-field="po_line.order_id.partner_id"/></td>
-                                        <td><span t-field="po_line.name"/></td>
-                                        <td><span t-field="po_line.order_id.name"/></td>
+                                    <tr t-foreach="spec.finishing_ids" t-as="finishing">
+                                        <td><strong t-out="finishing.process_id.name"/></td>
+                                        <td><span t-field="finishing.apply_to"/></td>
+                                        <td><span t-out="finishing.notes or ''"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <div t-if="spec.notes" name="spec_notes" class="mb-2"
+                             style="border: 1px solid #000; padding: 4px 8px;">
+                            <strong>Notes</strong>
+                            <div t-field="spec.notes"/>
+                        </div>
+
+                        <strong>Material to issue</strong>
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead><tr>
+                                <th>Material</th><th class="text-end">Quantity incl. overs</th>
+                                <th style="width: 25%;">Issued by / time</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="job.move_raw_ids.filtered(lambda m: m.state != 'cancel')" t-as="move">
+                                    <td><span t-out="move.product_id.name"/></td>
+                                    <td class="text-end"><strong t-out="move.product_uom_qty" t-options='{"widget": "integer"}'/>
+                                        <span t-field="move.product_uom"/></td>
+                                    <td/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <strong>Operations: sign when finished</strong>
+                        <table class="table table-sm table-bordered mb-2" name="signoff">
+                            <thead><tr>
+                                <th style="width: 4%;">#</th>
+                                <th>Operation / Machine</th>
+                                <th class="text-end" style="width: 9%;">Plan (min)</th>
+                                <th style="width: 18%;">Operator</th>
+                                <th style="width: 10%;">Start</th>
+                                <th style="width: 10%;">Finish</th>
+                                <th style="width: 12%;">Good qty</th>
+                                <th style="width: 10%;">Waste</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="job.workorder_ids.filtered(lambda w: w.state != 'cancel')" t-as="workorder"
+                                    style="page-break-inside: avoid;">
+                                    <td><span t-out="workorder_index + 1"/></td>
+                                    <td style="height: 38px;"><strong t-out="workorder.name"/><br/>
+                                        <span t-out="workorder.workcenter_id.name"/></td>
+                                    <td class="text-end"><span t-out="workorder.duration_expected" t-options='{"widget": "integer"}'/></td>
+                                    <td/><td/><td/><td/><td/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="job.outsource_po_line_ids">
+                            <strong>Outsourced work</strong>
+                            <table class="table table-sm table-bordered mb-2">
+                                <thead><tr>
+                                    <th>Vendor</th><th>Work</th><th>Order</th>
+                                    <th style="width: 14%;">Sent</th>
+                                    <th style="width: 14%;">Received</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="job.outsource_po_line_ids" t-as="po_line">
+                                        <td><span t-out="po_line.order_id.partner_id.name"/></td>
+                                        <td><span t-out="po_line.name"/></td>
+                                        <td><span t-out="po_line.order_id.name"/></td>
+                                        <td/><td/>
                                     </tr>
                                 </tbody>
                             </table>
                         </t>
                     </div>
-                </t>
+                </div>
             </t>
         </t>
     </template>

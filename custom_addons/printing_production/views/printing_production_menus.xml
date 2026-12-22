@@ -32,6 +32,12 @@
         <field name="res_model">mrp.production</field>
         <field name="view_mode">kanban,list,form,calendar,pivot,graph</field>
         <field name="domain">[('is_printing_job', '=', True)]</field>
-        <field name="context">{'search_default_status': 1, 'create': False}</field>
+        <field name="search_view_id" ref="printing_job_view_search"/>
+        <field name="context">{'search_default_group_state': 1, 'create': False}</field>
+        <field name="view_ids"
+               eval="[(5, 0, 0),
+                      (0, 0, {'view_mode': 'kanban', 'view_id': ref('printing_job_view_kanban')}),
+                      (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_production_list_printing')}),
+                      (0, 0, {'view_mode': 'form', 'view_id': ref('printing_job_form')})]"/>
     </record>
 </odoo>

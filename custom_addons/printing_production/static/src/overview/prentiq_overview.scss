@@ -1,46 +1,203 @@
-// Prentiq restrained brand layer — one primary, one accent, semantic tones
-// come from standard Bootstrap classes.
+// Prentiq restrained brand layer — one ink, one accent. Status tones are
+// text-on-tint pairs with a contrast of at least 4.5:1 (Bootstrap's plain
+// success and danger are not readable at this size), and every tone comes
+// with a word or an icon: colour is never the only carrier.
 $prentiq-ink: #182138;
 $prentiq-teal: #00b3a4;
+$prentiq-quiet: #495057; // 7.7:1 on the page background
+
+$prentiq-tones: (
+    "danger": (#a61b29, #fdecee),
+    "warning": (#7a4a00, #fff1d6),
+    "success": (#0b6340, #e3f5ec),
+    "info": (#0b5568, #e1f3f8),
+    "secondary": ($prentiq-quiet, $o-gray-200),
+);
 
 .prentiq_overview {
     background: var(--o-webclient-background-color, #f9f9fb);
+    color: $prentiq-ink;
+
+    .prentiq_title {
+        font-size: 1.6rem;
+        line-height: 1.2;
+    }
 
     .prentiq_brand {
-        font-size: 1.6rem;
         font-weight: 800;
         letter-spacing: 0.04em;
-        color: $prentiq-ink;
         border-bottom: 3px solid $prentiq-teal;
-        line-height: 1.1;
     }
 
     .prentiq_section {
-        color: $prentiq-ink;
+        font-size: 1.05rem;
         font-weight: 700;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .prentiq_quiet {
+        color: $prentiq-quiet;
+    }
+
+    .prentiq_grid {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
+
+    .prentiq_board {
+        display: grid;
+        gap: 0.75rem;
+        // Interpolated: Sass would otherwise try to compute min() itself.
+        grid-template-columns: repeat(auto-fill, minmax(#{"min(18rem, 100%)"}, 1fr));
+    }
+
+    .prentiq_pipeline {
+        display: grid;
+        gap: 0.5rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .prentiq_stage {
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.25rem;
+        text-align: center;
     }
 
     .prentiq_kpi {
         border-top: 3px solid $prentiq-teal;
-        .prentiq_kpi_value {
-            font-size: 1.9rem;
-            font-weight: 800;
-            line-height: 1.1;
+        padding: 0;
+    }
+
+    .prentiq_kpi_value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .prentiq_job,
+    .prentiq_attention {
+        border-left: 4px solid $o-gray-400;
+        padding: 0;
+    }
+
+    // Cards are real buttons: reachable by keyboard, same look as a card.
+    .prentiq_clickable {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        transition: box-shadow 0.12s ease-out;
+
+        &:hover {
+            box-shadow: 0 0 0 2px rgba($prentiq-teal, 0.45);
         }
     }
 
-    .prentiq_stage {
-        min-width: 6.5rem;
-        text-align: center;
+    .prentiq_row {
+        color: inherit;
+        padding: 0.35rem 0.25rem;
+        white-space: normal;
+
+        &:hover {
+            background: $o-gray-100;
+        }
     }
 
-    .prentiq_job:hover,
-    .prentiq_kpi.cursor-pointer:hover {
-        box-shadow: 0 0 0 2px rgba($prentiq-teal, 0.4);
+    .prentiq_clickable,
+    .prentiq_row,
+    .btn {
+        &:focus-visible {
+            outline: 3px solid $prentiq-ink;
+            outline-offset: 2px;
+        }
     }
 
-    .cursor-pointer {
-        cursor: pointer;
+    .prentiq_status {
+        border-radius: 1rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.15rem 0.6rem;
+        white-space: nowrap;
+    }
+
+    @each $name, $pair in $prentiq-tones {
+        .prentiq_tone_#{$name} {
+            color: nth($pair, 1);
+            background: nth($pair, 2);
+        }
+        .prentiq_text_#{$name} {
+            color: nth($pair, 1);
+        }
+    }
+
+    // Only what needs somebody gets a coloured edge.
+    @each $name in ("danger", "warning") {
+        .prentiq_edge_#{$name}.prentiq_kpi {
+            border-top-color: nth(map-get($prentiq-tones, $name), 1);
+        }
+        .prentiq_edge_#{$name}.prentiq_job,
+        .prentiq_edge_#{$name}.prentiq_attention {
+            border-left-color: nth(map-get($prentiq-tones, $name), 1);
+        }
+    }
+
+    .prentiq_text_danger,
+    .prentiq_text_warning {
+        font-weight: 700;
+    }
+
+    .prentiq_step {
+        align-items: center;
+        border: 2px solid $prentiq-ink;
+        border-radius: 50%;
+        display: inline-flex;
+        flex: 0 0 2rem;
+        font-weight: 700;
+        height: 2rem;
+        justify-content: center;
+    }
+
+    .prentiq_step_done {
+        background: $prentiq-ink;
+        color: $o-white;
+    }
+
+    .prentiq_placeholder {
+        background: $o-gray-200;
+        min-height: 6rem;
+    }
+
+    .prentiq_placeholder_tall {
+        min-height: 16rem;
+    }
+
+    .prentiq_spin {
+        animation: prentiq_spin 1s linear infinite;
+    }
+
+    @media (pointer: coarse) {
+        .btn,
+        .prentiq_row,
+        .prentiq_stage {
+            min-height: 2.75rem; // 44px
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .prentiq_spin {
+            animation: none;
+        }
+
+        .prentiq_clickable {
+            transition: none;
+        }
+    }
+}
+
+@keyframes prentiq_spin {
+    to {
+        transform: rotate(360deg);
     }
 }

@@ -23,12 +23,12 @@ approval · **Delta** quote with the customer.
 
 ## 10-minute executive demo
 
-1. **Login → Overview** *(already there)* — KPIs, Attention list,
-   pipeline, job cards. One line: *“this is the whole business on one
+1. **Login → Overview** *(already there)* — production tiles, sales and
+   money tiles, Attention list, pipeline, job board. One line: *“this is the whole business on one
    screen — live numbers, not a mockup.”*
 2. **Sales ▸ Estimates ▸ Aurora** — press **Compute Options** live.
-   **WOW 1:** the options list shows quantity, route, price and **Margin
-   (%)** with a **Selected** badge; open an option → *Cost Buildup*
+   **WOW 1:** the options list shows quantity, route, price, **Markup (%)**
+   (on cost) and **Margin on Price (%)** with a **Selected** badge; open an option → *Cost Buildup*
    (sheets incl. waste, plates, press setup/run, rate + source per line).
    Show **Excluded Routes**: one card per machine, in plain language with
    the machine's configured limits (“the 650 × 920 mm sheet is outside
@@ -39,7 +39,8 @@ approval · **Delta** quote with the customer.
    options table with “Đã chọn” badge, **VAT 10% consistent from line to
    total**, zero internal jargon. The Delta customer portal shows the
    same document in the customer's language (Vietnamese).
-4. **Production ▸ Jobs ▸ JOB/26/0001 — Mekong Foods Spring Catalogue** —
+4. **Overview ▸ job card JOB/26/0001 — Mekong Foods Spring Catalogue**
+   (Production ▸ Jobs shows open jobs until you remove the filter) —
    the job's business identity leads everywhere (title, breadcrumb,
    status badge “Completed”). **WOW 2:** the commitment generated
    everything: materials (with spoilage), dependent operations,

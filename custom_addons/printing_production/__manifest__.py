@@ -24,7 +24,10 @@ validated architecture spike):
     'data': [
         'security/ir.model.access.csv',
         'data/printing_production_sequences.xml',
+        'views/printing_job_views.xml',
         'views/mrp_production_views.xml',
+        'views/mrp_workorder_views.xml',
+        'views/sale_order_views.xml',
         'views/purchase_order_views.xml',
         'views/printing_production_menus.xml',
         'report/job_ticket_report.xml',
@@ -34,6 +37,7 @@ validated architecture spike):
     'assets': {
         'web.assets_backend': [
             'printing_production/static/src/overview/**/*',
+            'printing_production/static/src/shopfloor/**/*',
         ],
     },
 }

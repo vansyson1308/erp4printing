@@ -31,13 +31,15 @@ class SaleOrder(models.Model):
     printing_job_count = fields.Integer(
         compute='_compute_printing_job_ids')
 
-    @api.depends('order_line.printing_job_ids')
+    @api.depends('order_line.printing_job_ids.state')
     def _compute_printing_job_ids(self):
         for order in self:
             # sudo: order readers do not all hold manufacturing rights.
             jobs = order.sudo().order_line.printing_job_ids
             order.printing_job_ids = jobs
-            order.printing_job_count = len(jobs)
+            # Like the manufacturing count next to it, without cancelled ones.
+            order.printing_job_count = len(
+                jobs.filtered(lambda j: j.state != 'cancel'))
 
     def write(self, vals):
         result = super().write(vals)
@@ -92,10 +94,33 @@ class SaleOrder(models.Model):
 
     def action_view_printing_jobs(self):
         self.ensure_one()
-        return {
+        # The jobs the button counts; cancelled ones only if nothing else is
+        # left. sudo: only ids leave this method.
+        jobs = self.sudo().printing_job_ids
+        jobs = jobs.filtered(lambda j: j.state != 'cancel') or jobs
+        action = {
             'type': 'ir.actions.act_window',
             'name': self.env._('Print Jobs'),
             'res_model': 'mrp.production',
-            'view_mode': 'list,form',
-            'domain': [('id', 'in', self.printing_job_ids.ids)],
+            'context': {'create': False},
+        }
+        ref = self.env.ref
+        form = (ref('printing_production.printing_job_form').id, 'form')
+        if len(jobs) == 1:
+            return {**action, 'view_mode': 'form', 'views': [form],
+                    'res_id': jobs.id}
+        # Named views: the default ones are the raw manufacturing screens.
+        return {
+            **action,
+            'view_mode': 'list,kanban,form',
+            'views': [
+                (ref('printing_production.mrp_production_list_printing').id,
+                 'list'),
+                (ref('printing_production.printing_job_view_kanban').id,
+                 'kanban'),
+                form],
+            'search_view_id': (
+                ref('printing_production.printing_job_view_search').id,
+                'search'),
+            'domain': [('id', 'in', jobs.ids)],
         }

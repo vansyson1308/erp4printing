@@ -1,6 +1,7 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import formatLang
 
 # Fields that stay writable on a locked specification (audit/communication).
 LOCKED_SPEC_WRITABLE = {
@@ -22,6 +23,8 @@ class PrintingSpec(models.Model):
                 'printing.external.ref.mixin', 'printing.event.mixin',
                 'printing.lifecycle.mixin']
     _order = 'id desc'
+    # People remember the job and the customer, not the code.
+    _rec_names_search = ['name', 'title', 'partner_id.name']
 
     _state_transitions = {
         'draft': ('complete', 'locked'),
@@ -86,17 +89,30 @@ class PrintingSpec(models.Model):
 
     @api.depends('title', 'finished_width_mm', 'finished_height_mm', 'pages',
                  'family_id.name', 'family_id.has_pages')
+    @api.depends_context('lang')
     def _compute_summary(self):
+        def side(value):
+            # No thousands separator: "1.020" reads as a decimal to half of
+            # the world.
+            return formatLang(self.env, value, grouping=False,
+                              digits=0 if value == int(value) else 1)
         for spec in self:
             parts = [spec.family_id.name or '', spec.title or '']
             if spec.finished_width_mm and spec.finished_height_mm:
                 parts.append(
-                    f"{spec.finished_width_mm:g}×{spec.finished_height_mm:g}mm")
+                    f"{side(spec.finished_width_mm)}"
+                    f"×{side(spec.finished_height_mm)}mm")
             # A page count left over from another family is not priced, so
             # it must not be promised to the customer either.
             if spec.has_pages and spec.pages:
                 parts.append(self.env._("%s pages", spec.pages))
             spec.summary = " · ".join(p for p in parts if p)
+
+    @api.depends('name', 'title')
+    def _compute_display_name(self):
+        for spec in self:
+            spec.display_name = " — ".join(
+                part for part in (spec.name, spec.title) if part)
 
     @api.model_create_multi
     def create(self, vals_list):

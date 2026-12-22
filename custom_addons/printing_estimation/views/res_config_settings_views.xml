@@ -7,14 +7,18 @@
         <field name="arch" type="xml">
             <form position="inside">
                 <app data-string="Printing" string="Printing" name="printing_estimation">
-                    <block title="Estimating Policies (demo/reference defaults)">
-                        <setting string="Default Margin (%)"
-                                 help="Applied to new estimates; adjustable per estimate.">
+                    <block title="Estimating Policies">
+                        <setting string="Default Markup (%)" company_dependent="1"
+                                 help="Added on the planned cost of new estimates: price = cost × (1 + markup). A 30% markup is a 23.1% margin on the price. Adjustable per estimate.">
                             <field name="printing_default_margin_pct"/>
                         </setting>
-                        <setting string="Default Overhead (%)"
+                        <setting string="Default Overhead (%)" company_dependent="1"
                                  help="Managerial overhead allocation used by estimates and job costing.">
                             <field name="printing_default_overhead_pct"/>
+                        </setting>
+                        <setting string="Count plates and set-ups per printed form" company_dependent="1"
+                                 help="A 32-page body is printed as several forms, each with its own plates, make-ready sheets and press set-up. Off: one set of plates per component and one set-up per job, which prices long catalogues too low. Applies to new estimates; adjustable per estimate.">
+                            <field name="printing_count_forms"/>
                         </setting>
                     </block>
                 </app>

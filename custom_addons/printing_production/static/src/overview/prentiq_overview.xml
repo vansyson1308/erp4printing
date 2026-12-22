@@ -1,109 +1,185 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="printing_production.PrentiqOverview">
-        <div class="o_action prentiq_overview overflow-auto h-100">
-            <t t-if="state.data">
-                <div class="container-xl py-4">
-                    <div class="d-flex align-items-baseline mb-4">
+        <div class="o_action prentiq_overview overflow-auto h-100" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <div class="container-xl py-3 py-md-4">
+                <header class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <h1 class="prentiq_title mb-0">
                         <span class="prentiq_brand me-2">Prentiq</span>
-                        <span class="fs-4 text-muted" t-esc="state.data.title"/>
-                        <span class="ms-auto text-muted" t-esc="state.data.company"/>
+                        <span class="fs-4 fw-normal" t-if="state.data" t-esc="state.data.title"/>
+                    </h1>
+                    <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
+                        <t t-if="state.data">
+                            <span class="prentiq_quiet" t-esc="state.data.company"/>
+                            <button type="button" class="btn btn-secondary"
+                                    t-foreach="state.data.shortcuts" t-as="shortcut" t-key="shortcut_index"
+                                    t-on-click="() => this.open(shortcut.action)">
+                                <i t-att-class="'me-1 fa ' + shortcut.icon" aria-hidden="true"/>
+                                <span t-esc="shortcut.label"/>
+                            </button>
+                        </t>
+                        <!-- The button always says what it does; the time is
+                             not its name. -->
+                        <span t-if="updatedLabel" class="prentiq_quiet">Updated <t t-esc="updatedLabel"/></span>
+                        <button type="button" class="btn btn-secondary"
+                                t-att-disabled="state.loading" t-on-click="() => this.load()">
+                            <i class="fa fa-refresh me-1" t-att-class="state.loading ? 'prentiq_spin' : ''" aria-hidden="true"/>
+                            <span>Refresh</span>
+                        </button>
                     </div>
+                </header>
 
-                    <div class="row g-3 mb-3">
-                        <div class="col-6 col-lg-3" t-foreach="state.data.kpis" t-as="kpi" t-key="kpi_index">
-                            <div class="card prentiq_kpi h-100" t-att-class="kpi.action ? 'cursor-pointer' : ''"
-                                 t-on-click="() => this.open(kpi.action)">
-                                <div class="card-body py-3">
-                                    <div class="prentiq_kpi_value" t-att-class="kpi.tone ? ('text-' + kpi.tone) : ''"
-                                         t-esc="kpi.value"/>
-                                    <div class="fw-bold" t-esc="kpi.label"/>
-                                    <div class="text-muted small" t-esc="kpi.sublabel || ''"/>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div t-if="state.error" class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                    <span t-esc="state.error"/>
+                    <button type="button" class="btn btn-secondary ms-auto" t-on-click="() => this.load()">Try again</button>
+                </div>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-6 col-lg-3" t-foreach="state.data.money_kpis" t-as="kpi" t-key="kpi_index">
-                            <div class="card prentiq_money h-100">
-                                <div class="card-body py-2">
-                                    <div class="text-muted small" t-esc="kpi.label"/>
-                                    <div class="fs-5 fw-bold" t-esc="kpi.value"/>
-                                </div>
-                            </div>
-                        </div>
+                <div t-if="!state.data and !state.error" role="status">
+                    <span class="visually-hidden">Loading the overview...</span>
+                    <div class="prentiq_grid mb-3" aria-hidden="true">
+                        <div class="card prentiq_placeholder" t-foreach="[1, 2, 3, 4]" t-as="tile" t-key="tile"/>
                     </div>
+                    <div class="card prentiq_placeholder prentiq_placeholder_tall" aria-hidden="true"/>
+                </div>
+
+                <t t-if="state.data">
+                    <section t-if="state.data.setup" class="card mb-4 prentiq_setup">
+                        <div class="card-body">
+                            <h2 class="prentiq_section" t-esc="state.data.setup.title"/>
+                            <p t-esc="state.data.setup.intro"/>
+                            <ol class="list-unstyled mb-0">
+                                <li t-foreach="state.data.setup.steps" t-as="step" t-key="step_index">
+                                    <button type="button" class="prentiq_row btn text-start w-100 d-flex align-items-center gap-3"
+                                            t-on-click="() => this.open(step.action)">
+                                        <span class="prentiq_step" t-att-class="step.done ? 'prentiq_step_done' : ''" aria-hidden="true">
+                                            <i t-if="step.done" class="fa fa-check"/>
+                                            <t t-else="" t-esc="step_index + 1"/>
+                                        </span>
+                                        <span class="flex-grow-1">
+                                            <strong class="d-block" t-esc="step.title"/>
+                                            <span class="prentiq_quiet" t-esc="step.help"/>
+                                        </span>
+                                        <span t-if="step.done" class="prentiq_status prentiq_tone_success"
+                                              t-esc="state.data.setup.done_label"/>
+                                        <i t-else="" class="fa fa-chevron-right" aria-hidden="true"/>
+                                    </button>
+                                </li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <section class="mb-3" t-foreach="state.data.kpi_sections" t-as="section" t-key="section_index">
+                        <h2 class="prentiq_section" t-esc="section.title"/>
+                        <div class="prentiq_grid">
+                            <t t-foreach="tiles(section.keys)" t-as="kpi" t-key="kpi.key">
+                                <button t-if="kpi.action" type="button"
+                                        class="card prentiq_kpi prentiq_clickable text-start"
+                                        t-att-class="kpi.tone ? 'prentiq_edge_' + kpi.tone : ''"
+                                        t-on-click="() => this.open(kpi.action)">
+                                    <t t-call="printing_production.PrentiqKpi"/>
+                                </button>
+                                <div t-else="" class="card prentiq_kpi"
+                                     t-att-class="kpi.tone ? 'prentiq_edge_' + kpi.tone : ''">
+                                    <t t-call="printing_production.PrentiqKpi"/>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
 
                     <div class="row g-4">
-                        <div class="col-lg-5">
-                            <h5 class="prentiq_section" t-esc="state.data.attention_title"/>
-                            <t t-if="state.data.attention.length">
-                                <div class="list-group">
-                                    <button type="button"
-                                            class="list-group-item list-group-item-action d-flex align-items-center"
-                                            t-foreach="state.data.attention" t-as="item" t-key="item_index"
-                                            t-on-click="() => this.open(item.action)">
-                                        <i t-att-class="'me-2 fa ' + item.icon + ' text-' + item.tone" role="img"
-                                           t-att-aria-label="item.tone"/>
-                                        <span t-esc="item.message"/>
-                                    </button>
-                                </div>
-                            </t>
-                            <t t-else="">
-                                <div class="alert alert-success mb-0">
-                                    <i class="fa fa-check me-2" role="img" aria-label="ok"/>
+                        <section class="col-lg-5">
+                            <h2 class="prentiq_section" t-esc="state.data.attention_title"/>
+                            <div t-if="!state.data.attention.length" class="card">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-check me-2" aria-hidden="true"/>
                                     <span t-esc="state.data.attention_empty"/>
                                 </div>
-                            </t>
+                            </div>
+                            <div class="card mb-2 prentiq_attention" t-foreach="state.data.attention" t-as="group" t-key="group.key"
+                                 t-att-class="'prentiq_edge_' + group.tone">
+                                <div class="card-body py-2 px-3">
+                                    <h3 class="fs-6 fw-bold mb-1 d-flex align-items-center">
+                                        <i t-att-class="'me-2 fa ' + group.icon" aria-hidden="true"/>
+                                        <span t-esc="group.title"/>
+                                        <span class="ms-auto" t-esc="group.count"/>
+                                    </h3>
+                                    <button type="button" class="prentiq_row btn text-start w-100 d-flex gap-3"
+                                            t-foreach="group.items" t-as="item" t-key="item_index"
+                                            t-on-click="() => this.open(item.action)">
+                                        <span class="flex-grow-1 text-break" t-esc="item.label"/>
+                                        <span class="prentiq_quiet text-end" t-esc="item.detail"/>
+                                    </button>
+                                    <button t-if="group.more" type="button" class="prentiq_row btn text-start w-100 fw-bold"
+                                            t-on-click="() => this.open(group.action)">
+                                        <span t-esc="group.more"/>
+                                    </button>
+                                </div>
+                            </div>
 
-                            <h5 class="prentiq_section mt-4" t-esc="state.data.pipeline_title"/>
-                            <div class="d-flex gap-2 flex-wrap">
-                                <button type="button" class="btn btn-outline-secondary prentiq_stage"
+                            <h2 class="prentiq_section mt-4" t-esc="state.data.pipeline_title"/>
+                            <div class="prentiq_pipeline">
+                                <button type="button" class="card prentiq_clickable prentiq_stage"
                                         t-foreach="state.data.pipeline" t-as="stage" t-key="stage.key"
                                         t-on-click="() => this.open(stage.action)">
-                                    <span class="fs-4 fw-bold d-block" t-esc="stage.count"/>
+                                    <span class="fs-4 fw-bold" t-esc="stage.count_label"/>
                                     <span class="small" t-esc="stage.label"/>
                                 </button>
                             </div>
-                        </div>
+                        </section>
 
-                        <div class="col-lg-7">
-                            <h5 class="prentiq_section" t-esc="state.data.jobs_title"/>
-                            <t t-if="state.data.jobs.length">
-                                <div class="row g-3">
-                                    <div class="col-md-6" t-foreach="state.data.jobs" t-as="job" t-key="job.id">
-                                        <div class="card prentiq_job cursor-pointer h-100"
-                                             t-on-click="() => this.openJob(job.id)">
-                                            <div class="card-body py-3">
-                                                <div class="d-flex align-items-center mb-1">
-                                                    <span class="fw-bold" t-esc="job.job_code"/>
-                                                    <span t-att-class="'badge ms-auto text-bg-' + job.tone"
-                                                          t-esc="job.status"/>
-                                                </div>
-                                                <div class="text-truncate" t-esc="job.title"/>
-                                                <div class="text-muted small" t-esc="job.customer"/>
-                                                <div class="d-flex small mt-2">
-                                                    <span><i class="fa fa-clone me-1" role="img" aria-label="qty"/>
-                                                        <t t-esc="job.quantity"/></span>
-                                                    <span class="ms-3" t-if="job.deadline">
-                                                        <i class="fa fa-calendar me-1" role="img" aria-label="due"/>
-                                                        <t t-esc="job.deadline"/></span>
-                                                    <span class="ms-auto text-muted">
-                                                        <t t-esc="job.margin"/> <t t-esc="job.margin_label"/></span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </t>
-                            <t t-else="">
-                                <div class="alert alert-info" t-esc="state.data.no_jobs"/>
-                            </t>
-                        </div>
+                        <section class="col-lg-7">
+                            <div class="d-flex align-items-baseline">
+                                <h2 class="prentiq_section" t-esc="state.data.jobs_title"/>
+                                <button t-if="state.data.jobs.length" type="button" class="btn btn-link ms-auto p-0"
+                                        t-on-click="() => this.open(state.data.all_jobs.action)">
+                                    <span t-esc="state.data.all_jobs.label"/>
+                                </button>
+                            </div>
+                            <div t-if="!state.data.jobs.length" class="card">
+                                <div class="card-body py-3" t-esc="state.data.no_jobs"/>
+                            </div>
+                            <div class="prentiq_board">
+                                <button type="button" class="card prentiq_job prentiq_clickable text-start"
+                                        t-foreach="state.data.jobs" t-as="job" t-key="job.id"
+                                        t-att-class="'prentiq_edge_' + job.due_tone"
+                                        t-on-click="() => this.open(job.action)">
+                                    <span class="card-body d-block w-100 py-2 px-3">
+                                        <span class="d-flex align-items-start">
+                                            <strong class="fs-5" t-esc="job.job_code"/>
+                                            <span class="prentiq_status ms-auto" t-att-class="'prentiq_tone_' + job.tone"
+                                                  t-esc="job.status"/>
+                                        </span>
+                                        <span class="d-block fw-bold text-truncate" t-esc="job.title"/>
+                                        <span class="d-block prentiq_quiet text-truncate" t-esc="job.customer"/>
+                                        <span class="d-flex flex-wrap gap-3 mt-1">
+                                            <span><i class="fa fa-clone me-1" role="img" aria-label="Quantity"/><t t-esc="job.quantity"/></span>
+                                            <span t-if="job.due" t-att-class="'prentiq_text_' + job.due_tone">
+                                                <i class="fa fa-calendar me-1" role="img" aria-label="Due"/><t t-esc="job.due"/></span>
+                                        </span>
+                                        <span t-if="job.step" class="d-block mt-1" t-esc="job.step"/>
+                                        <span t-if="job.result" class="d-block mt-1" t-att-class="job.result_tone ? 'prentiq_text_' + job.result_tone : 'prentiq_quiet'">
+                                            <i t-if="job.result_tone === 'danger'" class="fa fa-arrow-down me-1" aria-hidden="true"/>
+                                            <t t-esc="job.result"/>
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
+                        </section>
                     </div>
-                </div>
-            </t>
+                </t>
+            </div>
         </div>
+    </t>
+
+    <t t-name="printing_production.PrentiqKpi">
+        <span class="card-body d-block w-100 py-2 px-3">
+            <span class="d-block fw-bold" t-esc="kpi.label"/>
+            <span class="d-block prentiq_kpi_value" t-att-class="kpi.tone === 'danger' ? 'prentiq_text_danger' : ''" t-esc="kpi.value"/>
+            <span class="d-block prentiq_quiet">
+                <i t-if="kpi.icon" t-att-class="'me-1 fa ' + kpi.icon" aria-hidden="true"/>
+                <t t-esc="kpi.sublabel || ''"/>
+            </span>
+        </span>
     </t>
 </templates>
