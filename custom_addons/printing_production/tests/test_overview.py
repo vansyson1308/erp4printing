@@ -342,7 +342,7 @@ class TestPrentiqOverview(TransactionCase):
             job_vi._format_number(12500),
             formatLang(job_vi.env, 12500, digits=0))
         self.assertIn(
-            format_date(job_vi.env, job.date_deadline, date_format='d MMM'),
+            format_date(job_vi.env, job.date_deadline, date_format='dd/MM'),
             job_vi._job_due()[0])
         self.assertEqual(job_vi.job_quantity_display,
                          formatLang(job_vi.env, job.product_qty, digits=0))

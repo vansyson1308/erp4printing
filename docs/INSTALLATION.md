@@ -65,6 +65,7 @@ only supported presentation environment.
 ```bash
 # Without Docker, runtime or database (seconds):
 python3 scripts/check_repo.py
+python3 scripts/check_translations.py   # after a text changed: add --update, then fill vi.po
 python3 scripts/run_engine_tests.py
 
 # Full product test suite in the container (fresh test DB):

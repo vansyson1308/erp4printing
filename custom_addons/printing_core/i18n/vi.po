@@ -17,20 +17,52 @@ msgstr ""
 
 #. module: printing_core
 #. odoo-python
+#: code:addons/printing_core/models/mixins.py:0
+msgid ""
+"%(name)s cannot be set from %(current)s to %(target)s this way. Use the "
+"action buttons of the record."
+msgstr ""
+"%(name)s không thể chuyển từ “%(current)s” sang “%(target)s” theo cách này. "
+"Hãy dùng các nút thao tác trên màn hình."
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/mixins.py:0
+msgid "%(name)s must start as a draft."
+msgstr "%(name)s phải bắt đầu ở trạng thái nháp."
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "%(pages)s pages is impossible: a leaf has two pages"
+msgstr "không thể có %(pages)s trang: mỗi tờ ruột có hai trang"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid ""
+"%(pages)s pages is not a multiple of 4: this body cannot be folded and "
+"saddle-stitched. Stitched work would need %(upper)s pages."
+msgstr ""
+"%(pages)s trang không chia hết cho 4 nên ruột không gấp và đóng ghim giữa "
+"được. Muốn đóng ghim cần %(upper)s trang."
+
+#. module: printing_core
+#. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "%s pages"
-msgstr ""
+msgstr "%s trang"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__max_colours
 msgid "0 = unconstrained."
-msgstr ""
+msgstr "0 = không giới hạn."
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "A locked specification cannot go back to draft."
-msgstr ""
+msgstr "Quy cách đã khóa không thể đưa về nháp."
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_process
@@ -38,72 +70,106 @@ msgid ""
 "A process describes WHAT must happen (Print, Cut, Laminate…).\n"
 "               Attach work centers or vendors as execution resources."
 msgstr ""
+"Công đoạn mô tả VIỆC cần làm (in, xén, cán màng…). Hãy gắn máy hoặc nhà gia "
+"công thực hiện cho từng công đoạn."
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_process.py:0
+msgid "A rate per hour needs a run speed per hour."
+msgstr "Đơn giá theo giờ cần có tốc độ chạy mỗi giờ."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Tác vụ cần thiết"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__active
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__active
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__active
 msgid "Active"
-msgstr ""
+msgstr "Đang hoạt động"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_ids
 msgid "Activities"
-msgstr ""
+msgstr "Hoạt động"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr ""
+msgstr "Hoạt động ngoại lệ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_state
 msgid "Activity State"
-msgstr ""
+msgstr "Trạng thái hoạt động"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_type_icon
 msgid "Activity Type Icon"
-msgstr ""
+msgstr "Biểu tượng loại hoạt động"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Add a component"
+msgstr "Thêm thành phần"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Add a quantity"
+msgstr "Thêm số lượng"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Add an operation"
+msgstr "Thêm công đoạn"
+
+#. module: printing_core
+#: model_terms:ir.actions.act_window,help:printing_core.action_printing_workcenters
+msgid "Add your first machine"
+msgstr "Thêm máy đầu tiên"
+
+#. module: printing_core
+#: model_terms:ir.actions.act_window,help:printing_core.action_printing_materials
+msgid "Add your first paper"
+msgstr "Thêm loại giấy đầu tiên"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "An external capability must reference a vendor."
-msgstr ""
+msgstr "Nguồn lực gia công ngoài phải có nhà cung cấp."
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "An internal capability must reference a work center."
-msgstr ""
+msgstr "Nguồn lực nội bộ phải có máy (khu vực sản xuất)."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__apply_to
 msgid "Apply To"
-msgstr ""
+msgstr "Áp dụng cho"
 
 #. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_view_form
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_product_family_view_form
 msgid "Archived"
-msgstr ""
+msgstr "Đã lưu trữ"
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_board_300_sra3_product_template
 msgid "Art Board 300gsm — SRA3"
-msgstr ""
+msgstr "Bìa Couche 300gsm — SRA3"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Số lượng tệp đính kèm"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
@@ -111,19 +177,24 @@ msgid "Back to Draft"
 msgstr "Về nháp"
 
 #. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Bleed (mm per edge)"
+msgstr "Chừa xén (mm mỗi cạnh)"
+
+#. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__bleed_mm
 msgid "Bleed Mm"
-msgstr ""
+msgstr "Chừa xén (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_product_family__default_bleed_mm
 msgid "Bleed allowance per edge used by imposition."
-msgstr ""
+msgstr "Phần chừa xén mỗi cạnh, dùng khi bình bài."
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__board
 msgid "Board"
-msgstr "Giấy bìa cứng"
+msgstr "Bìa cứng"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec_component__role__body
@@ -138,12 +209,12 @@ msgstr "Chỉ ruột"
 #. module: printing_core
 #: model:printing.product.family,name:printing_core.family_business_card
 msgid "Business Card"
-msgstr ""
+msgstr "Danh thiếp"
 
 #. module: printing_core
 #: model:ir.ui.menu,name:printing_core.menu_printing_config_resources
 msgid "Capabilities & Rate Cards"
-msgstr "Năng lực nguồn lực"
+msgstr "Năng lực & bảng đơn giá"
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_process_resource
@@ -151,64 +222,89 @@ msgid ""
 "Capabilities carry the estimating rate card: setup, run rates,\n"
 "               waste assumptions and physical constraints."
 msgstr ""
+"Mỗi năng lực mang bảng đơn giá dùng để tính giá: canh máy, đơn giá chạy, bù "
+"hao và giới hạn của máy."
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Capability Constraints"
-msgstr ""
+msgstr "Giới hạn của máy"
 
 #. module: printing_core
 #: model:printing.product.family,name:printing_core.family_catalogue
 msgid "Catalogue / Booklet"
-msgstr ""
+msgstr "Catalogue / Sách mỏng"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__category
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__process_category
 msgid "Category"
+msgstr "Nhóm công đoạn"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "Check the page count"
+msgstr "Kiểm tra lại số trang"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Checks that nothing needed for an estimate is missing."
+msgstr "Kiểm tra xem đã đủ thông tin để tính giá chưa."
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid ""
+"Choose the product family first: it fills in\n"
+"                                the usual paper, colours, finishing and\n"
+"                                quantities below."
 msgstr ""
+"Chọn dòng sản phẩm trước: hệ thống sẽ điền sẵn giấy, màu in, gia công và số "
+"lượng thường dùng ở bên dưới."
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_paper_c150_65x92_product_template
 msgid "Coated Paper 150gsm — 650×920 mm"
-msgstr ""
+msgstr "Giấy Couche 150gsm — 650×920 mm"
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_paper_c250_65x92_product_template
 msgid "Coated Paper 250gsm — 650×920 mm"
-msgstr ""
+msgstr "Giấy Couche 250gsm — 650×920 mm"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__coating
 #: model:ir.model.fields,field_description:printing_core.field_product_template__coating
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 msgid "Coating"
-msgstr ""
+msgstr "Tráng phủ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__code
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__code
 msgid "Code"
-msgstr ""
+msgstr "Mã"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_colour_units
 msgid "Colour Units"
-msgstr "Số đơn vị màu"
+msgstr "Số cụm màu"
 
 #. module: printing_core
 #: model:ir.model.constraint,message:printing_core.constraint_printing_spec_component_colours_positive
 msgid "Colour counts cannot be negative."
-msgstr ""
+msgstr "Số màu không được âm."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__colours_back
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Colours Back"
-msgstr ""
+msgstr "Màu mặt sau"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__colours_front
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Colours Front"
-msgstr ""
+msgstr "Màu mặt trước"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_product_family__default_quantities
@@ -216,32 +312,29 @@ msgid ""
 "Comma-separated default quantity options offered to the estimator (UI "
 "convenience only)."
 msgstr ""
+"Các mức số lượng gợi ý sẵn khi tính giá, cách nhau bằng dấu phẩy (chỉ để "
+"nhập nhanh)."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__title
 msgid "Commercial title of the printed product, e.g. 'Spring Catalogue 2026'."
-msgstr ""
+msgstr "Tên ấn phẩm khách hàng dùng, ví dụ “Catalogue Xuân 2026”."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__company_id
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__company_id
 msgid "Company"
-msgstr ""
+msgstr "Công ty"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__state__complete
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
 msgid "Complete"
-msgstr "Hoàn chỉnh"
+msgstr "Đủ thông tin"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__component_ids
 msgid "Component"
-msgstr ""
-
-#. module: printing_core
-#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
-msgid "Components"
 msgstr "Thành phần"
 
 #. module: printing_core
@@ -262,7 +355,28 @@ msgstr "Chỉ bìa"
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_spec
 msgid "Create a printing specification"
+msgstr "Tạo quy cách in"
+
+#. module: printing_core
+#: model_terms:ir.actions.act_window,help:printing_core.action_printing_materials
+msgid ""
+"Create one product per sheet size and grammage, for example\n"
+"               \"Couche 150 gsm, 650×920 mm\". Estimates use its size to lay out\n"
+"               the job and its rate to price it."
 msgstr ""
+"Mỗi khổ giấy và định lượng tạo một sản phẩm, ví dụ “Couche 150 gsm, 650×920 "
+"mm”. Bảng tính giá dùng khổ giấy để bình bài và đơn giá để tính tiền giấy."
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_list
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
+msgid "Created"
+msgstr "Ngày tạo"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
+msgid "Created By Me"
+msgstr "Do tôi tạo"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__create_uid
@@ -273,7 +387,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__create_uid
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Được tạo bởi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__create_date
@@ -284,17 +398,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__create_date
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Được tạo vào"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "Tiền tệ"
 
 #. module: printing_core
 #: model:printing.product.family,name:printing_core.family_custom
 msgid "Custom Print"
-msgstr ""
+msgstr "Ấn phẩm khác"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__partner_id
@@ -305,53 +419,53 @@ msgstr "Khách hàng"
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Customer & Family"
-msgstr ""
+msgstr "Khách hàng & dòng sản phẩm"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_cut
 msgid "Cut"
-msgstr ""
+msgstr "Xén"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_bleed_mm
 msgid "Default Bleed Mm"
-msgstr ""
+msgstr "Chừa xén mặc định (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_body_material_id
 msgid "Default Body Material"
-msgstr ""
+msgstr "Giấy ruột mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_colours_back
 msgid "Default Colours Back"
-msgstr ""
+msgstr "Màu mặt sau mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_colours_front
 msgid "Default Colours Front"
-msgstr ""
+msgstr "Màu mặt trước mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_cover_material_id
 msgid "Default Cover Material"
-msgstr ""
+msgstr "Giấy bìa mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_finishing_process_ids
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_product_family_view_form
 msgid "Default Finishing"
-msgstr ""
+msgstr "Gia công sau in mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__default_quantities
 msgid "Default Quantities"
-msgstr ""
+msgstr "Số lượng mặc định"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process__sequence
 msgid "Default operation order in production."
-msgstr ""
+msgstr "Thứ tự công đoạn mặc định khi sản xuất."
 
 #. module: printing_core
 #. odoo-python
@@ -360,42 +474,55 @@ msgid ""
 "Default quantities must be a comma-separated list of whole numbers, e.g. "
 "1000,2000,5000."
 msgstr ""
+"Số lượng mặc định phải là các số nguyên cách nhau bằng dấu phẩy, ví dụ "
+"1000,2000,5000."
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_product_family_view_form
 msgid "Defaults"
-msgstr ""
+msgstr "Giá trị mặc định"
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_process
 msgid "Define a printing process"
-msgstr ""
+msgstr "Khai báo công đoạn"
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_product_family
 msgid "Define a product family"
+msgstr "Khai báo dòng sản phẩm"
+
+#. module: printing_core
+#: model_terms:ir.actions.act_window,help:printing_core.action_printing_spec
+msgid ""
+"Describe once what will be printed: size, paper, colours,\n"
+"               finishing and the quantities the customer asks for. Estimates,\n"
+"               quotations and jobs all read from it."
 msgstr ""
+"Mô tả một lần những gì cần in: khổ, giấy, màu, gia công sau in và các mức số"
+" lượng khách hỏi. Bảng tính giá, báo giá và lệnh sản xuất đều lấy từ đây."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__description
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_view_form
 msgid "Description"
-msgstr ""
+msgstr "Mô tả"
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_digital_sra3_200_product_template
 msgid "Digital Coated 200gsm — SRA3"
-msgstr ""
+msgstr "Giấy Couche in kỹ thuật số 200gsm — SRA3"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_digital_print
 msgid "Digital Print"
-msgstr ""
+msgstr "In kỹ thuật số"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:printing_core.field_printing_event_mixin__display_name
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__display_name
+#: model:ir.model.fields,field_description:printing_core.field_printing_lifecycle_mixin__display_name
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__display_name
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__display_name
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__display_name
@@ -419,46 +546,45 @@ msgstr "Nháp"
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_external_ref_mixin__sync_state__error
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__sync_state__error
 msgid "Error"
-msgstr ""
+msgstr "Lỗi"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__printing_estimating_rate
 #: model:ir.model.fields,field_description:printing_core.field_product_template__printing_estimating_rate
 msgid "Estimating Rate"
-msgstr "Đơn giá dự toán"
+msgstr "Đơn giá tính giá"
 
 #. module: printing_core
 #: model:res.groups,name:printing_core.group_printing_estimator
 msgid "Estimator / Sales"
-msgstr "Dự toán / Kinh doanh"
+msgstr "Tính giá / Kinh doanh"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/mixins.py:0
 msgid "Event: %(event)s"
-msgstr ""
+msgstr "Sự kiện: %(event)s"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Execution"
-msgstr ""
+msgstr "Thực hiện"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__external_reference
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__external_reference
 msgid "External Reference"
-msgstr ""
+msgstr "Mã bên ngoài"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__external_system
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__external_system
 msgid "External System"
-msgstr ""
+msgstr "Hệ thống bên ngoài"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process_resource__resource_type__vendor
 msgid "External Vendor"
-msgstr "Nhà cung cấp ngoài"
+msgstr "Nhà gia công ngoài"
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_product_family
@@ -466,91 +592,98 @@ msgid ""
 "Families are configuration, not code: they shape the\n"
 "               specification form and provide estimator defaults."
 msgstr ""
+"Dòng sản phẩm là cấu hình, không phải lập trình: quyết định form quy cách "
+"gồm những gì và điền sẵn giá trị mặc định khi tính giá."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__family_id
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
 msgid "Family"
-msgstr ""
+msgstr "Dòng sản phẩm"
 
 #. module: printing_core
 #: model:ir.model.constraint,message:printing_core.constraint_printing_product_family_code_uniq
 msgid "Family code must be unique."
-msgstr ""
+msgstr "Mã dòng sản phẩm không được trùng."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__finished_height_mm
 msgid "Finished Height Mm"
-msgstr ""
+msgstr "Chiều cao thành phẩm (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__finished_product_id
 msgid "Finished Product"
-msgstr ""
+msgstr "Sản phẩm hoàn chỉnh"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Finished Size (W×H mm)"
-msgstr ""
+msgstr "Khổ thành phẩm (rộng × cao, mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__finished_width_mm
 msgid "Finished Width Mm"
-msgstr ""
+msgstr "Chiều rộng thành phẩm (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__finished_product_id
 msgid ""
 "Finished product used on quotations and production for this specification "
 "revision (see finished-product identity service)."
-msgstr ""
+msgstr "Sản phẩm dùng trên báo giá và lệnh sản xuất cho bản quy cách này."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__finishing_ids
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__category__finishing
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Finishing"
-msgstr "Hoàn thiện"
+msgstr "Gia công sau in"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__quantity_basis__fixed
 msgid "Fixed / Per Setup"
-msgstr "Cố định / Theo lần cài đặt"
+msgstr "Cố định / Theo lần canh máy"
 
 #. module: printing_core
 #: model:printing.product.family,name:printing_core.family_flyer
 msgid "Flyer / Leaflet"
-msgstr ""
+msgstr "Tờ rơi / Tờ gấp"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_foil
 msgid "Foil Stamping"
-msgstr ""
+msgstr "Ép kim"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_fold
 msgid "Fold"
-msgstr ""
+msgstr "Gấp"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Người theo dõi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Người theo dõi (Đối tác)"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
+msgstr "Font biểu tượng, ví dụ: fa-tasks"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "Forecast"
+msgstr "Dự báo tồn"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Geometry"
-msgstr ""
+msgstr "Kích thước"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__coating__gloss
@@ -563,36 +696,43 @@ msgid "Glue"
 msgstr "Keo"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__gsm
 #: model:ir.model.fields,field_description:printing_core.field_product_template__gsm
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 msgid "Grammage (gsm)"
 msgstr "Định lượng (gsm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__has_cover
 msgid "Has Cover"
-msgstr ""
+msgstr "Có bìa riêng"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Có tin nhắn"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__has_pages
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__has_pages
 msgid "Has Pages"
-msgstr ""
+msgstr "Có đánh trang"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "Height (mm)"
+msgstr "Cao (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process__quantity_basis
 msgid "How the estimation engine quantifies the work of this process."
 msgstr ""
+"Khối lượng công việc của công đoạn được tính theo đơn vị nào khi tính giá."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:printing_core.field_printing_event_mixin__id
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__id
+#: model:ir.model.fields,field_description:printing_core.field_printing_lifecycle_mixin__id
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__id
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__id
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__id
@@ -603,34 +743,39 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__id
 #: model:ir.model.fields,field_description:printing_core.field_product_template__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_exception_icon
 msgid "Icon"
-msgstr ""
+msgstr "Biểu tượng"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr ""
+msgstr "Biểu tượng cho thấy một hoạt động ngoại lệ."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_external_ref_mixin__external_system
 #: model:ir.model.fields,help:printing_core.field_printing_spec__external_system
 msgid "Identifier of the external system owning or mirroring this record."
-msgstr ""
+msgstr "Tên hệ thống bên ngoài đang giữ hoặc đồng bộ bản ghi này."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Nếu chọn, bạn cần chú ý tới các tin nhắn mới."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__message_has_error
 #: model:ir.model.fields,help:printing_core.field_printing_spec__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Nếu chọn, một số tin nhắn sẽ có lỗi gửi."
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "In Stock"
+msgstr "Còn hàng"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__ink
@@ -643,29 +788,43 @@ msgid "Insert"
 msgstr "Tờ rời"
 
 #. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid ""
+"Instructions printed on the job ticket: Pantone references, folding, "
+"packing, delivery..."
+msgstr ""
+"Ghi chú in trên phiếu sản xuất: màu Pantone, cách gấp, đóng gói, giao "
+"hàng..."
+
+#. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process_resource__resource_type__workcenter
 msgid "Internal Work Center"
-msgstr "Trạm sản xuất nội bộ"
+msgstr "Máy / tổ nội bộ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Là người theo dõi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__is_preferred
 msgid "Is Preferred"
-msgstr ""
+msgstr "Ưu tiên"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__is_printing_press
 msgid "Is Printing Press"
-msgstr ""
+msgstr "Là máy in"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Job Title"
+msgstr "Tên ấn phẩm"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_laminate
 msgid "Laminate"
-msgstr ""
+msgstr "Cán màng"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__film
@@ -676,7 +835,7 @@ msgstr "Màng cán"
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__last_sync_at
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__last_sync_at
 msgid "Last Sync At"
-msgstr ""
+msgstr "Lần đồng bộ cuối"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__write_uid
@@ -687,7 +846,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__write_uid
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Cập nhật lần cuối bởi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__write_date
@@ -698,13 +857,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__write_date
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Cập nhật lần cuối vào"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__state__locked
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
 msgid "Locked"
 msgstr "Đã khóa"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid ""
+"Locked: this specification is committed to a job. Create a\n"
+"                    new revision to change it."
+msgstr ""
+"Đã khóa: quy cách này đang dùng cho một lệnh sản xuất. Muốn thay đổi, hãy "
+"tạo bản sửa đổi mới."
 
 #. module: printing_core
 #: model:ir.ui.menu,name:printing_core.menu_printing_config_machines
@@ -714,44 +882,50 @@ msgstr "Máy móc"
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_workcenters
 msgid "Machines / Work Centers"
-msgstr "Máy móc / Trạm sản xuất"
+msgstr "Máy móc / Khu vực sản xuất"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__waste_setup_sheets
-msgid "Make-ready waste in press sheets per setup."
+msgid ""
+"Make-ready waste in press sheets per setup. On a press with plates, one "
+"setup is one press form, both sides."
 msgstr ""
+"Số tờ in bù hao cho mỗi lần canh máy. Với máy dùng kẽm, một lần canh máy là "
+"một tay in, đủ hai mặt."
 
 #. module: printing_core
 #: model_terms:ir.actions.act_window,help:printing_core.action_printing_process_resource
 msgid "Map a process to a machine or vendor"
-msgstr ""
+msgstr "Gắn công đoạn với máy hoặc nhà gia công"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Mark Complete"
-msgstr "Đánh dấu hoàn chỉnh"
+msgstr "Đánh dấu đủ thông tin"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__material_id
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 msgid "Material"
-msgstr ""
+msgstr "Vật tư"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__material_type
 #: model:ir.model.fields,field_description:printing_core.field_product_template__material_type
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 msgid "Material Type"
-msgstr ""
+msgstr "Loại vật tư"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/product_template.py:0
 msgid "Material dimensions and grammage cannot be negative."
-msgstr ""
+msgstr "Kích thước và định lượng vật tư không được âm."
 
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_materials
 #: model:ir.ui.menu,name:printing_core.menu_printing_config_materials
 #: model:ir.ui.menu,name:printing_core.menu_printing_materials
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
 msgid "Materials"
 msgstr "Vật tư"
 
@@ -763,84 +937,84 @@ msgstr "Tráng mờ"
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_lam_film_matte_product_template
 msgid "Matte Lamination Film 650 mm"
-msgstr ""
+msgstr "Màng cán mờ khổ 650 mm"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__max_colours
 msgid "Max Colours"
-msgstr ""
+msgstr "Số màu tối đa"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_max_sheet_height_mm
 msgid "Max Sheet Height (mm)"
-msgstr ""
+msgstr "Cao tối đa của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__max_sheet_height_mm
 msgid "Max Sheet Height Mm"
-msgstr ""
+msgstr "Cao tối đa của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_max_sheet_width_mm
 msgid "Max Sheet Width (mm)"
-msgstr ""
+msgstr "Rộng tối đa của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__max_sheet_width_mm
 msgid "Max Sheet Width Mm"
-msgstr ""
+msgstr "Rộng tối đa của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Lỗi gửi tin nhắn"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Tin nhắn"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__min_charge
 msgid "Min Charge"
-msgstr ""
+msgstr "Giá tối thiểu"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_min_sheet_height_mm
 msgid "Min Sheet Height (mm)"
-msgstr ""
+msgstr "Cao tối thiểu của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__min_sheet_height_mm
 msgid "Min Sheet Height Mm"
-msgstr ""
+msgstr "Cao tối thiểu của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_min_sheet_width_mm
 msgid "Min Sheet Width (mm)"
-msgstr ""
+msgstr "Rộng tối thiểu của tờ (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__min_sheet_width_mm
 msgid "Min Sheet Width Mm"
-msgstr ""
+msgstr "Rộng tối thiểu của tờ (mm)"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "Minimum sheet height exceeds maximum sheet height."
-msgstr ""
+msgstr "Chiều cao tối thiểu của tờ lớn hơn chiều cao tối đa."
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "Minimum sheet width exceeds maximum sheet width."
-msgstr ""
+msgstr "Chiều rộng tối thiểu của tờ lớn hơn chiều rộng tối đa."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__my_activity_date_deadline
 msgid "My Activity Deadline"
-msgstr ""
+msgstr "Thời hạn hoạt động của tôi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__name
@@ -848,13 +1022,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__name
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__name
 msgid "Name"
-msgstr ""
+msgstr "Tên"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "New"
-msgstr ""
+msgstr "Mới"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
@@ -864,29 +1038,29 @@ msgstr "Bản sửa đổi mới"
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr ""
+msgstr "Sự kiện trên lịch cho hoạt động tiếp theo"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr ""
+msgstr "Thời hạn cho hoạt động tiếp theo"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_summary
 msgid "Next Activity Summary"
-msgstr ""
+msgstr "Tóm tắt hoạt động tiếp theo"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_type_id
 msgid "Next Activity Type"
-msgstr ""
+msgstr "Loại hoạt động tiếp theo"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_estimate__sync_state__none
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_external_ref_mixin__sync_state__none
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__sync_state__none
 msgid "Not Synced"
-msgstr ""
+msgstr "Chưa đồng bộ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__notes
@@ -901,37 +1075,37 @@ msgstr "Ghi chú"
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Số lượng tác vụ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Số lượng lỗi"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Số tin nhắn cần xử lý"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Số tin nhắn bị gửi lỗi"
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_paper_offset80_79x109_product_template
 msgid "Offset Paper 80gsm — 790×1090 mm"
-msgstr ""
+msgstr "Giấy Fort 80gsm — 790×1090 mm"
 
 #. module: printing_core
 #: model:product.template,name:printing_core.demo_plate_b1_product_template
 msgid "Offset Plate B1"
-msgstr ""
+msgstr "Kẽm offset khổ B1"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_offset_print
 msgid "Offset Print"
-msgstr ""
+msgstr "In offset"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__requires_plates
@@ -939,35 +1113,39 @@ msgid ""
 "Offset-like printing resource: plates are required per colour and side. "
 "Digital-like resources leave this unchecked."
 msgstr ""
+"Máy in dùng kẽm (offset): mỗi màu, mỗi mặt cần một tấm kẽm. Máy in kỹ thuật "
+"số thì bỏ trống ô này."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__open_height_mm
 msgid "Open Height Mm"
-msgstr ""
+msgstr "Chiều cao khổ mở (mm)"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "Open Size (W×H mm)"
-msgstr ""
+msgstr "Khổ mở (rộng × cao, mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__open_width_mm
 msgid "Open Width Mm"
-msgstr ""
+msgstr "Chiều rộng khổ mở (mm)"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__open_width_mm
 msgid "Open/flat width where relevant (folded products, covers)."
-msgstr ""
+msgstr "Chiều rộng khi mở phẳng, nếu có (sản phẩm gấp, bìa)."
 
 #. module: printing_core
-#: model:ir.model.fields,help:printing_core.field_product_product__printing_estimating_rate
 #: model:ir.model.fields,help:printing_core.field_product_template__printing_estimating_rate
 msgid ""
 "Optional estimating cost per stock unit used by the 'Estimating Rate' cost "
 "basis. Falls back to the product cost when zero. Independent from inventory "
 "valuation."
 msgstr ""
+"Đơn giá riêng để tính giá, theo đơn vị tồn kho, dùng khi căn cứ giá vật tư "
+"là “Đơn giá tính giá”. Bằng 0 thì lấy giá vốn của sản phẩm. Không ảnh hưởng "
+"đến giá trị tồn kho."
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__other
@@ -975,14 +1153,24 @@ msgid "Other"
 msgstr "Khác"
 
 #. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
+msgid "Other Materials"
+msgstr "Vật tư khác"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
+msgid "Out Of Stock"
+msgstr "Hết hàng"
+
+#. module: printing_core
 #: model:product.template,name:printing_core.demo_service_foil_product_template
 msgid "Outsourced Foil Stamping"
-msgstr ""
+msgstr "Gia công ép kim ngoài"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_pack
 msgid "Pack"
-msgstr ""
+msgstr "Đóng gói"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__packaging
@@ -997,7 +1185,7 @@ msgstr "Đóng gói"
 #. module: printing_core
 #: model:ir.model.constraint,message:printing_core.constraint_printing_spec_positive_pages
 msgid "Page count cannot be negative."
-msgstr ""
+msgstr "Số trang không được âm."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_product_family__has_pages
@@ -1006,28 +1194,46 @@ msgid ""
 "Paged product (catalogue, book): the specification carries a page count and "
 "body imposition uses pages per press sheet."
 msgstr ""
+"Sản phẩm nhiều trang (catalogue, sách): quy cách có số trang và ruột được "
+"bình bài theo số trang trên tờ in."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__pages
 msgid "Pages"
-msgstr ""
+msgstr "Số trang"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__paper
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
 msgid "Paper"
 msgstr "Giấy"
 
 #. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_search
+msgid "Paper and Board"
+msgstr "Giấy và bìa cứng"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Paper and Colours"
+msgstr "Giấy và màu in"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Paper, Finishing, Quantities"
+msgstr "Giấy, gia công, số lượng"
+
+#. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__parent_spec_id
 msgid "Parent Spec"
-msgstr ""
+msgstr "Quy cách gốc"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_estimate__sync_state__pending
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_external_ref_mixin__sync_state__pending
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__sync_state__pending
 msgid "Pending"
-msgstr ""
+msgstr "Đang chờ"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process_resource__run_rate_basis__per_1000_impressions
@@ -1057,7 +1263,7 @@ msgstr "Theo lượt in"
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__quantity_basis__plate
 msgid "Per Plate"
-msgstr "Theo bản kẽm"
+msgstr "Theo tấm kẽm"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__quantity_basis__press_sheet
@@ -1077,27 +1283,27 @@ msgstr "Theo đơn vị"
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_mrp_workcenter__press_is_perfecting
 msgid "Perfecting Press"
-msgstr "Máy in hai mặt"
+msgstr "In hai mặt một lượt"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__material_type__plate
 msgid "Plate"
-msgstr "Bản kẽm"
+msgstr "Kẽm"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_prepress_plates
 msgid "Plate Making"
-msgstr ""
+msgstr "Ra kẽm"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__is_preferred
 msgid "Preferred among the resources of the same process."
-msgstr ""
+msgstr "Được ưu tiên trong các nguồn lực của cùng công đoạn."
 
 #. module: printing_core
 #: model:ir.ui.menu,name:printing_core.menu_printing_root
 msgid "Prentiq"
-msgstr "In ấn"
+msgstr "Prentiq"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__category__prepress
@@ -1105,15 +1311,31 @@ msgid "Prepress"
 msgstr "Chế bản"
 
 #. module: printing_core
+#: model_terms:ir.actions.act_window,help:printing_core.action_printing_workcenters
+msgid ""
+"Presses, cutters, folders, laminators. Then give each one its\n"
+"               capability and rates under \"Capabilities &amp; Rate Cards\", or\n"
+"               estimates cannot use it."
+msgstr ""
+"Máy in, máy xén, máy gấp, máy cán màng. Sau đó khai báo năng lực và đơn giá "
+"cho từng máy trong “Năng lực &amp; bảng đơn giá”, nếu không bảng tính giá "
+"không dùng được máy đó."
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "Previous Revision"
+msgstr "Bản trước"
+
+#. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__parent_spec_id
 msgid "Previous revision this specification was derived from."
-msgstr ""
+msgstr "Bản quy cách trước mà bản này được sửa từ đó."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_external_ref_mixin__external_reference
 #: model:ir.model.fields,help:printing_core.field_printing_spec__external_reference
 msgid "Primary key or reference of this record in the external system."
-msgstr ""
+msgstr "Mã hoặc số tham chiếu của bản ghi này trong hệ thống bên ngoài."
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_process__category__printing
@@ -1127,25 +1349,29 @@ msgstr "In ấn"
 #. module: printing_core
 #: model:ir.module.category,description:printing_core.module_category_printing
 msgid "Printing ERP Reference Product roles"
-msgstr ""
+msgstr "Các vai trò trong hệ thống quản lý nhà in"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_event_mixin
 msgid "Printing Event Mixin"
-msgstr ""
+msgstr "Mixin sự kiện in ấn"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_external_ref_mixin
 msgid "Printing External Reference Mixin"
-msgstr ""
+msgstr "Mixin tham chiếu ngoài"
+
+#. module: printing_core
+#: model:ir.model,name:printing_core.model_printing_lifecycle_mixin
+msgid "Printing Lifecycle Mixin"
+msgstr "Mixin vòng đời"
 
 #. module: printing_core
 #: model:res.groups,name:printing_core.group_printing_manager
 msgid "Printing Manager"
-msgstr "Quản lý In ấn"
+msgstr "Quản lý xưởng in"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__is_printing_material
 #: model:ir.model.fields,field_description:printing_core.field_product_template__is_printing_material
 msgid "Printing Material"
 msgstr "Vật tư in"
@@ -1153,17 +1379,17 @@ msgstr "Vật tư in"
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_process
 msgid "Printing Process"
-msgstr "Công đoạn in"
+msgstr "Công đoạn"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_process_resource
 msgid "Printing Process Resource / Capability"
-msgstr "Nguồn lực / Năng lực công đoạn"
+msgstr "Năng lực của máy / nhà gia công"
 
 #. module: printing_core
 #: model:ir.ui.menu,name:printing_core.menu_printing_config_processes
 msgid "Printing Processes"
-msgstr "Công đoạn"
+msgstr "Danh mục công đoạn"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_product_family
@@ -1173,38 +1399,38 @@ msgstr "Dòng sản phẩm in"
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_spec_line_guard
 msgid "Printing Spec Line Guard"
-msgstr ""
+msgstr "Kiểm soát dòng quy cách"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_spec
 msgid "Printing Specification"
-msgstr "Thông số kỹ thuật in"
+msgstr "Quy cách in"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_spec_component
 msgid "Printing Specification Component"
-msgstr "Thành phần thông số in"
+msgstr "Thành phần của quy cách"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_spec_finishing
 msgid "Printing Specification Finishing Operation"
-msgstr "Gia công hoàn thiện"
+msgstr "Gia công sau in của quy cách"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_printing_spec_quantity
 msgid "Printing Specification Quantity Option"
-msgstr "Phương án số lượng"
+msgstr "Mức số lượng của quy cách"
 
 #. module: printing_core
 #: model:res.groups,name:printing_core.group_printing_user
 msgid "Printing User"
-msgstr "Người dùng In ấn"
+msgstr "Người dùng in ấn"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/product_template.py:0
 msgid "Printing materials need a material type."
-msgstr ""
+msgstr "Vật tư in cần có loại vật tư."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_mrp_workcenter__press_is_perfecting
@@ -1212,22 +1438,24 @@ msgid ""
 "Prints both sides in one pass. Non-perfecting presses need a second pass for"
 " duplex work."
 msgstr ""
+"In cả hai mặt trong một lượt chạy. Máy thường phải chạy lượt thứ hai khi in "
+"hai mặt."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__process_id
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__process_id
 msgid "Process"
-msgstr ""
+msgstr "Công đoạn"
 
 #. module: printing_core
 #: model:ir.model.constraint,message:printing_core.constraint_printing_process_code_uniq
 msgid "Process code must be unique."
-msgstr ""
+msgstr "Mã công đoạn không được trùng."
 
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_process
 msgid "Processes"
-msgstr "Công đoạn"
+msgstr "Danh mục công đoạn"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_product_template
@@ -1258,7 +1486,7 @@ msgstr "Nguồn lực sản xuất"
 #. module: printing_core
 #: model:res.groups,name:printing_core.group_printing_production
 msgid "Production User"
-msgstr "Người dùng Sản xuất"
+msgstr "Nhân viên sản xuất"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_product_family__require_artwork_gate
@@ -1266,125 +1494,126 @@ msgid ""
 "Production jobs of this family cannot start before the artwork approval gate"
 " is satisfied."
 msgstr ""
+"Lệnh sản xuất thuộc dòng sản phẩm này chỉ được bắt đầu sau khi mẫu đã duyệt."
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
-msgid "Quantities"
-msgstr "Số lượng"
+msgid "Quantities to Quote"
+msgstr "Số lượng cần báo giá"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__quantity_ids
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__quantity
 msgid "Quantity"
-msgstr ""
+msgstr "Số lượng"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__quantity_basis
 msgid "Quantity Basis"
-msgstr ""
+msgstr "Đơn vị khối lượng"
 
 #. module: printing_core
 #: model:ir.model.constraint,message:printing_core.constraint_printing_spec_quantity_quantity_positive
 msgid "Quantity options must be positive."
-msgstr ""
+msgstr "Số lượng phải lớn hơn 0."
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Rates (estimating)"
-msgstr ""
+msgstr "Đơn giá (để tính giá)"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "Rates, charges and speeds cannot be negative."
-msgstr ""
+msgstr "Đơn giá, chi phí và tốc độ không được âm."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_product_family__require_artwork_gate
 msgid "Require Artwork Gate"
-msgstr ""
+msgstr "Phải duyệt mẫu trước khi in"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__requires_plates
 msgid "Requires Plates"
-msgstr ""
+msgstr "Cần kẽm"
 
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_process_resource
 msgid "Resource Capabilities"
-msgstr "Năng lực nguồn lực"
+msgstr "Năng lực & bảng đơn giá"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__resource_count
 msgid "Resource Count"
-msgstr ""
+msgstr "Số nguồn lực"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__resource_type
 msgid "Resource Type"
-msgstr ""
+msgstr "Loại nguồn lực"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__resource_ids
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_view_list
 msgid "Resources"
-msgstr ""
+msgstr "Nguồn lực"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_view_form
 msgid "Resources / Capabilities"
-msgstr ""
+msgstr "Máy / nhà gia công thực hiện"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__activity_user_id
 msgid "Responsible User"
-msgstr ""
+msgstr "Người phụ trách"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__revision
 msgid "Revision"
-msgstr ""
+msgstr "Bản sửa đổi"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__role
 msgid "Role"
-msgstr ""
+msgstr "Thành phần"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__run_rate_basis
 msgid "Run Rate Basis"
-msgstr ""
+msgstr "Cách tính đơn giá chạy"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__run_rate_value
 msgid "Run Rate Value"
-msgstr ""
+msgstr "Đơn giá chạy"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__run_speed_per_hour
 msgid "Run Speed Per Hour"
-msgstr ""
+msgstr "Tốc độ chạy mỗi giờ"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__waste_run_pct
 msgid "Running waste as % of net press sheets (0-100)."
-msgstr ""
+msgstr "Hao hụt khi chạy, tính theo % số tờ in tốt (0-100)."
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "Running waste must be between 0 and 100 percent."
-msgstr ""
+msgstr "Hao hụt khi chạy phải từ 0 đến 100 phần trăm."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Lỗi gửi SMS"
 
 #. module: printing_core
 #: model:printing.process,name:printing_core.process_saddle_stitch
 msgid "Saddle Stitch"
-msgstr ""
+msgstr "Đóng ghim giữa"
 
 #. module: printing_core
 #: model:ir.ui.menu,name:printing_core.menu_printing_sales
@@ -1394,7 +1623,7 @@ msgstr "Kinh doanh"
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_product_family__has_cover
 msgid "Separate cover component with its own material and colours."
-msgstr ""
+msgstr "Bìa là thành phần riêng, có giấy và màu in riêng."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process__sequence
@@ -1402,30 +1631,29 @@ msgstr ""
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__sequence
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Trình tự"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__service_product_id
 msgid "Service Product"
-msgstr ""
+msgstr "Dịch vụ gia công"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_process_resource__service_product_id
 msgid "Service product used on purchase orders for outsourced work."
-msgstr ""
+msgstr "Sản phẩm dịch vụ dùng trên đơn mua hàng khi gửi gia công ngoài."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__setup_cost
 msgid "Setup Cost"
-msgstr ""
+msgstr "Chi phí canh máy"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__setup_time_min
 msgid "Setup Time (min)"
-msgstr "Thời gian cài đặt (phút)"
+msgstr "Thời gian canh máy (phút)"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__sheet_height_mm
 #: model:ir.model.fields,field_description:printing_core.field_product_template__sheet_height_mm
 msgid "Sheet Height (mm)"
 msgstr "Chiều cao tờ (mm)"
@@ -1434,21 +1662,20 @@ msgstr "Chiều cao tờ (mm)"
 #: model_terms:ir.ui.view,arch_db:printing_core.mrp_workcenter_view_form_printing
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Sheet Max (W×H mm)"
-msgstr ""
+msgstr "Khổ tờ tối đa (rộng × cao, mm)"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.mrp_workcenter_view_form_printing
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Sheet Min (W×H mm)"
-msgstr ""
+msgstr "Khổ tờ tối thiểu (rộng × cao, mm)"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.product_template_form_view_printing
 msgid "Sheet Size (W×H mm)"
-msgstr ""
+msgstr "Khổ tờ (rộng × cao, mm)"
 
 #. module: printing_core
-#: model:ir.model.fields,field_description:printing_core.field_product_product__sheet_width_mm
 #: model:ir.model.fields,field_description:printing_core.field_product_template__sheet_width_mm
 msgid "Sheet Width (mm)"
 msgstr "Chiều rộng tờ (mm)"
@@ -1457,7 +1684,7 @@ msgstr "Chiều rộng tờ (mm)"
 #. odoo-python
 #: code:addons/printing_core/models/printing_process.py:0
 msgid "Sheet dimension constraints cannot be negative."
-msgstr ""
+msgstr "Giới hạn khổ tờ không được âm."
 
 #. module: printing_core
 #. odoo-python
@@ -1466,13 +1693,15 @@ msgid ""
 "Sheet materials need a sheet width and height (one product per parent sheet "
 "size)."
 msgstr ""
+"Vật tư dạng tờ cần có chiều rộng và chiều cao (mỗi khổ giấy là một sản "
+"phẩm)."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_component__spec_id
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_finishing__spec_id
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec_quantity__spec_id
 msgid "Spec"
-msgstr ""
+msgstr "Quy cách"
 
 #. module: printing_core
 #. odoo-python
@@ -1481,6 +1710,8 @@ msgid ""
 "Specification %(name)s is locked by a committed job. Create a new revision "
 "instead."
 msgstr ""
+"Quy cách %(name)s đã khóa vì đang dùng cho một lệnh sản xuất. Hãy tạo bản "
+"sửa đổi mới."
 
 #. module: printing_core
 #. odoo-python
@@ -1489,28 +1720,36 @@ msgid ""
 "Specification %(name)s is locked by a committed job; its lines cannot "
 "change. Create a new revision instead."
 msgstr ""
+"Quy cách %(name)s đã khóa vì đang dùng cho một lệnh sản xuất nên không sửa "
+"được các dòng. Hãy tạo bản sửa đổi mới."
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "Specification %(name)s is not complete: %(problems)s."
-msgstr ""
+msgstr "Quy cách %(name)s chưa đủ thông tin: %(problems)s."
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_product_family_view_form
 msgid "Specification Shape"
-msgstr ""
+msgstr "Quy cách gồm những gì"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "Specification marked complete."
+msgstr "Quy cách đã đủ thông tin."
 
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_spec
 #: model:ir.ui.menu,name:printing_core.menu_printing_specs
 msgid "Specifications"
-msgstr "Thông số kỹ thuật"
+msgstr "Quy cách"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__state
 msgid "State"
-msgstr ""
+msgstr "Trạng thái"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
@@ -1525,57 +1764,63 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
+"Trạng thái dựa trên hoạt động\n"
+"Quá hạn: Đã qua hạn chót\n"
+"Hôm nay: Hôm nay là ngày phải thực hiện\n"
+"Kế hoạch: Cần thực hiện trong tương lai."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__summary
 msgid "Summary"
-msgstr ""
+msgstr "Tóm tắt"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_external_ref_mixin__sync_state
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__sync_state
 msgid "Sync State"
-msgstr ""
+msgstr "Trạng thái đồng bộ"
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_estimate__sync_state__synced
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_external_ref_mixin__sync_state__synced
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec__sync_state__synced
 msgid "Synced"
-msgstr ""
-
-#. module: printing_core
-#: model_terms:ir.actions.act_window,help:printing_core.action_printing_spec
-msgid ""
-"The specification is the single structured description of what\n"
-"               will be printed: geometry, components, materials, finishing and\n"
-"               quantity options."
-msgstr ""
+msgstr "Đã đồng bộ"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__title
 msgid "Title"
-msgstr ""
+msgstr "Tên ấn phẩm"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_search
+msgid "Title, code or customer"
+msgstr "Tên ấn phẩm, mã hoặc khách hàng"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__pages
 msgid "Total pages for paged products (body pages, excluding cover)."
-msgstr ""
+msgstr "Tổng số trang ruột, không tính bìa."
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr ""
+msgstr "Loại hoạt động ngoại lệ trong bản ghi."
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__product_template__coating__none
 msgid "Uncoated"
-msgstr "Không tráng phủ"
+msgstr "Không tráng"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "Unit"
+msgstr "Đơn vị"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__vendor_id
 msgid "Vendor"
-msgstr ""
+msgstr "Nhà cung cấp"
 
 #. module: printing_core
 #: model:ir.actions.act_window,name:printing_core.action_printing_vendors
@@ -1586,39 +1831,44 @@ msgstr "Nhà cung cấp"
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_resource_view_form
 msgid "Waste Assumptions"
-msgstr ""
+msgstr "Bù hao"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__waste_run_pct
 msgid "Waste Run Pct"
-msgstr ""
+msgstr "Hao hụt khi chạy (%)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__waste_setup_sheets
 msgid "Waste Setup Sheets"
-msgstr ""
+msgstr "Bù hao canh máy (tờ)"
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_spec__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Thông báo trên trang web"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Lịch sử trao đổi qua trang web"
 
 #. module: printing_core
 #: model:ir.model.fields,help:printing_core.field_printing_spec_finishing__apply_to
 msgid ""
 "Which components this operation applies to (typed — the engine never keys on"
 " process names)."
-msgstr ""
+msgstr "Công đoạn này áp dụng cho thành phần nào của ấn phẩm."
 
 #. module: printing_core
 #: model:ir.model.fields.selection,name:printing_core.selection__printing_spec_finishing__apply_to__all
 msgid "Whole Job"
 msgstr "Toàn bộ"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "Width (mm)"
+msgstr "Rộng (mm)"
 
 #. module: printing_core
 #: model:ir.model,name:printing_core.model_mrp_workcenter
@@ -1631,59 +1881,124 @@ msgid ""
 "Work units (in the process quantity basis) processed per hour. Used for "
 "expected work-order durations and per-hour costing."
 msgstr ""
+"Khối lượng làm được mỗi giờ (theo đơn vị khối lượng của công đoạn). Dùng để "
+"dự kiến thời gian công đoạn và tính đơn giá theo giờ."
 
 #. module: printing_core
 #: model:ir.model.fields,field_description:printing_core.field_printing_process_resource__workcenter_id
 msgid "Workcenter"
+msgstr "Khu vực sản xuất"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid ""
+"a finishing operation applies to the cover only, but there is no cover "
+"component"
+msgstr "có công đoạn chỉ áp dụng cho bìa nhưng quy cách không có bìa"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid ""
+"a paged product needs a body component, otherwise its pages are not priced"
 msgstr ""
+"sản phẩm nhiều trang cần có phần ruột, nếu không số trang sẽ không được tính"
+" giá"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "a quantity is entered twice"
+msgstr "có mức số lượng bị nhập hai lần"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "at least one component is required"
-msgstr ""
+msgstr "cần ít nhất một thành phần"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "at least one quantity option is required"
-msgstr ""
+msgstr "cần ít nhất một mức số lượng"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "bleed cannot be negative"
+msgstr "phần chừa xén không được âm"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_product_family_view_form
 msgid "e.g. Catalogue"
-msgstr ""
+msgstr "vd. Catalogue"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_process_view_form
 msgid "e.g. Laminate"
-msgstr ""
+msgstr "vd. Cán màng"
 
 #. module: printing_core
 #: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
 msgid "e.g. Spring Catalogue 2026"
-msgstr ""
+msgstr "vd. Catalogue Xuân 2026"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "every component needs a material"
-msgstr ""
+msgstr "thành phần nào cũng cần có giấy hoặc vật tư"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "finished size is missing"
+msgstr "thiếu khổ thành phẩm"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_material_view_list
+msgid "gsm"
+msgstr "gsm"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid "mm"
+msgstr "mm"
+
+#. module: printing_core
+#: model_terms:ir.ui.view,arch_db:printing_core.printing_spec_view_form
+msgid ""
+"mm\n"
+"                                <span class=\"text-muted ms-2\">folded products and covers only</span>"
 msgstr ""
+"mm <span class=\"text-muted ms-2\">chỉ dùng cho sản phẩm gấp và bìa</span>"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "page count is required for this family"
+msgstr "dòng sản phẩm này cần có số trang"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid "the open size is smaller than the finished size"
+msgstr "khổ mở nhỏ hơn khổ thành phẩm"
+
+#. module: printing_core
+#. odoo-python
+#: code:addons/printing_core/models/printing_spec.py:0
+msgid ""
+"this family has no separate cover: use a body or insert component, or change"
+" the family"
 msgstr ""
+"dòng sản phẩm này không có bìa riêng: hãy dùng thành phần ruột hoặc tờ rời, "
+"hoặc đổi dòng sản phẩm"
 
 #. module: printing_core
 #. odoo-python
 #: code:addons/printing_core/models/printing_spec.py:0
 msgid "this family requires a cover component"
-msgstr ""
+msgstr "dòng sản phẩm này cần có thành phần bìa"

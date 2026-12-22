@@ -74,6 +74,14 @@ class MrpProductionPrentiqOverview(models.Model):
         return formatLang(self.env, value or 0.0, digits=digits)
 
     @api.model
+    def _format_day(self, value):
+        """Day and month, short, the way the reader's language writes it."""
+        return format_date(
+            self.env, value,
+            # Translators: a date pattern, 'dd/MM' gives 15/01.
+            date_format=self.env._('d MMM'))
+
+    @api.model
     def _format_size(self, width, height):
         """'148 × 210 mm', with a decimal only when the size has one and
         never a thousands separator, which reads as a decimal elsewhere."""
@@ -140,9 +148,7 @@ class MrpProductionPrentiqOverview(models.Model):
         self.ensure_one()
         _ = self.env._
         if self.state in ('done', 'cancel'):
-            return (format_date(self.env, self.date_deadline,
-                                date_format='d MMM')
-                    if self.date_deadline else ''), 'secondary'
+            return self._format_day(self.date_deadline), 'secondary'
         if not self.date_deadline:
             # Neither late nor on time: it would never turn up anywhere.
             return _('no due date'), 'warning'
@@ -158,8 +164,7 @@ class MrpProductionPrentiqOverview(models.Model):
             return _('due today'), 'warning'
         if days == 1:
             return _('due tomorrow'), 'warning'
-        return _('due %s', format_date(
-            self.env, self.date_deadline, date_format='d MMM')), 'secondary'
+        return _('due %s', self._format_day(self.date_deadline)), 'secondary'
 
     def _job_artwork_waiting(self):
         self.ensure_one()
@@ -500,9 +505,8 @@ class MrpProductionPrentiqOverview(models.Model):
                 [{'label': f"{order.name} · {order.partner_id.name}",
                   'detail': (
                       _('expired') if order.is_expired
-                      else _('valid until %s', format_date(
-                          self.env, order.validity_date,
-                          date_format='d MMM')) if order.validity_date
+                      else _('valid until %s', self._format_day(
+                          order.validity_date)) if order.validity_date
                       else format_amount(
                           self.env, order.amount_untaxed, order.currency_id)),
                   'action': {'res_model': 'sale.order', 'res_id': order.id}}
@@ -626,8 +630,7 @@ class MrpProductionPrentiqOverview(models.Model):
                 self._overview_job_action(
                     title, [('id', 'in', to_invoice.ids)]),
                 [self._overview_job_item(job, _(
-                    'completed %s', format_date(
-                        self.env, job.date_finished, date_format='d MMM')))
+                    'completed %s', self._format_day(job.date_finished)))
                  for job in to_invoice[:ITEM_LIMIT]]))
 
         review = []

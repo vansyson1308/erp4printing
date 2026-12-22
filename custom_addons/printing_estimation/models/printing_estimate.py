@@ -122,6 +122,21 @@ class PrintingEstimate(models.Model):
         'CHECK(overhead_pct >= 0 AND overhead_pct < 1000)',
         'Overhead percentage out of range.')
 
+    def _state_label(self):
+        self.ensure_one()
+        labels = dict(self._fields['state']._description_selection(self.env))
+        return labels.get(self.state, self.state)
+
+    def _printing_event_text(self, event_name, payload):
+        texts = {
+            'printing.estimate.approved': self.env._("Estimate approved."),
+            'printing.quote.generated': self.env._("Quotation prepared."),
+            'printing.quote.committed': self.env._(
+                "Quotation confirmed: the selected option is committed."),
+        }
+        return texts.get(event_name) or super()._printing_event_text(
+            event_name, payload)
+
     @api.depends('option_ids')
     def _compute_option_count(self):
         for estimate in self:
@@ -234,7 +249,7 @@ class PrintingEstimate(models.Model):
                     raise UserError(self.env._(
                         "Estimate %(name)s is %(state)s and immutable. "
                         "Create a new version instead.",
-                        name=estimate.name, state=estimate.state))
+                        name=estimate.name, state=estimate._state_label()))
         return super().write(vals)
 
     def unlink(self):
@@ -244,7 +259,7 @@ class PrintingEstimate(models.Model):
                 raise UserError(self.env._(
                     "Estimate %(name)s is %(state)s and part of the "
                     "commercial audit trail; it cannot be deleted.",
-                    name=estimate.name, state=estimate.state))
+                    name=estimate.name, state=estimate._state_label()))
         return super().unlink()
 
     # ------------------------------------------------------------------
@@ -582,7 +597,8 @@ class PrintingEstimate(models.Model):
             return self._to_estimate_currency(value, resource.currency_id)
         return ResourceInput(
             id=resource.id,
-            name=resource.name,
+            # In the estimator's language, like the names of the processes.
+            name=resource.display_name,
             process_code=resource.process_id.code,
             process_name=resource.process_id.name,
             process_category=resource.process_id.category,
@@ -863,7 +879,7 @@ class PrintingEstimateOption(models.Model):
                 raise UserError(self.env._(
                     "Options of the %(state)s estimate %(name)s are "
                     "immutable snapshots.",
-                    state=option.estimate_id.state,
+                    state=option.estimate_id._state_label(),
                     name=option.estimate_id.name))
 
     @api.model_create_multi
@@ -1028,7 +1044,7 @@ class PrintingEstimateLine(models.Model):
                 raise UserError(self.env._(
                     "Cost lines of the %(state)s estimate %(name)s are "
                     "immutable snapshots.",
-                    state=line.option_id.estimate_id.state,
+                    state=line.option_id.estimate_id._state_label(),
                     name=line.option_id.estimate_id.name))
 
     @api.model_create_multi

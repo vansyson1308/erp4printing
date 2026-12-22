@@ -94,7 +94,8 @@ Rules the figures follow:
 - Orders in hand counts of a split job only the part not completed yet.
 - Amounts in other currencies, also of jobs of other selected companies, are
   converted to the currency of the current company.
-- Numbers, amounts and dates follow the reader's language.
+- Numbers, amounts and dates follow the reader's language. The Vietnamese
+  words are fixed in [GLOSSARY_VI.md](GLOSSARY_VI.md).
 - Figures refresh with the button and by themselves every two minutes while
   the browser tab is visible, so a wall screen stays current. If the server does not answer, the page says so and
   keeps the last figures.

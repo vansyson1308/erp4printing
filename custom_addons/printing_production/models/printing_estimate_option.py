@@ -10,11 +10,25 @@ from collections import defaultdict
 from odoo import Command, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.printing_estimation.models.engine_text import engine_text
+
 from .mrp_bom import SNAPSHOT_GENERATOR
 
 # Estimate line sections that become BoM operations when they carry an
 # internal work center.
 OPERATION_SECTIONS = ('prepress', 'printing', 'finishing', 'packing')
+
+
+class PrintingEstimate(models.Model):
+    _inherit = 'printing.estimate'
+
+    def _printing_event_text(self, event_name, payload):
+        job = payload.get('job')
+        if event_name == 'printing.job.created':
+            return self.env._("Production job %(job)s created.", job=job)
+        if event_name == 'printing.job.completed':
+            return self.env._("Production job %(job)s completed.", job=job)
+        return super()._printing_event_text(event_name, payload)
 
 
 class PrintingEstimateOption(models.Model):
@@ -191,9 +205,16 @@ class PrintingEstimateOption(models.Model):
                         "product to generate purchase orders.",
                         resource=line.resource_id.display_name))
                 quantity = line.quantity or 1.0
+                # The vendor reads this, and the ticket repeats it: say it in
+                # the vendor's language, without our notes on the price.
+                vendor_env = self.with_context(
+                    lang=vendor.lang or self.env.lang).env
+                work = engine_text(
+                    vendor_env, (line.description_data or [None])[0],
+                    line.name)
                 order_lines.append(Command.create({
                     'product_id': product.id,
-                    'name': f"[{job.job_code}] {line.name}",
+                    'name': f"[{job.job_code}] {work}",
                     'product_qty': quantity,
                     'price_unit': line.amount / quantity,
                     'printing_job_id': job.id,

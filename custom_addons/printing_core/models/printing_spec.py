@@ -187,6 +187,11 @@ class PrintingSpec(models.Model):
             spec._set_state('complete')
             spec._fire_printing_event('printing.spec.completed')
 
+    def _printing_event_text(self, event_name, payload):
+        if event_name == 'printing.spec.completed':
+            return self.env._("Specification marked complete.")
+        return super()._printing_event_text(event_name, payload)
+
     def action_reset_draft(self):
         for spec in self:
             if spec.state == 'locked':

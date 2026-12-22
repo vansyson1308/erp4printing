@@ -118,10 +118,23 @@ class PrintingProcessResource(models.Model):
                  'workcenter_id.name', 'vendor_id.name')
     def _compute_name(self):
         for resource in self:
-            executor = (resource.workcenter_id.name
-                        if resource.resource_type == 'workcenter'
-                        else resource.vendor_id.name) or '?'
-            resource.name = f"{resource.process_id.name} @ {executor}"
+            resource.name = resource._get_label()
+
+    @api.depends('name', 'process_id.name')
+    @api.depends_context('lang')
+    def _compute_display_name(self):
+        # ``name`` is stored in the language of whoever saved it last; the
+        # process has a name in every language.
+        for resource in self:
+            # sudo: whoever may read ``name`` may read the same words here,
+            # also without rights on work centers.
+            resource.display_name = resource.sudo()._get_label()
+
+    def _get_label(self):
+        self.ensure_one()
+        executor = (self.workcenter_id if self.resource_type == 'workcenter'
+                    else self.vendor_id)
+        return f"{self.process_id.name} @ {executor.name or '?'}"
 
     @api.constrains('resource_type', 'workcenter_id', 'vendor_id')
     def _check_resource_target(self):

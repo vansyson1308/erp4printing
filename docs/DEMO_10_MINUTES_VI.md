@@ -46,7 +46,7 @@ cứng trong code."*
 **Print ▸ Quotation / Order**.
 
 - PDF thật: logo + địa chỉ An Phú Printworks, tiếng Việt một ngôn ngữ,
-  mô tả spec (Vật liệu / Màu in / Gia công / Số lượng), bảng
+  mô tả quy cách (Chất liệu / Màu in / Gia công sau in / Số lượng), bảng
   **Phương án số lượng** với badge "Đã chọn", VAT 10% nhất quán từ dòng
   hàng đến tổng, footer số trang.
 

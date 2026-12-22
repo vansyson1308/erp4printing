@@ -46,7 +46,8 @@ chatter-posted): `printing.spec.completed`,
 1. **Odoo automation rules** (Settings ▸ Technical ▸ Automation) on the
    state fields of the same models — no code, supports outbound webhooks.
 2. **Code**: override `_fire_printing_event` in a small connector addon to
-   push to a queue/endpoint.
+   push to a queue/endpoint. An addon that fires events of its own also
+   extends `_printing_event_text`, which says the event in words in the chatter.
 
 ## What is intentionally NOT included
 

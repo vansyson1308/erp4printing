@@ -107,7 +107,8 @@ class MrpProduction(models.Model):
         for production in self:
             production.job_due_display = format_date(
                 self.env, production.date_deadline,
-                date_format='d MMM y') if production.date_deadline else ''
+                # Translators: a date pattern, 'dd/MM/y' gives 15/01/2026.
+                date_format=self.env._('d MMM y'))
 
     @api.depends('state')
     @api.depends_context('lang')
@@ -546,6 +547,7 @@ class MrpProduction(models.Model):
         'sale_line_id.order_id.order_line.invoice_lines.parent_state',
         'sale_line_id.order_id.order_line.invoice_lines.balance',
         'job_short_note', 'state')
+    @api.depends_context('lang')
     def _compute_job_costs(self):
         for production in self:
             # Narrow privileged read: a user allowed to read the job may
@@ -592,27 +594,29 @@ class MrpProduction(models.Model):
             production.actual_margin_pct = (
                 production.actual_margin / production.actual_revenue * 100
                 if production.actual_revenue else 0.0)
-            variance_pct = (
-                production.cost_variance / production.planned_total_cost * 100
-                if production.planned_total_cost else 0.0)
+            variance_pct = formatLang(
+                self.env,
+                abs(production.cost_variance / production.planned_total_cost
+                    * 100) if production.planned_total_cost else 0.0,
+                digits=1)
             if not production.planned_total_cost:
                 production.cost_variance_label = ''
             elif production.job_short_quantity:
                 # The plan is for the full order: printing less is no saving.
-                values = {'pct': abs(variance_pct),
+                values = {'pct': variance_pct,
                           'short': production.job_short_note}
                 production.cost_variance_label = (
-                    self.env._("Unfavorable — %(pct).1f%% over plan with "
+                    self.env._("Unfavorable — %(pct)s%% over plan with "
                                "%(short)s", **values)
                     if production.cost_variance > 0 else
                     self.env._("Short quantity — %(short)s; cost is "
-                               "%(pct).1f%% under the full plan", **values))
+                               "%(pct)s%% under the full plan", **values))
             elif production.cost_variance < 0:
                 production.cost_variance_label = self.env._(
-                    "Favorable — %(pct).1f%% under plan", pct=-variance_pct)
+                    "Favorable — %(pct)s%% under plan", pct=variance_pct)
             elif production.cost_variance > 0:
                 production.cost_variance_label = self.env._(
-                    "Unfavorable — %(pct).1f%% over plan", pct=variance_pct)
+                    "Unfavorable — %(pct)s%% over plan", pct=variance_pct)
             else:
                 production.cost_variance_label = self.env._("On plan")
             production.variance_driver = production._variance_driver(
@@ -635,6 +639,7 @@ class MrpProduction(models.Model):
         return labels[driver]
 
     @api.depends('planned_total_cost', 'job_short_quantity')
+    @api.depends_context('lang')
     def _compute_job_cost_table_html(self):
         from markupsafe import Markup, escape
         from odoo.tools.misc import format_amount
