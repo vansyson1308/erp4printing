@@ -22,6 +22,15 @@
   being converted 1:1.
 - Salespeople without a printing role can commit a printing quotation.
 
+### Vietnamese
+
+- The whole product is available in Vietnamese, in the words of a print shop
+  (docs/GLOSSARY_VI.md); CI refuses a text without a translation.
+- Purchase orders for outsourced work are written in the vendor's language,
+  and machines are named in the reader's.
+- The chatter says what happened in words instead of showing the technical
+  name of the event. Dates and percentages follow the language.
+
 ### Upgrading a database with several companies
 
 Records now belong to the company they were entered in. Rate cards and

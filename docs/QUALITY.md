@@ -22,7 +22,7 @@ docker compose run --rm app test
 
 | Workflow | When | What |
 |---|---|---|
-| **CI** | every pull request and `main` | syntax, XML, one version across the addons and the changelog, documentation links, engine tests without the runtime (seconds) |
+| **CI** | every pull request and `main` | syntax, XML, one version across the addons and the changelog, documentation links, a complete Vietnamese translation, engine tests without the runtime (seconds) |
 | **Integration** | every pull request and `main`, except documentation-only changes | the full suite on the pinned runtime, then the demo seed and the headless UI smoke |
 | **Screenshots** | pull requests that touch a screen, or by hand | the real application as each demo persona at 1440×900 and 390×844 |
 

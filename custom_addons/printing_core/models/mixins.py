@@ -45,8 +45,13 @@ class PrintingEventMixin(models.AbstractModel):
             _logger.info("printing event %s :: %s(%s) %s",
                          event_name, record._name, record.id, payload or {})
             if hasattr(record, 'message_post'):
-                record.message_post(body=self.env._(
-                    "Event: %(event)s", event=event_name))
+                record.message_post(body=self._printing_event_text(
+                    event_name, payload or {}))
+
+    def _printing_event_text(self, event_name, payload):
+        """Sentence for the chatter. The addon that fires an event says it
+        in words; an unknown one is shown by its technical name."""
+        return self.env._("Event: %(event)s", event=event_name)
 
 
 # Proof that a state change comes from _set_state(). An object in the context

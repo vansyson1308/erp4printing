@@ -16,83 +16,215 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "% margin on price)"
+msgstr "% lợi nhuận trên giá bán)"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
+msgid "% markup,"
+msgstr "% cộng thêm trên giá vốn,"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"%(material)s (%(role)s, %(ups)s-up, %(forms)s press forms, %(sheets)s sheets"
+" incl. %(waste)s waste)"
+msgstr ""
+"%(material)s (%(role)s, %(ups)s con/tờ, %(forms)s tay in, %(sheets)s tờ gồm "
+"%(waste)s tờ bù hao)"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"%(material)s (%(role)s, %(ups)s-up, %(sheets)s sheets incl. %(waste)s waste)"
+msgstr ""
+"%(material)s (%(role)s, %(ups)s con/tờ, %(sheets)s tờ gồm %(waste)s tờ bù "
+"hao)"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid "%(order)s cannot be confirmed. %(reason)s"
+msgstr "Chưa xác nhận được %(order)s. %(reason)s"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"%(order)s cannot be confirmed: another option of %(name)s is already "
+"committed. Create a new estimate version."
+msgstr ""
+"Chưa xác nhận được %(order)s: %(name)s đã chốt một phương án khác. Hãy tạo "
+"phiên bản mới của bảng tính giá."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"%(order)s cannot be confirmed: estimate %(name)s is already sold on "
+"%(other)s. Create a new estimate version to sell the job again."
+msgstr ""
+"Chưa xác nhận được %(order)s: bảng tính giá %(name)s đã bán ở đơn %(other)s."
+" Muốn bán lại, hãy tạo phiên bản mới của bảng tính giá."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid "%(order)s cannot be confirmed: estimate %(name)s is not approved."
+msgstr "Chưa xác nhận được %(order)s: bảng tính giá %(name)s chưa được duyệt."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"%(order)s cannot be confirmed: it sells %(ordered)s units but the selected "
+"option of %(name)s was priced for %(priced)s. Select the option with the "
+"ordered quantity, or add that quantity to the specification."
+msgstr ""
+"Chưa xác nhận được %(order)s: đơn hàng ghi số lượng %(ordered)s nhưng phương"
+" án đã chọn của %(name)s được tính giá cho %(priced)s. Hãy chọn phương án "
+"đúng số lượng đặt, hoặc thêm số lượng đó vào quy cách."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"%(order)s cannot be confirmed: specification %(name)s is not complete: "
+"%(problems)s."
+msgstr ""
+"Chưa xác nhận được %(order)s: quy cách %(name)s chưa đủ thông tin: "
+"%(problems)s."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "%(process)s — %(resource)s (%(quantity)s %(uom)s)"
+msgstr "%(process)s — %(resource)s (%(quantity)s %(uom)s)"
+
+#. module: printing_estimation
 #: model:ir.actions.report,print_report_name:printing_estimation.action_report_printing_estimate
 msgid "'Estimate - %s' % (object.name)"
-msgstr ""
+msgstr "'Bảng tính giá - %s' % (object.name)"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid ""
 "<br/>\n"
 "                                <strong>Cost Basis:</strong>"
-msgstr ""
+msgstr "<br/> <strong>Căn cứ giá vật tư:</strong>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid ""
 "<br/>\n"
-"                                <strong>Margin:</strong>"
-msgstr ""
+"                                <strong>Markup on cost:</strong>"
+msgstr "<br/> <strong>Cộng thêm trên giá vốn:</strong>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid ""
 "<br/>\n"
 "                                <strong>Specification:</strong>"
-msgstr ""
+msgstr "<br/> <strong>Quy cách:</strong>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid ""
 "<br/>\n"
 "                                <strong>Version:</strong>"
-msgstr ""
+msgstr "<br/> <strong>Phiên bản:</strong>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "<span class=\"o_stat_text\">Quotation</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Báo giá</span>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "<strong>Customer:</strong>"
-msgstr ""
+msgstr "<strong>Khách hàng:</strong>"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "<strong>Status:</strong>"
+msgstr "<strong>Trạng thái:</strong>"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid ""
+"A 32-page body is printed as several forms, each with its own plates, make-"
+"ready sheets and press set-up. Off: one set of plates per component and one "
+"set-up per job, which prices long catalogues too low. Applies to new "
+"estimates; adjustable per estimate."
 msgstr ""
+"Ruột 32 trang được in thành nhiều tay, mỗi tay có bộ kẽm, giấy bù hao và lần"
+" canh máy riêng. Tắt: mỗi thành phần chỉ tính một bộ kẽm và mỗi lệnh một lần"
+" canh máy, khiến catalogue dày bị tính giá quá thấp. Áp dụng cho bảng tính "
+"giá mới; có thể chỉnh trên từng bảng."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid "A payment was received, but the quotation stays open. %(reason)s"
+msgstr "Đã nhận được một khoản thanh toán nhưng báo giá vẫn để mở. %(reason)s"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Tác vụ cần thiết"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_ids
 msgid "Activities"
-msgstr ""
+msgstr "Hoạt động"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr ""
+msgstr "Hoạt động ngoại lệ"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_state
 msgid "Activity State"
-msgstr ""
+msgstr "Trạng thái hoạt động"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_type_icon
 msgid "Activity Type Icon"
+msgstr "Biểu tượng loại hoạt động"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid ""
+"Added on the planned cost of new estimates: price = cost × (1 + markup). A "
+"30% markup is a 23.1% margin on the price. Adjustable per estimate."
 msgstr ""
+"Cộng vào giá vốn kế hoạch của bảng tính giá mới: giá bán = giá vốn × (1 + tỷ"
+" lệ cộng thêm). Cộng thêm 30% trên giá vốn tương đương lợi nhuận 23,1% trên "
+"giá bán. Có thể chỉnh trên từng bảng."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_option__margin_pct
+msgid "Added on the planned cost: price = cost × (1 + markup)."
+msgstr "Cộng vào giá vốn kế hoạch: giá bán = giá vốn × (1 + tỷ lệ cộng thêm)."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__margin_pct
+msgid ""
+"Added on the planned cost: price = cost × (1 + markup). The margin on the "
+"price is lower; every option shows it."
+msgstr ""
+"Cộng vào giá vốn kế hoạch: giá bán = giá vốn × (1 + tỷ lệ cộng thêm). Biên "
+"lợi nhuận trên giá bán sẽ thấp hơn con số này và được ghi ở từng phương án."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Affected quantities:"
-msgstr "Số lượng bị ảnh hưởng:"
+msgstr "Các mức số lượng bị ảnh hưởng:"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__alternative
@@ -100,32 +232,28 @@ msgid "Alternative"
 msgstr "Phương án khác"
 
 #. module: printing_estimation
-#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
-msgid "These quantity alternatives are for your consideration; the order above reflects the selected option."
-msgstr "Các phương án số lượng dưới đây là lựa chọn thay thế; đơn hàng phía trên áp dụng phương án đã chọn."
-
-#. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__amount
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Amount"
-msgstr ""
+msgstr "Thành tiền"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "An estimate with a committed option cannot be cancelled."
-msgstr ""
+msgstr "Không hủy được bảng tính giá đã có phương án chốt."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "An estimate without options cannot be approved."
-msgstr ""
+msgstr "Không duyệt được bảng tính giá chưa có phương án nào."
 
 #. module: printing_estimation
-#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
-msgid "Applied to new estimates; adjustable per estimate."
-msgstr ""
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "An option is committed by confirming its quotation."
+msgstr "Phương án chỉ được chốt khi xác nhận báo giá của nó."
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -136,7 +264,7 @@ msgstr "Duyệt"
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Approve the estimate before generating a quotation."
-msgstr ""
+msgstr "Hãy duyệt bảng tính giá trước khi tạo báo giá."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__approved
@@ -147,17 +275,22 @@ msgstr "Đã duyệt"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Số lượng tệp đính kèm"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__calc_trace
 msgid "Calc Trace"
-msgstr ""
+msgstr "Nhật ký tính toán"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Cancel"
 msgstr "Hủy"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Cancel this estimate?"
+msgstr "Hủy bảng tính giá này?"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__cancelled
@@ -170,6 +303,22 @@ msgid ""
 "Capture the request, then create a Print Specification from\n"
 "               the enquiry to start estimating."
 msgstr ""
+"Ghi lại yêu cầu của khách, rồi tạo quy cách in từ yêu cầu đó để bắt đầu tính"
+" giá."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__count_forms
+msgid ""
+"Charge plates, make-ready sheets and press setup for every press form of a "
+"paged job. Off: one set of plates per component and one press setup per job."
+msgstr ""
+"Tính kẽm, giấy bù hao và canh máy cho từng tay in của sản phẩm nhiều trang. "
+"Tắt: mỗi thành phần một bộ kẽm và mỗi lệnh một lần canh máy."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__spec_title
+msgid "Commercial title of the printed product, e.g. 'Spring Catalogue 2026'."
+msgstr "Tên ấn phẩm khách hàng dùng, ví dụ “Catalogue Xuân 2026”."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__committed
@@ -180,14 +329,14 @@ msgstr "Đã chốt"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__committed_option_id
 msgid "Committed Option"
-msgstr ""
+msgstr "Phương án đã chốt"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_sale_order_line__printing_estimate_option_id
 msgid ""
 "Committed commercial option — the authoritative planned cost snapshot for "
 "this line."
-msgstr ""
+msgstr "Phương án đã chốt với khách: nguồn giá vốn kế hoạch của dòng này."
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_res_company
@@ -198,7 +347,7 @@ msgstr "Công ty"
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__company_id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__company_id
 msgid "Company"
-msgstr ""
+msgstr "Công ty"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -206,15 +355,12 @@ msgid "Compute Options"
 msgstr "Tính phương án"
 
 #. module: printing_estimation
-#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_estimate
-msgid ""
-"Compute quantity and route options from a specification, then\n"
-"               approve and turn the selected option into a quotation."
-msgstr ""
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__compute_warning
+msgid "Compute Warning"
+msgstr "Cảnh báo khi tính giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__computed
-#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
 msgid "Computed"
 msgstr "Đã tính"
 
@@ -226,49 +372,83 @@ msgstr "Cài đặt cấu hình"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__cost_basis
 msgid "Cost Basis"
-msgstr ""
+msgstr "Căn cứ giá vật tư"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
 msgid "Cost Buildup"
-msgstr "Cấu thành chi phí"
+msgstr "Chi tiết giá vốn"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Cost lines of the %(state)s estimate %(name)s are immutable snapshots."
 msgstr ""
+"Bảng tính giá %(name)s đang ở trạng thái “%(state)s” nên không sửa được các "
+"dòng chi phí."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_res_company__printing_count_forms
+#: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__printing_count_forms
+msgid "Count Plates and Make-ready per Press Form"
+msgstr "Tính kẽm và canh máy theo từng tay in"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__count_forms
+msgid "Count per Press Form"
+msgstr "Tính theo từng tay in"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
+msgid "Count plates and set-ups per printed form"
+msgstr "Tính kẽm và canh máy theo từng tay in"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_spec_form_estimation
 msgid "Create Estimate"
-msgstr "Tạo dự toán"
+msgstr "Tạo bảng tính giá"
 
 #. module: printing_estimation
 #: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_estimate
 msgid "Create an estimate"
-msgstr ""
+msgstr "Tạo bảng tính giá"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_list
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Created"
+msgstr "Ngày tạo"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Created By Me"
+msgstr "Do tôi tạo"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__create_uid
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__create_uid
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Được tạo bởi"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__create_date
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__create_date
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Được tạo vào"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__currency_id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__currency_id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "Tiền tệ"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Current Versions"
+msgstr "Phiên bản đang dùng"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__partner_id
@@ -277,42 +457,48 @@ msgid "Customer"
 msgstr "Khách hàng"
 
 #. module: printing_estimation
-#: model:ir.model.fields,help:printing_estimation.field_res_company__printing_default_margin_pct
-#: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_default_margin_pct
-msgid ""
-"DEMO/REFERENCE default — company margin policy, applied to new estimates and"
-" adjustable per estimate."
-msgstr ""
-
-#. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_res_company__printing_default_overhead_pct
 #: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_default_overhead_pct
 msgid ""
 "DEMO/REFERENCE default — managerial overhead allocation applied by the "
 "estimation engine and the job cost summary."
 msgstr ""
+"Giá trị mẫu/tham khảo — tỷ lệ chi phí chung phân bổ khi tính giá và khi tổng"
+" hợp giá vốn lệnh sản xuất."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_res_company__printing_default_margin_pct
+#: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_default_margin_pct
+msgid ""
+"DEMO/REFERENCE default — markup added on the planned cost of new estimates "
+"(price = cost × (1 + markup)), adjustable per estimate. 30% markup is a "
+"23.1% margin on the price."
+msgstr ""
+"Giá trị mẫu/tham khảo — tỷ lệ cộng thêm vào giá vốn kế hoạch của bảng tính "
+"giá mới (giá bán = giá vốn × (1 + tỷ lệ cộng thêm)), có thể chỉnh trên từng "
+"bảng. Cộng thêm 30% trên giá vốn là lợi nhuận 23,1% trên giá bán."
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
-msgid "Default Margin (%)"
-msgstr ""
+msgid "Default Markup (%)"
+msgstr "Tỷ lệ cộng thêm trên giá vốn mặc định (%)"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
 msgid "Default Overhead (%)"
-msgstr ""
+msgstr "Chi phí chung mặc định (%)"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_res_company__printing_default_margin_pct
 #: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__printing_default_margin_pct
-msgid "Default Printing Margin (%)"
-msgstr "Biên lợi nhuận in mặc định (%)"
+msgid "Default Printing Markup (%)"
+msgstr "Tỷ lệ cộng thêm trên giá vốn mặc định (%)"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_res_company__printing_default_overhead_pct
 #: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__printing_default_overhead_pct
 msgid "Default Printing Overhead (%)"
-msgstr "Chi phí chung in mặc định (%)"
+msgstr "Chi phí chung mặc định (%)"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__delivery
@@ -320,15 +506,46 @@ msgid "Delivery"
 msgstr "Giao hàng"
 
 #. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__description
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Description"
+msgstr "Diễn giải"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__description_data
+msgid "Description Data"
+msgstr "Dữ liệu diễn giải"
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__name
+msgid "Description as stored by the engine (English)."
+msgstr "Diễn giải do bộ tính giá lưu (tiếng Anh)."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__description
+msgid ""
+"Description in the reader's language, with everything the amount contains "
+"beyond quantity × rate."
 msgstr ""
+"Diễn giải theo ngôn ngữ người xem, kèm mọi khoản có trong thành tiền ngoài "
+"số lượng × đơn giá."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__input_fingerprint
+msgid ""
+"Digest of the specification and policies the options were computed from "
+"(technical)."
+msgstr ""
+"Mã kiểm tra của quy cách và chính sách đã dùng để tính các phương án (kỹ "
+"thuật)."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_payment_transaction__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__display_name
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_process_resource__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_res_company__display_name
 #: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__display_name
@@ -346,14 +563,14 @@ msgstr "Nháp"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__duration_min
 msgid "Duration Min"
-msgstr ""
+msgstr "Thời gian (phút)"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__estimate_id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__estimate_ids
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Estimate"
-msgstr ""
+msgstr "Bảng tính giá"
 
 #. module: printing_estimation
 #. odoo-python
@@ -361,6 +578,8 @@ msgstr ""
 msgid ""
 "Estimate %(name)s is %(state)s and immutable. Create a new version instead."
 msgstr ""
+"Bảng tính giá %(name)s đang ở trạng thái “%(state)s” nên không sửa được. Hãy"
+" tạo phiên bản mới."
 
 #. module: printing_estimation
 #. odoo-python
@@ -369,22 +588,40 @@ msgid ""
 "Estimate %(name)s is %(state)s and part of the commercial audit trail; it "
 "cannot be deleted."
 msgstr ""
+"Bảng tính giá %(name)s đang ở trạng thái “%(state)s” và phải lưu lại để đối "
+"chiếu, không xóa được."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Estimate %(name)s is immutable."
+msgstr "Bảng tính giá %(name)s không sửa được nữa."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"Estimate %(new)s (version %(version)s) replaces %(old)s on this quotation. "
+"Send it to the customer again."
 msgstr ""
+"Bảng tính giá %(new)s (phiên bản %(version)s) thay cho %(old)s trên báo giá "
+"này. Hãy gửi lại báo giá cho khách."
 
 #. module: printing_estimation
 #: model:ir.actions.report,name:printing_estimation.action_report_printing_estimate
 msgid "Estimate Breakdown"
-msgstr "Chi tiết dự toán"
+msgstr "Chi tiết bảng tính giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__estimate_count
 msgid "Estimate Count"
-msgstr ""
+msgstr "Số bảng tính giá"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Estimate approved."
+msgstr "Đã duyệt bảng tính giá."
 
 #. module: printing_estimation
 #. odoo-python
@@ -395,76 +632,82 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_spec_form_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.sale_order_form_printing
 msgid "Estimates"
-msgstr "Dự toán"
+msgstr "Bảng tính giá"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
-msgid "Estimating Policies (demo/reference defaults)"
-msgstr ""
+msgid "Estimating Policies"
+msgstr "Chính sách tính giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__cost_basis__estimating_rate
 msgid "Estimating Rate"
-msgstr "Đơn giá dự toán"
+msgstr "Đơn giá tính giá"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Estimating rate"
+msgstr "Đơn giá tính giá"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Every configured route was compatible with this specification."
-msgstr "Mọi tuyến đã cấu hình đều tương thích với thông số này."
+msgstr "Mọi phương án máy đã khai báo đều chạy được quy cách này."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_routes_html
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Excluded Routes"
-msgstr "Tuyến bị loại"
+msgstr "Phương án máy bị loại"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__duration_min
 msgid "Expected work-center minutes (drives generated operations)."
-msgstr ""
+msgstr "Số phút dự kiến trên máy (dùng để tạo công đoạn của lệnh sản xuất)."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__external_reference
 msgid "External Reference"
-msgstr ""
+msgstr "Mã bên ngoài"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__external_system
 msgid "External System"
-msgstr ""
+msgstr "Hệ thống bên ngoài"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__family_id
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
 msgid "Family"
-msgstr ""
+msgstr "Dòng sản phẩm"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__finishing
 msgid "Finishing"
-msgstr "Hoàn thiện"
+msgstr "Gia công sau in"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Finishing: %(ops)s"
-msgstr "Gia công: %(ops)s"
+msgstr "Gia công sau in: %(ops)s"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Người theo dõi"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Người theo dõi (Đối tác)"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
+msgstr "Font biểu tượng, ví dụ: fa-tasks"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -474,12 +717,12 @@ msgstr "Tạo báo giá"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Có tin nhắn"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__has_skipped_routes
 msgid "Has Skipped Routes"
-msgstr ""
+msgstr "Có phương án máy bị loại"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__cost_basis
@@ -487,120 +730,158 @@ msgid ""
 "How material costs are resolved. Resource rates always come from the "
 "capability rate card. Independent from inventory valuation."
 msgstr ""
+"Giá vật tư lấy từ đâu. Đơn giá máy và gia công luôn lấy từ bảng đơn giá. "
+"Không phụ thuộc giá trị tồn kho."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__id
+#: model:ir.model.fields,field_description:printing_estimation.field_payment_transaction__id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__id
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_process_resource__id
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__id
 #: model:ir.model.fields,field_description:printing_estimation.field_res_company__id
 #: model:ir.model.fields,field_description:printing_estimation.field_res_config_settings__id
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order__id
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_exception_icon
 msgid "Icon"
-msgstr ""
+msgstr "Biểu tượng"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr ""
+msgstr "Biểu tượng cho thấy một hoạt động ngoại lệ."
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__external_system
 msgid "Identifier of the external system owning or mirroring this record."
-msgstr ""
+msgstr "Tên hệ thống bên ngoài đang giữ hoặc đồng bộ bản ghi này."
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "Nếu chọn, bạn cần chú ý tới các tin nhắn mới."
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_error
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "Nếu chọn, một số tin nhắn sẽ có lỗi gửi."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__input_fingerprint
+msgid "Input Fingerprint"
+msgstr "Mã kiểm tra dữ liệu đầu vào"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__is_committed
 msgid "Is Committed"
-msgstr ""
+msgstr "Đã chốt"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "Là người theo dõi"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__is_outdated
+msgid "Is Outdated"
+msgstr "Đã lỗi thời"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__is_selected
 msgid "Is Selected"
-msgstr ""
+msgstr "Đã chọn"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__spec_title
+msgid "Job Title"
+msgstr "Tên ấn phẩm"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__last_sync_at
 msgid "Last Sync At"
-msgstr ""
+msgstr "Lần đồng bộ cuối"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__write_uid
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__write_uid
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Cập nhật lần cuối bởi"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__write_date
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__write_date
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Cập nhật lần cuối vào"
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_crm_lead
 msgid "Lead"
-msgstr ""
+msgstr "Lead"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__line_ids
 msgid "Line"
-msgstr ""
+msgstr "Dòng chi phí"
 
 #. module: printing_estimation
 #: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_rfqs
 msgid "Log a customer enquiry"
-msgstr ""
+msgstr "Ghi nhận yêu cầu của khách"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Machine"
+msgstr "Máy"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
 msgid "Managerial overhead allocation used by estimates and job costing."
 msgstr ""
-
-#. module: printing_estimation
-#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
-msgid "Margin (%)"
-msgstr "Biên lợi nhuận (%)"
+"Tỷ lệ chi phí chung phân bổ, dùng khi tính giá và khi tổng hợp giá vốn lệnh "
+"sản xuất."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_amount
 msgid "Margin Amount"
-msgstr ""
+msgstr "Lợi nhuận"
 
 #. module: printing_estimation
-#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__margin_pct
-#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_pct
-msgid "Margin Pct"
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate_option__margin_on_price_pct
+msgid ""
+"Margin as a share of the selling price — the same figure as the planned "
+"margin of the job. A 30% markup is 23.1% here."
 msgstr ""
+"Lợi nhuận tính theo phần trăm giá bán, cùng con số với biên lợi nhuận kế "
+"hoạch của lệnh sản xuất. Cộng thêm 30% trên giá vốn thì ở đây là 23,1%."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_on_price_pct
+msgid "Margin on Price (%)"
+msgstr "Biên lợi nhuận trên giá bán (%)"
 
 #. module: printing_estimation
 #: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_margin_range
 msgid "Margin percentage out of range."
-msgstr ""
+msgstr "Tỷ lệ cộng thêm trên giá vốn nằm ngoài khoảng cho phép."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__margin_pct
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__margin_pct
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Markup (%)"
+msgstr "Cộng thêm trên giá vốn (%)"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__material
@@ -611,39 +892,44 @@ msgstr "Vật tư"
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Material: %(material)s · Colours: %(front)s/%(back)s"
-msgstr "Vật liệu: %(material)s · Màu in: %(front)s/%(back)s"
+msgstr "Chất liệu: %(material)s · Màu in: %(front)s/%(back)s"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Lỗi gửi tin nhắn"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Tin nhắn"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__my_activity_date_deadline
 msgid "My Activity Deadline"
-msgstr ""
+msgstr "Thời hạn hoạt động của tôi"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__name
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__name
 msgid "Name"
-msgstr ""
+msgstr "Tên"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "New"
-msgstr ""
+msgstr "Mới"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_spec_form_estimation
+msgid "New Estimate"
+msgstr "Bảng tính giá mới"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.crm_lead_form_printing
 msgid "New Print Spec"
-msgstr "Tạo thông số in"
+msgstr "Tạo quy cách in"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -653,22 +939,22 @@ msgstr "Phiên bản mới"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr ""
+msgstr "Sự kiện trên lịch cho hoạt động tiếp theo"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr ""
+msgstr "Thời hạn cho hoạt động tiếp theo"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_summary
 msgid "Next Activity Summary"
-msgstr ""
+msgstr "Tóm tắt hoạt động tiếp theo"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_type_id
 msgid "Next Activity Type"
-msgstr ""
+msgstr "Loại hoạt động tiếp theo"
 
 #. module: printing_estimation
 #. odoo-python
@@ -677,50 +963,134 @@ msgid ""
 "No active printing machine is configured. Add one under Configuration → "
 "Production Resources."
 msgstr ""
+"Chưa khai báo máy in nào đang hoạt động. Hãy thêm trong Cấu hình → Nguồn lực"
+" sản xuất."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"No cost was found for %(materials)s: the options contain this material for "
+"free."
+msgstr ""
+"Chưa có giá vốn của %(materials)s: các phương án đang tính vật tư này bằng 0"
+" đồng."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"No exchange rate is configured for %(currency)s, so the price cannot be "
+"converted from %(estimate_currency)s to %(target)s. Add a rate, or use a pricelist in "
+"%(estimate_currency)s."
+msgstr ""
+"Chưa khai báo tỷ giá của %(currency)s nên không đổi được giá từ %(estimate_currency)s "
+"sang %(target)s. Hãy thêm tỷ giá, hoặc dùng bảng giá bằng %(estimate_currency)s."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"No exchange rate is configured for %(currency)s. Add one, or enter the rate "
+"in %(target)s."
+msgstr ""
+"Chưa khai báo tỷ giá của %(currency)s. Hãy thêm tỷ giá, hoặc nhập đơn giá "
+"bằng %(target)s."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"No machine or vendor configured for %(process)s can take the %(sheet)s mm "
+"sheet (%(material)s). Review the sheet-size limits under Configuration → "
+"Production Resources."
+msgstr ""
+"Không có máy hoặc nhà gia công nào khai báo cho công đoạn %(process)s nhận "
+"được tờ %(sheet)s mm (%(material)s). Hãy xem lại giới hạn khổ tờ trong Cấu "
+"hình → Nguồn lực sản xuất."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid ""
+"No options yet. Press Compute Options: every\n"
+"                                quantity of the specification is priced on\n"
+"                                every machine able to print it."
+msgstr ""
+"Chưa có phương án nào. Bấm “Tính phương án”: mỗi mức số lượng trong quy cách"
+" sẽ được tính giá trên từng máy in được."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"No plate-making resource is configured. Add one under Configuration → "
+"Production Resources."
+msgstr ""
+"Chưa khai báo nơi ra kẽm. Hãy thêm trong Cấu hình → Nguồn lực sản xuất."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"No production resource is configured for %(process)s. Add a machine or "
+"vendor under Configuration → Production Resources."
+msgstr ""
+"Công đoạn %(process)s chưa có máy hoặc nhà gia công. Hãy thêm trong Cấu hình"
+" → Nguồn lực sản xuất."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Not Compatible"
-msgstr "Không tương thích"
+msgstr "Không chạy được"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__notes
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Notes"
-msgstr ""
+msgstr "Ghi chú"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Số lượng tác vụ"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Số lượng lỗi"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Số tin nhắn cần xử lý"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Số tin nhắn bị gửi lỗi"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Offer this option on the quotation"
+msgstr "Dùng phương án này cho báo giá"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Only computed estimates can be approved."
-msgstr ""
+msgstr "Chỉ duyệt được bảng tính giá đã tính phương án."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Only one option of an estimate can be committed."
-msgstr ""
+msgstr "Mỗi bảng tính giá chỉ chốt được một phương án."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Open Quotation"
+msgstr "Mở báo giá"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -729,6 +1099,8 @@ msgid ""
 "                                breakdown (materials, prepress, printing,\n"
 "                                finishing, outsourcing, overhead)."
 msgstr ""
+"Mở từng phương án để xem chi tiết giá vốn (vật tư, chế bản, in, gia công sau"
+" in, gia công ngoài, chi phí chung)."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__option_ids
@@ -741,23 +1113,24 @@ msgstr "Phương án"
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Option %(name)s belongs to a protected estimate and cannot be deleted."
-msgstr ""
+msgstr "Phương án %(name)s thuộc bảng tính giá đã khóa nên không xóa được."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Option %(name)s is committed to an order and can no longer change."
 msgstr ""
+"Phương án %(name)s đã chốt cho một đơn hàng nên không thay đổi được nữa."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__option_count
 msgid "Option Count"
-msgstr ""
+msgstr "Số phương án"
 
 #. module: printing_estimation
 #: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_option_positive_qty
 msgid "Option quantity must be positive."
-msgstr ""
+msgstr "Số lượng của phương án phải lớn hơn 0."
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -770,6 +1143,8 @@ msgstr "Phương án"
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Options of the %(state)s estimate %(name)s are immutable snapshots."
 msgstr ""
+"Bảng tính giá %(name)s đang ở trạng thái “%(state)s” nên không sửa được các "
+"phương án."
 
 #. module: printing_estimation
 #. odoo-python
@@ -779,6 +1154,9 @@ msgid ""
 " and product cannot change. Create a new estimate version for a commercial "
 "amendment."
 msgstr ""
+"Dòng đơn hàng %(line)s gắn với phương án đã chốt %(option)s nên không đổi "
+"được số lượng, giá và sản phẩm. Muốn điều chỉnh, hãy tạo phiên bản mới của "
+"bảng tính giá."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__outsource
@@ -791,19 +1169,27 @@ msgid "Overhead"
 msgstr "Chi phí chung"
 
 #. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Overhead %(percentage)s%% (policy)"
+msgstr "Chi phí chung %(percentage)s%% (theo chính sách)"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__overhead_pct
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Overhead (%)"
 msgstr "Chi phí chung (%)"
 
 #. module: printing_estimation
-#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__overhead_pct
-msgid "Overhead Pct"
-msgstr ""
-
-#. module: printing_estimation
 #: model:ir.model.constraint,message:printing_estimation.constraint_printing_estimate_overhead_range
 msgid "Overhead percentage out of range."
-msgstr ""
+msgstr "Tỷ lệ chi phí chung nằm ngoài khoảng cho phép."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Overhead policy (%% of cost)"
+msgstr "Chính sách chi phí chung (%% trên chi phí)"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__packing
@@ -811,15 +1197,34 @@ msgid "Packing"
 msgstr "Đóng gói"
 
 #. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_res_company__printing_count_forms
+#: model:ir.model.fields,help:printing_estimation.field_res_config_settings__printing_count_forms
+msgid ""
+"Paged work is printed as several press forms, each with its own plates, "
+"make-ready sheets and press setup; cover and body are different forms too. "
+"Off: one set of plates per component and one press setup per job, as before "
+"version 0.2. Applied to new estimates, adjustable per estimate."
+msgstr ""
+"Sản phẩm nhiều trang được in thành nhiều tay, mỗi tay có bộ kẽm, giấy bù hao"
+" và lần canh máy riêng; bìa và ruột cũng là các tay khác nhau. Tắt: mỗi "
+"thành phần một bộ kẽm và mỗi lệnh một lần canh máy, như trước bản 0.2. Áp "
+"dụng cho bảng tính giá mới, có thể chỉnh trên từng bảng."
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_payment_transaction
+msgid "Payment Transaction"
+msgstr "Giao dịch thanh toán"
+
+#. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__planned_cost
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Planned Cost"
-msgstr ""
+msgstr "Giá vốn kế hoạch"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Policies"
-msgstr ""
+msgstr "Cách tính giá"
 
 #. module: printing_estimation
 #. odoo-python
@@ -828,6 +1233,8 @@ msgid ""
 "Prentiq could not build a production route for %(spec)s. Review the excluded-route reasons below:\n"
 "%(reasons)s"
 msgstr ""
+"Prentiq không tìm được phương án sản xuất cho %(spec)s. Xem lý do từng phương án máy bị loại dưới đây:\n"
+"%(reasons)s"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
@@ -836,92 +1243,114 @@ msgid ""
 "                                well and explains why each cannot run this\n"
 "                                specification."
 msgstr ""
+"Prentiq đã xét cả các máy và nhà gia công dưới đây; mỗi mục ghi rõ vì sao "
+"không chạy được quy cách này."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__prepress
 msgid "Prepress / Plates"
-msgstr "Chế bản / Bản kẽm"
+msgstr "Chế bản / Kẽm"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__previous_estimate_id
 msgid "Previous Estimate"
-msgstr ""
+msgstr "Bảng tính giá trước"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__price_total
 msgid "Price Total"
-msgstr ""
+msgstr "Tổng giá bán"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__price_unit
 msgid "Price Unit"
-msgstr ""
+msgstr "Đơn giá bán"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Prices for other quantities of the same product."
+msgstr "Giá của cùng sản phẩm theo từng mức số lượng để Quý khách tham khảo."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "Prices in this table are before tax."
+msgstr "Giá trong bảng chưa bao gồm thuế."
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__external_reference
 msgid "Primary key or reference of this record in the external system."
-msgstr ""
+msgstr "Mã hoặc số tham chiếu của bản ghi này trong hệ thống bên ngoài."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_line__section__printing
 #: model_terms:ir.ui.view,arch_db:printing_estimation.res_config_settings_view_form_printing
 msgid "Printing"
-msgstr "In"
+msgstr "In ấn"
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_printing_estimate
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order__printing_estimate_ids
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_estimate_id
 msgid "Printing Estimate"
-msgstr "Dự toán in"
+msgstr "Bảng tính giá"
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_printing_estimate_line
 msgid "Printing Estimate Cost Line"
-msgstr "Dòng chi phí dự toán"
+msgstr "Dòng chi phí của bảng tính giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order__printing_estimate_count
 msgid "Printing Estimate Count"
-msgstr ""
+msgstr "Số bảng tính giá"
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_printing_estimate_option
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_estimate_option_id
 msgid "Printing Estimate Option"
-msgstr "Phương án dự toán"
+msgstr "Phương án tính giá"
+
+#. module: printing_estimation
+#: model:ir.model,name:printing_estimation.model_printing_process_resource
+msgid "Printing Process Resource / Capability"
+msgstr "Năng lực của máy / nhà gia công"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__printing_resource_id
 msgid "Printing Route"
-msgstr "Tuyến in"
+msgstr "Phương án máy"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__printing_spec_ids
 msgid "Printing Spec"
-msgstr ""
+msgstr "Quy cách in"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_crm_lead__printing_spec_count
 msgid "Printing Spec Count"
-msgstr ""
+msgstr "Số quy cách in"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/crm_lead.py:0
 #: model:ir.model,name:printing_estimation.model_printing_spec
 msgid "Printing Specification"
-msgstr "Thông số kỹ thuật in"
+msgstr "Quy cách in"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__process_id
 msgid "Process"
-msgstr ""
+msgstr "Công đoạn"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__product_id
 msgid "Product"
-msgstr ""
+msgstr "Sản phẩm"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Puts the selected option on the linked quotation again."
+msgstr "Đưa lại phương án đã chọn vào báo giá đang liên kết."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__quantity
@@ -943,6 +1372,18 @@ msgid "Quantity: %(qty)s"
 msgstr "Số lượng: %(qty)s"
 
 #. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Quotation confirmed: the selected option is committed."
+msgstr "Đã xác nhận báo giá: phương án đã chọn được chốt."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid "Quotation prepared."
+msgstr "Đã lập báo giá."
+
+#. module: printing_estimation
 #: model:ir.ui.menu,name:printing_estimation.menu_printing_quotations
 msgid "Quotations"
 msgstr "Báo giá"
@@ -950,7 +1391,7 @@ msgstr "Báo giá"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_spec__lead_id
 msgid "RFQ / Opportunity"
-msgstr ""
+msgstr "Yêu cầu báo giá / Cơ hội"
 
 #. module: printing_estimation
 #: model:ir.actions.act_window,name:printing_estimation.action_printing_rfqs
@@ -962,12 +1403,42 @@ msgstr "Yêu cầu báo giá / Cơ hội"
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__rate
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Rate"
-msgstr ""
+msgstr "Đơn giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__rate_source
 msgid "Rate Source"
-msgstr ""
+msgstr "Mã nguồn đơn giá"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Rate card, per 1000 impressions"
+msgstr "Bảng đơn giá, theo 1000 lượt in"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Rate card, per click"
+msgstr "Bảng đơn giá, theo click"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Rate card, per hour"
+msgstr "Bảng đơn giá, theo giờ"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Rate card, per sheet"
+msgstr "Bảng đơn giá, theo tờ"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Rate card, per unit"
+msgstr "Bảng đơn giá, theo đơn vị"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
@@ -975,6 +1446,8 @@ msgid ""
 "Rates in this estimate are snapshots taken at computation\n"
 "                            time and remain valid for audit even after rate cards change."
 msgstr ""
+"Đơn giá trong bảng này được chụp lại tại thời điểm tính và giữ nguyên để đối"
+" chiếu, kể cả khi bảng đơn giá thay đổi về sau."
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__skipped_routes
@@ -982,41 +1455,43 @@ msgid ""
 "Raw engine log of evaluated-but-unusable routes (technical; shown only under"
 " developer mode — users see the grouped presentation)."
 msgstr ""
+"Nhật ký gốc của bộ tính giá về các phương án đã xét nhưng không dùng được "
+"(kỹ thuật; chỉ hiện ở chế độ nhà phát triển)."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Recompute"
+msgstr "Tính lại"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__resource_id
 msgid "Resource"
-msgstr ""
+msgstr "Nguồn lực"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__activity_user_id
 msgid "Responsible User"
-msgstr ""
-
-#. module: printing_estimation
-#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
-msgid "Route"
-msgstr "Tuyến sản xuất"
+msgstr "Người phụ trách"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__route_name
 msgid "Route Name"
-msgstr ""
+msgstr "Phương án máy"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "Lỗi gửi SMS"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__sale_line_id
 msgid "Sale Line"
-msgstr ""
+msgstr "Dòng đơn hàng"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__sale_order_id
 msgid "Sale Order"
-msgstr ""
+msgstr "Báo giá / Đơn hàng"
 
 #. module: printing_estimation
 #: model:ir.model,name:printing_estimation.model_sale_order
@@ -1032,18 +1507,18 @@ msgstr "Dòng đơn bán hàng"
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__section
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Section"
-msgstr ""
+msgstr "Hạng mục"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
-msgid "Select This Option"
-msgstr "Chọn phương án này"
+msgid "Select"
+msgstr "Chọn"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "Select a commercial option first."
-msgstr ""
+msgstr "Hãy chọn một phương án trước."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate_option__selection_state__selected
@@ -1055,49 +1530,54 @@ msgstr "Đã chọn"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__selected_option_id
 msgid "Selected Option"
-msgstr ""
+msgstr "Phương án đã chọn"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
 msgid "Selling Price ("
-msgstr ""
+msgstr "Giá bán ("
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Trình tự"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_route_data
 msgid "Skipped Route Data"
-msgstr ""
+msgstr "Dữ liệu phương án bị loại"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__skipped_routes
 msgid "Skipped Routes"
-msgstr ""
+msgstr "Phương án bị loại (nhật ký)"
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__rate_source_display
+msgid "Source of the Rate"
+msgstr "Nguồn đơn giá"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__spec_id
 #: model:ir.model.fields,field_description:printing_estimation.field_sale_order_line__printing_spec_id
 msgid "Spec"
-msgstr ""
+msgstr "Quy cách"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 msgid "Specification"
-msgstr "Thông số kỹ thuật"
+msgstr "Quy cách"
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/crm_lead.py:0
 msgid "Specifications"
-msgstr "Thông số kỹ thuật"
+msgstr "Quy cách"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.crm_lead_form_printing
 msgid "Specs"
-msgstr ""
+msgstr "Quy cách"
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__cost_basis__standard_cost
@@ -1105,10 +1585,32 @@ msgid "Standard Cost"
 msgstr "Giá vốn tiêu chuẩn"
 
 #. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Standard cost"
+msgstr "Giá vốn tiêu chuẩn"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Standard cost (preferred rate not set)"
+msgstr "Giá vốn tiêu chuẩn (chưa có đơn giá ưu tiên)"
+
+#. module: printing_estimation
+#: model_terms:ir.actions.act_window,help:printing_estimation.action_printing_estimate
+msgid ""
+"Start from a specification: Prentiq prices every quantity on\n"
+"               every machine able to print it. Approve, then turn the selected\n"
+"               option into a quotation."
+msgstr ""
+"Bắt đầu từ một quy cách: Prentiq tính giá mọi mức số lượng trên từng máy in "
+"được. Sau khi duyệt, đưa phương án đã chọn sang báo giá."
+
+#. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__state
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__state
 msgid "State"
-msgstr ""
+msgstr "Trạng thái"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__selection_state
@@ -1124,6 +1626,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
+"Trạng thái dựa trên hoạt động\n"
+"Quá hạn: Đã qua hạn chót\n"
+"Hôm nay: Hôm nay là ngày phải thực hiện\n"
+"Kế hoạch: Cần thực hiện trong tương lai."
 
 #. module: printing_estimation
 #: model:ir.model.fields.selection,name:printing_estimation.selection__printing_estimate__state__superseded
@@ -1138,13 +1644,32 @@ msgstr "Giá nhà cung cấp"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__sync_state
 msgid "Sync State"
+msgstr "Trạng thái đồng bộ"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"The %(role)s piece (%(piece)s mm, plus bleed) does not fit on the %(sheet)s "
+"mm sheet."
 msgstr ""
+"Phần %(role)s (%(piece)s mm, chưa kể chừa xén) không vừa tờ %(sheet)s mm."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"The %(sheet)s mm sheet (%(material)s) is outside this machine's configured "
+"sheet-size range; %(replacement)s is used instead."
+msgstr ""
+"Tờ %(sheet)s mm (%(material)s) nằm ngoài khổ máy này nhận được; hệ thống "
+"dùng %(replacement)s thay thế."
 
 #. module: printing_estimation
 #. odoo-python
 #: code:addons/printing_estimation/models/printing_estimate.py:0
 msgid "The estimate already has a committed option."
-msgstr ""
+msgstr "Bảng tính giá đã có phương án chốt."
 
 #. module: printing_estimation
 #. odoo-python
@@ -1153,6 +1678,117 @@ msgid ""
 "The linked quotation %(order)s is already confirmed. Use a new estimate "
 "version for commercial changes."
 msgstr ""
+"Báo giá %(order)s đang liên kết đã được xác nhận. Muốn thay đổi, hãy tạo "
+"phiên bản mới của bảng tính giá."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "The quantity marked \"Selected\" is the one quoted above."
+msgstr "Mức ghi “Đã chọn” là số lượng đang báo giá ở trên."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"The same printing estimate is sold on more than one of these order lines. "
+"Confirm only one of them."
+msgstr ""
+"Cùng một bảng tính giá đang bán trên nhiều dòng đơn hàng này. Chỉ xác nhận "
+"một dòng."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"The selected %(sheet)s mm sheet (%(material)s) is outside this machine's "
+"configured sheet-size range."
+msgstr ""
+"Tờ %(sheet)s mm (%(material)s) đã chọn nằm ngoài khổ máy này nhận được."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"The selected %(sheet)s mm sheet (%(material)s) is outside this machine's "
+"configured sheet-size range. Supported: up to %(maximum)s mm (minimum "
+"%(minimum)s mm)."
+msgstr ""
+"Tờ %(sheet)s mm (%(material)s) đã chọn nằm ngoài khổ máy này nhận được. Máy "
+"nhận tối đa %(maximum)s mm (tối thiểu %(minimum)s mm)."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"The selected %(sheet)s mm sheet (%(material)s) is outside this machine's "
+"configured sheet-size range. Supported: up to %(maximum)s mm."
+msgstr ""
+"Tờ %(sheet)s mm (%(material)s) đã chọn nằm ngoài khổ máy này nhận được. Máy "
+"nhận tối đa %(maximum)s mm."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"The specification of %(name)s changed after it was priced. Create a new "
+"estimate version, or undo the change on the specification."
+msgstr ""
+"Quy cách của %(name)s đã thay đổi sau khi tính giá. Hãy tạo phiên bản mới "
+"của bảng tính giá, hoặc khôi phục quy cách như cũ."
+
+#. module: printing_estimation
+#: model:ir.model.fields,help:printing_estimation.field_printing_estimate__is_outdated
+msgid ""
+"The specification or the policies changed after the options were computed."
+msgstr "Quy cách hoặc chính sách đã thay đổi sau khi tính phương án."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/printing_estimate.py:0
+msgid ""
+"The specification or the policies of %(name)s changed after its options were"
+" computed. Compute the options again."
+msgstr ""
+"Quy cách hoặc chính sách của %(name)s đã thay đổi sau khi tính phương án. "
+"Hãy tính lại."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
+msgid "These prices are valid until"
+msgstr "Giá có hiệu lực đến ngày"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid ""
+"This job needs %(needed)s colours; the machine is configured for up to "
+"%(available)s."
+msgstr ""
+"Ấn phẩm này cần %(needed)s màu; máy chỉ in được tối đa %(available)s màu."
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/models/sale_order.py:0
+msgid ""
+"This quotation is being revised. Please contact us for the updated offer."
+msgstr ""
+"Báo giá này đang được điều chỉnh. Quý khách vui lòng liên hệ với chúng tôi "
+"để nhận báo giá mới nhất."
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "Title, code or customer"
+msgstr "Tên ấn phẩm, mã hoặc khách hàng"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "To Approve"
+msgstr "Chờ duyệt"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_search
+msgid "To Quote"
+msgstr "Chờ báo giá"
 
 #. module: printing_estimation
 #: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
@@ -1161,16 +1797,29 @@ msgid "Total"
 msgstr "Tổng"
 
 #. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Total Price"
+msgstr "Tổng giá bán"
+
+#. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr ""
+msgstr "Loại hoạt động ngoại lệ trong bản ghi."
+
+#. module: printing_estimation
+#: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__uom_display
+msgid "Unit"
+msgstr "Đơn vị"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_option__unit_cost
 msgid "Unit Cost"
-msgstr ""
+msgstr "Giá vốn đơn vị"
 
 #. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_option_view_form
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
 #: model_terms:ir.ui.view,arch_db:printing_estimation.report_saleorder_printing_options
 msgid "Unit Price"
 msgstr "Đơn giá"
@@ -1178,52 +1827,128 @@ msgstr "Đơn giá"
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__uom_label
 msgid "Uom Label"
-msgstr ""
+msgstr "Mã đơn vị"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_form
+msgid "Update Quotation"
+msgstr "Cập nhật báo giá"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Vendor price: %(vendor)s"
+msgstr "Giá nhà cung cấp: %(vendor)s"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "Vendor price: %(vendor)s (minimum quantity %(quantity)s)"
+msgstr "Giá nhà cung cấp: %(vendor)s (số lượng tối thiểu %(quantity)s)"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__version
 msgid "Version"
-msgstr ""
+msgstr "Phiên bản"
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Thông báo trên trang web"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Lịch sử trao đổi qua trang web"
 
 #. module: printing_estimation
 #: model:ir.model.fields,help:printing_estimation.field_printing_estimate_line__rate_source
 msgid "Where the rate came from — snapshot for reproducibility."
-msgstr ""
+msgstr "Đơn giá lấy từ đâu, lưu lại để đối chiếu."
 
 #. module: printing_estimation
 #: model:ir.model.fields,field_description:printing_estimation.field_printing_estimate_line__workcenter_id
 msgid "Workcenter"
-msgstr ""
+msgstr "Khu vực sản xuất"
 
 #. module: printing_estimation
 #. odoo-python
-#: code:addons/printing_estimation/models/crm_lead.py:0
-msgid "lead_id"
-msgstr ""
-
-#. module: printing_estimation
-#: model_terms:ir.ui.view,arch_db:printing_estimation.report_printing_estimate
-msgid "margin)"
-msgstr ""
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "body"
+msgstr "ruột"
 
 #. module: printing_estimation
 #. odoo-python
-#: code:addons/printing_estimation/models/sale_order.py:0
-msgid "sale_order_id"
-msgstr ""
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "cover"
+msgstr "bìa"
 
 #. module: printing_estimation
 #. odoo-python
-#: code:addons/printing_estimation/models/crm_lead.py:0
-msgid "spec_id"
-msgstr ""
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "impressions"
+msgstr "lượt in"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "incl. %(cost)s setup"
+msgstr "gồm %(cost)s canh máy"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "incl. %(count)s setups × %(cost)s"
+msgstr "gồm %(count)s lần canh máy × %(cost)s"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "insert"
+msgstr "tờ rời"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "job"
+msgstr "lệnh"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "minimum charge applied (calculated: %(calculated)s)"
+msgstr "áp dụng giá tối thiểu (tính ra: %(calculated)s)"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_kanban
+msgid "options"
+msgstr "phương án"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "plates"
+msgstr "tấm kẽm"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "setup"
+msgstr "lần"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "sheets"
+msgstr "tờ"
+
+#. module: printing_estimation
+#. odoo-python
+#: code:addons/printing_estimation/engine/messages.py:0
+msgid "units"
+msgstr "sản phẩm"
+
+#. module: printing_estimation
+#: model_terms:ir.ui.view,arch_db:printing_estimation.printing_estimate_view_kanban
+msgid "v"
+msgstr "v"

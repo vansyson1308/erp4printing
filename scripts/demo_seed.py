@@ -50,6 +50,12 @@ def _log(message):
     print(f"[demo_seed] {message}")
 
 
+def _load_prentiq_terms():
+    env['ir.module.module']._load_module_terms(
+        ['printing_core', 'printing_estimation', 'printing_production'],
+        ['vi_VN'], overwrite=True)
+
+
 def _ensure_company():
     company = env.company
     if company.name != DEMO_COMPANY:
@@ -102,9 +108,7 @@ def _ensure_company():
     installer = env['base.language.install'].create({
         'overwrite': False, 'lang_ids': [(6, 0, [lang.id])]})
     installer.lang_install()
-    env['ir.module.module']._load_module_terms(
-        ['printing_core', 'printing_estimation', 'printing_production'],
-        ['vi_VN'], overwrite=True)
+    _load_prentiq_terms()
     # Coherent demo VAT: tax name, RATE and the customer-facing TAX GROUP
     # label (which is what quotation/invoice totals display) must agree.
     # Both company default taxes move to 10% and share a 'VAT 10%' group.
@@ -185,9 +189,14 @@ def _load_reference_master_data():
     for filename in DEMO_MASTER_FILES:
         convert_file(env, 'printing_core', filename, {},
                      mode='init', noupdate=True)
-    # Vietnamese customers: portal pages and PDFs render in their language.
+    # The papers, processes and families that were just created have
+    # Vietnamese names too; customers read them on their quotation.
+    _load_prentiq_terms()
+    # Vietnamese customers and vendors: portal pages, PDFs and purchase
+    # orders render in their language.
     for xmlid in ('demo_customer_mekong_foods', 'demo_customer_aurora_travel',
-                  'demo_customer_saigon_coffee'):
+                  'demo_customer_saigon_coffee', 'demo_vendor_foil_finishing',
+                  'demo_vendor_paper'):
         _ref(xmlid).lang = 'vi_VN'
     _log("reference master data loaded (synthetic reference values)")
 

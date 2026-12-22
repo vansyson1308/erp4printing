@@ -30,6 +30,9 @@ jobs:
       - name: XML, addon versions and documentation links
         run: python scripts/check_repo.py
 
+      - name: Vietnamese translation (complete, placeholders intact)
+        run: python scripts/check_translations.py
+
       - name: Engine tests (no runtime, no database)
         run: python scripts/run_engine_tests.py
 

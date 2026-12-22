@@ -74,6 +74,9 @@ TEMPLATES = {
     'rate_standard_cost(fallback)': _lt(
         "Standard cost (preferred rate not set)"),
     'rate_supplier': _lt("Vendor price: %(vendor)s"),
+    # The price of the smallest quantity the vendor sells, on a smaller job.
+    'rate_supplier_min': _lt(
+        "Vendor price: %(vendor)s (minimum quantity %(quantity)s)"),
     'rate_overhead_policy': _lt("Overhead policy (%% of cost)"),
     'rate_resource:per_hour': _lt("Rate card, per hour"),
     'rate_resource:per_1000_impressions': _lt(

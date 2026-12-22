@@ -426,6 +426,9 @@ class TestEstimatePolicies(EstimateCase):
         line = self._line(estimate.option_ids[0], 'material')
         self.assertEqual(line.rate, 1500)
         self.assertIn('min 100000', line.rate_source)
+        self.assertEqual(
+            line.rate_source_display,
+            'Vendor price: Flow Paper Mill (minimum quantity 100,000)')
 
     def test_hourly_rate_needs_a_speed(self):
         with self.assertRaises(UserError):

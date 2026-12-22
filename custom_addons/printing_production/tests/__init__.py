@@ -10,4 +10,5 @@ from . import test_migration
 from . import test_order_cancellation
 from . import test_salesperson
 from . import test_snapshot_guard
+from . import test_vietnamese
 from . import test_overview
