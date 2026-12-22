@@ -1,0 +1,127 @@
+# Part of the Printing ERP Reference Product. License: LGPL-3.
+from odoo import Command
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from .common import PrintingProductionCommon
+
+
+@tagged('post_install', '-at_install', 'printing_production')
+class TestOrderCancellation(PrintingProductionCommon):
+
+    def test_cancel_stops_waiting_job_and_vendor_request(self):
+        _spec, _estimate, order, job = self._confirmed_job(with_foil=True)
+        purchase = job.outsource_po_line_ids.order_id
+        self.assertEqual(purchase.state, 'draft')
+        order.action_cancel()
+        self.assertEqual(order.state, 'cancel')
+        self.assertEqual(job.state, 'cancel')
+        self.assertEqual(purchase.state, 'cancel')
+        self.assertFalse(job.bom_id.active)
+
+    def test_confirmed_vendor_order_is_left_to_purchasing(self):
+        _spec, _estimate, order, job = self._confirmed_job(with_foil=True)
+        purchase = job.outsource_po_line_ids.order_id
+        purchase.button_confirm()
+        self.assertFalse(purchase.activity_ids)
+        order.action_cancel()
+        self.assertEqual(job.state, 'cancel')
+        self.assertEqual(purchase.state, 'purchase')
+        self.assertIn(job.job_code, purchase.activity_ids.note)
+
+    def test_purchasing_is_asked_not_the_salesperson(self):
+        sales = self._user(
+            'asking_sales', 'printing_core.group_printing_estimator',
+            'sales_team.group_sale_salesman_all_leads')
+        buyer = self._user('foil_buyer', 'purchase.group_purchase_user')
+        orders = {}
+        for name, user in (('none', False), ('buyer', buyer)):
+            self.vendor.buyer_id = user
+            _spec, estimate, order = self._quotation(with_foil=True)
+            order.with_user(sales).action_confirm()
+            purchase = self._live_job(estimate).outsource_po_line_ids.order_id
+            self.assertEqual(purchase.user_id, user or sales.browse())
+            purchase.button_confirm()
+            order.with_user(sales).action_cancel()
+            orders[name] = purchase
+        self.assertEqual(orders['buyer'].activity_ids.user_id, buyer)
+        asked = orders['none'].activity_ids.user_id
+        self.assertNotEqual(asked, sales)
+        self.assertTrue(asked.has_group('purchase.group_purchase_user'))
+
+    def test_shared_vendor_request_keeps_other_work(self):
+        _spec, _estimate, order, job = self._confirmed_job(with_foil=True)
+        purchase = job.outsource_po_line_ids.order_id
+        purchase.order_line = [Command.create({
+            'product_id': self.foil_service.id, 'name': 'Other foil',
+            'product_qty': 1.0, 'price_unit': 10.0})]
+        order.action_cancel()
+        self.assertEqual(purchase.state, 'draft')
+        self.assertEqual(purchase.order_line.mapped('name'), ['Other foil'])
+
+    def test_job_on_the_press_blocks_the_order(self):
+        _spec, _estimate, order, job = self._confirmed_job()
+        job.action_approve_artwork()
+        job.action_assign()
+        job.workorder_ids.sorted('id')[0].button_start()
+        with self.assertRaisesRegex(UserError, 'already in production'):
+            order.action_cancel()
+        self.assertEqual(order.state, 'sale')
+        self.assertEqual(job.state, 'progress')
+        # Production decides, then the order can go.
+        job.action_cancel()
+        order.action_cancel()
+        self.assertEqual(order.state, 'cancel')
+
+    def test_reconfirmed_order_gets_a_fresh_job(self):
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        option = estimate.committed_option_id
+        self.assertEqual(order.printing_job_count, 1)
+        order.action_cancel()
+        order.action_draft()
+        order.action_confirm()
+        fresh = self._live_job(estimate)
+        self.assertTrue(fresh)
+        self.assertNotEqual(fresh, job)
+        self.assertNotEqual(fresh.job_code, job.job_code)
+        self.assertEqual(fresh.state, 'confirmed')
+        self.assertTrue(fresh.bom_id.active)
+        self.assertNotEqual(fresh.bom_id, job.bom_id)
+        self.assertEqual(
+            fresh.outsource_po_line_ids.order_id.state, 'draft')
+        self.assertEqual(order.printing_job_ids, job + fresh)
+        # The commitment counts once, on the job that is alive.
+        self.assertAlmostEqual(
+            fresh.planned_total_cost, option.planned_cost, delta=1)
+        self.assertEqual(job.planned_total_cost, 0.0)
+
+    def test_reconfirmed_order_reuses_confirmed_vendor_order(self):
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        purchase = job.outsource_po_line_ids.order_id
+        purchase.button_confirm()
+        amount = job.actual_outsource_cost
+        self.assertGreater(amount, 0)
+        order.action_cancel()
+        self.assertTrue(purchase.activity_ids)
+        order.action_draft()
+        order.action_confirm()
+        fresh = self._live_job(estimate)
+        self.assertEqual(fresh.outsource_po_line_ids.order_id, purchase)
+        self.assertEqual(self.env['purchase.order'].search_count(
+            [('partner_id', '=', self.vendor.id)]), 1)
+        purchase.invalidate_recordset(['activity_ids'])
+        self.assertFalse(purchase.activity_ids, "nothing left to cancel")
+        self.assertAlmostEqual(fresh.actual_outsource_cost, amount, delta=1)
+
+    def test_reconfirmed_order_replaces_cancelled_vendor_order(self):
+        _spec, estimate, order, job = self._confirmed_job(with_foil=True)
+        purchase = job.outsource_po_line_ids.order_id
+        purchase.button_confirm()
+        order.action_cancel()
+        purchase.button_cancel()
+        order.action_draft()
+        order.action_confirm()
+        fresh_purchase = (
+            self._live_job(estimate).outsource_po_line_ids.order_id)
+        self.assertEqual(fresh_purchase.state, 'draft')
+        self.assertNotEqual(fresh_purchase, purchase)
