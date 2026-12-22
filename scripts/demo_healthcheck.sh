@@ -28,7 +28,11 @@ check() {  # check <label> <ok:0|1> [detail]
 # Windows curl under Git-Bash cannot open /dev/null when MSYS path
 # conversion is disabled.)
 HTTP_BODY="${TMPDIR:-/tmp}/prentiq_health_login.html"
-HTTP_CODE=$(curl -s -o "$HTTP_BODY" -w "%{http_code}" "$BASE_URL/web/login" || echo 000)
+HTTP_CODE=000
+for _ in $(seq 1 45); do   # the app needs a moment after "up -d"
+    HTTP_CODE=$(curl -s -o "$HTTP_BODY" -w "%{http_code}" "$BASE_URL/web/login") && [ "$HTTP_CODE" = 200 ] && break
+    sleep 2
+done
 rm -f "$HTTP_BODY"
 [ "$HTTP_CODE" = "200" ]; check "app HTTP 200 at $BASE_URL" $? "(got $HTTP_CODE)"
 
@@ -47,7 +51,8 @@ check "postgres ready" $?
 
 # 5. End-to-end: authenticate as the demo presenter and download a real
 #    quotation PDF (fails on the HTML fallback or a missing binary).
-PDF_RESULT=$(python - "$BASE_URL" "$DB_NAME" <<'PY'
+#    Runs inside the app container, so the host needs no Python.
+PDF_RESULT=$(docker compose exec -T app python - http://127.0.0.1:8069 "$DB_NAME" <<'PY'
 import json
 import sys
 

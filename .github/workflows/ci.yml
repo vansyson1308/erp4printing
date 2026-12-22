@@ -5,10 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   checks:
     name: Syntax, structure & hygiene
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -16,50 +20,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Python syntax (all Prentiq addons and scripts)
+      - name: Python and shell syntax
         run: |
           python -m compileall -q custom_addons scripts
+          for script in scripts/*.sh docker/*.sh; do
+            bash -n "$script"
+          done
 
-      - name: XML well-formedness
-        run: |
-          python - <<'PY'
-          import pathlib, sys
-          import xml.etree.ElementTree as ET
-          bad = []
-          for path in pathlib.Path('custom_addons').rglob('*.xml'):
-              try:
-                  ET.parse(path)
-              except ET.ParseError as error:
-                  bad.append(f"{path}: {error}")
-          if bad:
-              print("\n".join(bad))
-              sys.exit(1)
-          print("all XML files well-formed")
-          PY
+      - name: XML, addon versions and documentation links
+        run: python scripts/check_repo.py
 
-      - name: Manifest sanity (version + license)
-        run: |
-          python - <<'PY'
-          import ast, pathlib, sys
-          problems = []
-          for addon in ('printing_core', 'printing_estimation',
-                        'printing_production'):
-              manifest = ast.literal_eval(pathlib.Path(
-                  f'custom_addons/{addon}/__manifest__.py').read_text(
-                      encoding='utf-8'))
-              if manifest.get('license') != 'LGPL-3':
-                  problems.append(f"{addon}: license != LGPL-3")
-              if manifest.get('version') != '0.1.1':
-                  problems.append(f"{addon}: version != 0.1.1")
-          if problems:
-              print("\n".join(problems))
-              sys.exit(1)
-          print("manifests consistent (0.1.1, LGPL-3)")
-          PY
+      - name: Engine tests (no runtime, no database)
+        run: python scripts/run_engine_tests.py
 
       - name: Repository hygiene (no env files, dumps or filestore)
         run: |
-          if git ls-files | grep -E '(^|/)\.env$|\.dump$|\.sql$|(^|/)filestore/'; then
+          if git ls-files | grep -E '(^|/)\.env$|\.dump$|\.sql$|(^|/)filestore/|^backups/'; then
             echo "forbidden files committed"; exit 1
           fi
           echo "clean"

@@ -38,14 +38,22 @@ required for work-order surfaces (seeded for demo users).
 - Snapshot BoMs and their lines/operations write-protected outside the
   generator; archived after job completion.
 - Artwork gate blocks production start until approval is recorded.
-- These guards apply identically over RPC (see INTEGRATIONS.md).
+- These guards apply identically over RPC (see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)).
 
 ## Deployment security basics
 
 - Demo credentials (`admin`/`admin`, DB `odoo`/`odoo`) are for local demo
-  only; rotate everything in `.env` for shared environments.
+  only; rotate everything in `.env` for shared environments. The demo modes
+  refuse to touch a database whose name does not contain `demo`.
 - Bind the app to localhost / internal networks; TLS-terminate with a
-  reverse proxy; restrict the database manager (`list_db = False`).
+  reverse proxy.
+- The container serves only `ODOO_DB` and switches the database manager off
+  (`/web/database/*` and its RPC twin). The master password is never the
+  runtime's default: it comes from `MASTER_PASSWORD`, or is random.
+- Passwords reach the processes through the environment, not the command
+  line. Whoever may run `docker` on the host can still read them.
+- Backups contain all customer data. `scripts/backup.sh` makes them readable
+  for their owner only; encrypt copies that leave the building.
 - No secrets are committed to this repository (`.env` is gitignored;
   `.env.example` carries placeholders only).
 - API access uses per-user API keys (revocable in user preferences);

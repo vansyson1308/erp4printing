@@ -84,14 +84,20 @@ class MrpProduction(models.Model):
         'purchase.order.line', 'printing_job_id')
     outsource_po_count = fields.Integer(
         compute='_compute_outsource_po_count')
+    # compute_sudo: operators open jobs without rights on deliveries and
+    # invoices; assigning those records as them refused the whole form.
     job_delivery_ids = fields.Many2many(
-        'stock.picking', compute='_compute_job_document_counts')
+        'stock.picking', compute='_compute_job_document_counts',
+        compute_sudo=True)
     job_delivery_count = fields.Integer(
-        compute='_compute_job_document_counts')
+        compute='_compute_job_document_counts',
+        compute_sudo=True)
     job_invoice_ids = fields.Many2many(
-        'account.move', compute='_compute_job_document_counts')
+        'account.move', compute='_compute_job_document_counts',
+        compute_sudo=True)
     job_invoice_count = fields.Integer(
-        compute='_compute_job_document_counts')
+        compute='_compute_job_document_counts',
+        compute_sudo=True)
 
     @api.depends('sale_line_id')
     def _compute_job_document_counts(self):

@@ -247,6 +247,19 @@ class TestProductionFlow(TransactionCase):
             job.actual_margin, job.actual_revenue - job.actual_total_cost)
         # Snapshot BoM archived after the job chain completes.
         self.assertFalse(job.bom_id.active)
+        # An operator has no accounting rights and still opens the job.
+        operator = self.env['res.users'].create({
+            'name': 'Flow Operator', 'login': 'flow_operator',
+            'group_ids': [Command.set([
+                self.env.ref('printing_core.group_printing_production').id,
+                self.env.ref('mrp.group_mrp_user').id])],
+        })
+        self.env.invalidate_all()
+        counts = job.with_user(operator).read(
+            ['job_delivery_count', 'job_invoice_count'])[0]
+        self.assertEqual(
+            (counts['job_delivery_count'], counts['job_invoice_count']),
+            (1, 1))
 
     def test_08_artwork_gate_authorization(self):
         """Audit: sales users (who hold upstream MO write via sale_mrp)

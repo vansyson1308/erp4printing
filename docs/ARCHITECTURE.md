@@ -28,7 +28,7 @@ Dependency chain: `printing_core` ← `printing_estimation` ← `printing_produc
 
 - **Job materialization = generated job-specific BoM snapshot** (standard
   MO path). Decided by a 24/24-green runtime spike against both candidates:
-  [custom_addons/docs/CP1_MRP_SPIKE_DECISION.md](../custom_addons/docs/CP1_MRP_SPIKE_DECISION.md).
+  [decisions/CP1_MRP_SPIKE_DECISION.md](decisions/CP1_MRP_SPIKE_DECISION.md).
   Generated BoMs use `consumption='flexible'` and operation dependencies;
   they are write-protected after generation and archived when the job
   chain completes.

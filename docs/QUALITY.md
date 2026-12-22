@@ -18,6 +18,27 @@ docker compose run --rm app test
 | **Estimation lifecycle** (10 tests) | Estimate versioning, immutability of approved estimates/options over RPC, quotation generation, committed-option invariants, sale-line quantity lock, tax label/rate/amount consistency on customer documents, excluded-route presentation. |
 | **Production integration** (9 tests) | Candidate-B contract: job generation from the committed option (materials incl. spoilage, dependent operations, outsourced PO), snapshot BoM immutability and archival, artwork gate authorization, backorder propagation of job identity, scrap capture, delivery/invoicing linkage, Job Cost reconciliation, Overview KPI truth (every figure traced to records). |
 
+## Continuous integration
+
+| Workflow | When | What |
+|---|---|---|
+| **CI** | every pull request and `main` | syntax, XML, one version across the addons and the changelog, documentation links, engine tests without the runtime (seconds) |
+| **Integration** | every pull request and `main`, except documentation-only changes | the full suite on the pinned runtime, then the demo seed and the headless UI smoke |
+| **Screenshots** | pull requests that touch a screen, or by hand | the real application as each demo persona at 1440×900 and 390×844 |
+
+Integration and Screenshots drive the application through
+`docker/entrypoint.sh`, so the script a customer runs is covered as well.
+The image build and the PDF engine are not: use the demo health check.
+
+Screenshots fails on a browser console error, an error dialog, or a page
+that scrolls sideways on a phone. Download the `screenshots` artifact to
+review the pictures. The same check runs against a local demo:
+
+```bash
+pip install playwright && playwright install chromium
+python scripts/ui_screenshots.py --out screenshots
+```
+
 ## Security invariants
 
 - Approved estimates, committed options, locked specifications and

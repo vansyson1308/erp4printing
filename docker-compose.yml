@@ -1,8 +1,18 @@
 # Printing ERP Reference Product — reproducible demo/deployment stack.
 # Copy .env.example to .env and adjust before production-like use.
+
+# Without a limit Docker keeps container logs forever and they slowly fill
+# the disk of a small on-premise server.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-odoo}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo}
@@ -14,9 +24,11 @@ services:
       interval: 3s
       timeout: 5s
       retries: 30
+    logging: *logging
 
   app:
     build: .
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -26,10 +38,28 @@ services:
       DB_USER: ${DB_USER:-odoo}
       DB_PASSWORD: ${DB_PASSWORD:-odoo}
       ODOO_DB: ${ODOO_DB:-printing_demo}
+      MASTER_PASSWORD: ${MASTER_PASSWORD:-}
+      PROXY_MODE: ${PROXY_MODE:-false}
+      WORKERS: ${WORKERS:-}
+      MAX_CRON_THREADS: ${MAX_CRON_THREADS:-}
+      LIMIT_MEMORY_SOFT: ${LIMIT_MEMORY_SOFT:-}
+      LIMIT_MEMORY_HARD: ${LIMIT_MEMORY_HARD:-}
+      LIMIT_TIME_CPU: ${LIMIT_TIME_CPU:-}
+      LIMIT_TIME_REAL: ${LIMIT_TIME_REAL:-}
+      CONFIRM_DEMO_DB: ${CONFIRM_DEMO_DB:-}
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8069}:8069"
     volumes:
       - odoo-data:/var/lib/odoo
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8069/web/health?db_server_status=1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      # The first start after an upgrade can be slow; failures only count
+      # after this.
+      start_period: 120s
+    logging: *logging
 
 volumes:
   pgdata:
