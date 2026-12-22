@@ -1,7 +1,7 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 {
     'name': 'Prentiq — Core',
-    'version': '0.1.1',
+    'version': '0.2.0',
     'category': 'Manufacturing/Printing',
     'summary': 'Printing master data: processes, capabilities, materials, specifications',
     'description': """
@@ -25,6 +25,7 @@ does not represent any real company's rates or practices.
     'data': [
         'security/printing_security.xml',
         'security/ir.model.access.csv',
+        'security/printing_rules.xml',
         'data/printing_sequences.xml',
         'views/printing_process_views.xml',
         'views/printing_product_family_views.xml',

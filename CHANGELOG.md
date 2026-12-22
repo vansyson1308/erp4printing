@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.2.0 — unreleased
+
+### Estimation
+
+- The upgrade script of 0.2 now really runs: the addons carry version 0.2.0.
+  Existing companies keep their prices (press forms are not counted until
+  the setting is switched on).
+- An unprinted component (0/0) is no longer charged a press setup and
+  make-ready sheets when press forms are counted.
+- One estimate can be sold on one order only. Reopening an old quotation or
+  confirming two of them together is refused.
+- The ordered quantity is compared in the unit of the product: 1,000 dozens
+  no longer pass as 1,000 pieces.
+- A blocked quotation can be neither signed nor paid online. A payment that
+  arrives anyway stays booked, and the salesperson is told why the order is
+  still open.
+- Accepting an old quotation no longer fails on specification checks that
+  did not exist when it was approved.
+- A quotation in a currency without an exchange rate is refused instead of
+  being converted 1:1.
+- Salespeople without a printing role can commit a printing quotation.
+
+### Upgrading a database with several companies
+
+Records now belong to the company they were entered in. Rate cards and
+specifications that another company used in an estimate or a quotation
+become shared (Company empty); the upgrade log lists them. Review that list,
+and share by hand what a company will need but has never used.
+
 ## v0.1.1 RC1 — 2026-08-19
 
 First public reference release of Prentiq, a configurable ERP/MIS for

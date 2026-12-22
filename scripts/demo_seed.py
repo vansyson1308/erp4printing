@@ -71,9 +71,19 @@ def _ensure_company():
         except Exception as error:  # noqa: BLE001
             _log(f"WARNING: could not switch currency to VND ({error}); "
                  "reset the demo database for a clean VND state")
+    # New companies count plates and make-ready per press form. The published
+    # demo figures (docs/DEMO_10_MINUTES_VI.md, presentation/) were made with
+    # the v0.1 arithmetic, so the demo company keeps it. Switch it on in
+    # Settings > Printing to show the difference on the catalogue: 5,000
+    # copies go from 46,155,690 to 48,531,960 planned cost.
+    company.printing_count_forms = False
     for pricelist in env['product.pricelist'].sudo().search(
             [('currency_id', '!=', vnd.id)]):
         pricelist.currency_id = vnd
+    # Rates are converted from their own currency. Master data installed
+    # before the switch above holds VND numbers under the former currency.
+    env['printing.process.resource'].search(
+        [('currency_id', '!=', vnd.id)]).currency_id = vnd
     # Customer documents use the standard boxed layout (logo + address).
     layout = env.ref('web.external_layout_boxed', raise_if_not_found=False)
     if layout:

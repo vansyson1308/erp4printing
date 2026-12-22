@@ -1,7 +1,7 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 {
     'name': 'Prentiq — Estimation',
-    'version': '0.1.1',
+    'version': '0.2.0',
     'category': 'Manufacturing/Printing',
     'summary': 'Deterministic printing estimation: options, versions, quotations',
     'description': """
@@ -23,6 +23,7 @@ the engine with synthetic DEMO data; they are not client formulas.
     'depends': ['printing_core', 'sale_management', 'sale_margin', 'crm'],
     'data': [
         'security/ir.model.access.csv',
+        'security/printing_estimation_rules.xml',
         'data/printing_estimation_sequences.xml',
         'views/printing_estimate_views.xml',
         'views/sale_order_views.xml',

@@ -19,8 +19,14 @@ class PrintingSpec(models.Model):
     _name = 'printing.spec'
     _description = 'Printing Specification'
     _inherit = ['mail.thread', 'mail.activity.mixin',
-                'printing.external.ref.mixin', 'printing.event.mixin']
+                'printing.external.ref.mixin', 'printing.event.mixin',
+                'printing.lifecycle.mixin']
     _order = 'id desc'
+
+    _state_transitions = {
+        'draft': ('complete', 'locked'),
+        'complete': ('draft', 'locked'),
+    }
 
     name = fields.Char(
         required=True, copy=False, readonly=True, default=lambda self: self.env._('New'))
@@ -79,14 +85,16 @@ class PrintingSpec(models.Model):
                 spec.bleed_mm = spec.family_id.default_bleed_mm
 
     @api.depends('title', 'finished_width_mm', 'finished_height_mm', 'pages',
-                 'family_id.name')
+                 'family_id.name', 'family_id.has_pages')
     def _compute_summary(self):
         for spec in self:
             parts = [spec.family_id.name or '', spec.title or '']
             if spec.finished_width_mm and spec.finished_height_mm:
                 parts.append(
                     f"{spec.finished_width_mm:g}×{spec.finished_height_mm:g}mm")
-            if spec.pages:
+            # A page count left over from another family is not priced, so
+            # it must not be promised to the customer either.
+            if spec.has_pages and spec.pages:
                 parts.append(self.env._("%s pages", spec.pages))
             spec.summary = " · ".join(p for p in parts if p)
 
@@ -140,6 +148,19 @@ class PrintingSpec(models.Model):
                 (0, 0, {'quantity': qty})
                 for qty in family.get_default_quantity_list()]
 
+    @api.onchange('pages')
+    def _onchange_pages(self):
+        if self.has_pages and self.pages % 2 == 0 and self.pages % 4:
+            # Not an error: wire-bound or perfect-bound work can take it.
+            return {'warning': {
+                'title': self.env._("Check the page count"),
+                'message': self.env._(
+                    "%(pages)s pages is not a multiple of 4: this body "
+                    "cannot be folded and saddle-stitched. Stitched work "
+                    "would need %(upper)s pages.",
+                    pages=self.pages, upper=self.pages + 2),
+            }}
+
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------
@@ -147,7 +168,7 @@ class PrintingSpec(models.Model):
     def action_mark_complete(self):
         for spec in self:
             spec._validate_complete()
-            spec.state = 'complete'
+            spec._set_state('complete')
             spec._fire_printing_event('printing.spec.completed')
 
     def action_reset_draft(self):
@@ -155,13 +176,20 @@ class PrintingSpec(models.Model):
             if spec.state == 'locked':
                 raise UserError(self.env._(
                     "A locked specification cannot go back to draft."))
-            spec.state = 'draft'
+            spec._set_state('draft')
 
     def action_lock(self):
+        """Freeze the revision that an accepted order is produced from.
+
+        Impossible values are not checked here: that belongs to completing
+        and pricing the specification. This one is priced and sold, perhaps
+        before the check existed, and refusing would only hit the customer
+        who is accepting the quotation.
+        """
         for spec in self:
             if spec.state != 'complete':
-                spec._validate_complete()
-            spec.state = 'locked'
+                spec._raise_incomplete(spec._missing_values())
+            spec._set_state('locked')
 
     def action_revise(self):
         self.ensure_one()
@@ -186,6 +214,23 @@ class PrintingSpec(models.Model):
 
     def _validate_complete(self):
         self.ensure_one()
+        problems = self._missing_values()
+        # A locked revision can no longer be corrected; an amendment of its
+        # estimate must stay possible.
+        if self.state != 'locked':
+            problems += self._impossible_values()
+        self._raise_incomplete(problems)
+
+    def _raise_incomplete(self, problems):
+        self.ensure_one()
+        if problems:
+            raise UserError(self.env._(
+                "Specification %(name)s is not complete: %(problems)s.",
+                name=self.name, problems="; ".join(problems)))
+
+    def _missing_values(self):
+        """What has to be filled in before the job can be priced."""
+        self.ensure_one()
         problems = []
         if self.finished_width_mm <= 0 or self.finished_height_mm <= 0:
             problems.append(self.env._("finished size is missing"))
@@ -200,10 +245,46 @@ class PrintingSpec(models.Model):
             problems.append(self.env._("at least one quantity option is required"))
         if any(not component.material_id for component in self.component_ids):
             problems.append(self.env._("every component needs a material"))
-        if problems:
-            raise UserError(self.env._(
-                "Specification %(name)s is not complete: %(problems)s.",
-                name=self.name, problems="; ".join(problems)))
+        return problems
+
+    def _impossible_values(self):
+        """Values no press can produce, or that would be priced wrongly."""
+        self.ensure_one()
+        problems = []
+        roles = set(self.component_ids.mapped('role'))
+        if self.has_pages:
+            if self.pages % 2:
+                problems.append(self.env._(
+                    "%(pages)s pages is impossible: a leaf has two pages",
+                    pages=self.pages))
+            if self.component_ids and 'body' not in roles:
+                problems.append(self.env._(
+                    "a paged product needs a body component, otherwise its "
+                    "pages are not priced"))
+        if ('cover' in roles and not self.family_id.has_cover
+                and not self.has_pages):
+            # It would be priced as a spread around a flat piece.
+            problems.append(self.env._(
+                "this family has no separate cover: use a body or insert "
+                "component, or change the family"))
+        if 'cover' not in roles and 'cover_only' in self.finishing_ids.mapped(
+                'apply_to'):
+            problems.append(self.env._(
+                "a finishing operation applies to the cover only, but there "
+                "is no cover component"))
+        if self.bleed_mm < 0:
+            problems.append(self.env._("bleed cannot be negative"))
+        # Orientation-free comparison: 420×297 opens an A4, so does 297×420.
+        opened = sorted((self.open_width_mm or self.finished_width_mm,
+                         self.open_height_mm or self.finished_height_mm))
+        finished = sorted((self.finished_width_mm, self.finished_height_mm))
+        if opened[0] < finished[0] or opened[1] < finished[1]:
+            problems.append(self.env._(
+                "the open size is smaller than the finished size"))
+        quantities = self.quantity_ids.mapped('quantity')
+        if len(quantities) != len(set(quantities)):
+            problems.append(self.env._("a quantity is entered twice"))
+        return problems
 
     # ------------------------------------------------------------------
     # Finished-product identity service (documented extension point)
@@ -265,7 +346,11 @@ class PrintingSpecLineGuard(models.AbstractModel):
 
     def write(self, vals):
         self._check_spec_mutable()
-        return super().write(vals)
+        result = super().write(vals)
+        if 'spec_id' in vals:
+            # Nor can a line be moved into a locked specification.
+            self._check_spec_mutable()
+        return result
 
     def unlink(self):
         self._check_spec_mutable()

@@ -1,7 +1,7 @@
 # Part of the Printing ERP Reference Product. License: LGPL-3.
 {
     'name': 'Prentiq — Production',
-    'version': '0.1.1',
+    'version': '0.2.0',
     'category': 'Manufacturing/Printing',
     'summary': 'Print jobs over standard MRP: BoM snapshots, gates, job costing',
     'description': """

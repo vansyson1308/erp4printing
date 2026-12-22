@@ -9,3 +9,5 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.printing_default_margin_pct', readonly=False)
     printing_default_overhead_pct = fields.Float(
         related='company_id.printing_default_overhead_pct', readonly=False)
+    printing_count_forms = fields.Boolean(
+        related='company_id.printing_count_forms', readonly=False)
